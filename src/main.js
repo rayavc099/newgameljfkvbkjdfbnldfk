@@ -333,11 +333,15 @@ function makeChibi(opt = {}) {
   const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.025, 6, 12, Math.PI), darkMat)
   mouth.position.set(0, 1.27, 0.5); mouth.rotation.z = Math.PI; g.add(mouth)
 
-  // arms
-  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.3, 4, 8), bodyMat)
-  armL.position.set(-0.46, 0.82, 0); armL.rotation.z = 0.42; addOutline(armL, 1.12); g.add(armL)
-  const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.3, 4, 8), bodyMat)
-  armR.position.set(0.46, 0.82, 0); armR.rotation.z = -0.42; addOutline(armR, 1.12); g.add(armR)
+  // arms (with little gloved hands)
+  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.34, 4, 8), bodyMat)
+  armL.position.set(-0.5, 0.84, 0.02); armL.rotation.z = 0.55; addOutline(armL, 1.14); g.add(armL)
+  const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.34, 4, 8), bodyMat)
+  armR.position.set(0.5, 0.84, 0.02); armR.rotation.z = -0.55; addOutline(armR, 1.14); g.add(armR)
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 10), toon(0xfff3e0))
+  handL.position.set(-0.66, 0.63, 0.05); g.add(handL)
+  const handR = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 10), toon(0xfff3e0))
+  handR.position.set(0.66, 0.63, 0.05); g.add(handR)
 
   // feet
   for (const x of [-0.2, 0.2]) {
