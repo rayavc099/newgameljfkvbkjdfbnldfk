@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#150d28"/>
+<title>SlotBrawl — نبرد اسلات‌ها</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@600;800;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#150d28;color:#fff;font-family:'Vazirmatn',system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#app{position:fixed;left:0;right:0;top:0;bottom:172px}
+canvas{display:block}
+#veil{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 60% at 50% 42%,transparent 40%,rgba(10,4,24,.55) 100%)}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .35s}
+#hud.on{opacity:1}
+#topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 12px}
+.pSide{display:flex;align-items:center;gap:6px;flex:1}
+.pSide.right{justify-content:flex-end}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:2px solid rgba(255,255,255,.85);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.av.ally{background:linear-gradient(160deg,#63e6be,#0ca678)}
+.av.enemy{background:linear-gradient(160deg,#ff8fa3,#c2255c)}
+.pRail{position:relative;height:20px;border-radius:11px;background:rgba(8,3,18,.75);border:2px solid rgba(255,255,255,.22);flex:1;max-width:170px;overflow:hidden}
+.pRail i{position:absolute;inset:0;width:100%;transform-origin:right;transition:width .35s ease;display:block;background:linear-gradient(180deg,#63e6be,#12b886)}
+.pSide.right .pRail i{background:linear-gradient(180deg,#ff8fa3,#e03131);transform-origin:left}
+.pRail b{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:900;text-shadow:0 1px 3px #000}
+#roundChip{background:linear-gradient(180deg,#2b1e4d,#1a1132);border:2px solid #ffd93d;border-radius:14px;padding:3px 12px 4px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.4);min-width:74px}
+#roundChip span{display:block;font-size:9px;color:#c9bdff;letter-spacing:.5px}
+#roundChip b{display:block;font-family:'Fredoka',sans-serif;font-size:17px;line-height:1.05;color:#ffd93d}
+#roundChip.low b{color:#ff6b6b;animation:blink .7s infinite}
+@keyframes blink{50%{opacity:.35}}
+
+#phaseTag{position:absolute;top:52px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:#cbb9ff;background:rgba(12,6,26,.72);border:1px solid rgba(255,255,255,.12);padding:4px 12px;border-radius:12px;white-space:nowrap}
+#banner{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%) scale(.6);font-family:'Fredoka',sans-serif;font-size:34px;font-weight:700;color:#fff;text-align:center;opacity:0;pointer-events:none;text-shadow:0 0 26px #ffd93d,0 5px 0 rgba(0,0,0,.3);transition:all .22s cubic-bezier(.2,1.7,.4,1);white-space:nowrap;line-height:1.05}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner small{display:block;font-family:'Vazirmatn';font-size:12px;opacity:.9;text-shadow:0 2px 6px #000}
+
+/* ---------- bottom panel ---------- */
+#bottom{position:absolute;bottom:0;left:0;right:0;padding:0 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+#bench{display:flex;gap:4px;justify-content:center;min-height:46px;align-items:center;flex-wrap:wrap;max-width:100%}
+.chipCard{width:40px;height:44px;flex:0 0 auto;border-radius:11px;background:linear-gradient(180deg,#3a2a63,#241738);border:2px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;transition:transform .12s,border-color .12s}
+.chipCard svg{width:26px;height:26px}
+.chipCard small{font-size:8px;color:#c2b4ea;font-weight:800}
+.chipCard.sel{border-color:#ffd93d;transform:translateY(-3px);box-shadow:0 0 14px rgba(255,217,61,.7)}
+.chipCard.empty{opacity:.25;border-style:dashed}
+#midRow{display:flex;gap:10px;align-items:stretch;justify-content:center}
+#slot{width:138px;background:linear-gradient(180deg,#2b1e4d,#191030);border:2.5px solid #ffd93d;border-radius:16px;padding:6px;box-shadow:0 6px 0 #0d0718}
+#slot.spinning{animation:jit .14s infinite}
+@keyframes jit{0%,100%{transform:translateX(0) rotate(0)}33%{transform:translateX(-1.5px) rotate(-.6deg)}66%{transform:translateX(1.5px) rotate(.6deg)}}
+#reels{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.cell{aspect-ratio:1;background:linear-gradient(180deg,#fffdf3,#f0e2bf);border-radius:7px;display:grid;place-items:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);position:relative}
+.cell svg{width:76%;height:76%}
+.cell.win{animation:pop .45s ease-out;box-shadow:0 0 0 2px #ffd93d,0 0 14px #ffb703}
+@keyframes pop{0%{transform:scale(.55)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+#slotActions{display:flex;flex-direction:column;gap:6px;justify-content:center;width:104px}
+#spinBtn{border:none;border-radius:12px;padding:11px 0;font-family:'Fredoka',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;color:#4a2c00;background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 4px 0 #b87400;cursor:pointer}
+#spinBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #b87400}
+#spinBtn:disabled{filter:grayscale(.75);opacity:.55}
+#nudgeBtn{border:none;border-radius:12px;padding:8px 0;font-family:'Vazirmatn';font-weight:900;font-size:11px;color:#fff;background:linear-gradient(180deg,#b197fc,#7048e8);box-shadow:0 4px 0 #4c2fa8;cursor:pointer}
+#nudgeBtn:disabled{filter:grayscale(.8);opacity:.45}
+#energyRow{display:flex;gap:4px;align-items:center;justify-content:center;font-size:9px;color:#c9bdff;font-weight:800}
+.pip{width:16px;height:7px;border-radius:4px;background:rgba(255,255,255,.14)}
+.pip.on{background:linear-gradient(90deg,#63e6be,#38d9a9);box-shadow:0 0 7px #38d9a9}
+#coinChip{background:rgba(8,3,18,.72);border:1.5px solid rgba(255,217,61,.4);border-radius:10px;padding:3px 8px;font-size:11px;font-weight:900;text-align:center;color:#ffd93d}
+
+#readyBtn{pointer-events:auto;position:absolute;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;border:3px solid #fff;background:linear-gradient(180deg,#51cf66,#2b8a3e);color:#fff;font-family:'Vazirmatn';font-weight:900;font-size:13px;line-height:1.2;box-shadow:0 6px 0 #1b5e20,0 0 20px rgba(81,207,102,.5);cursor:pointer;display:grid;place-items:center;padding:0 6px;transition:transform .12s}
+#readyBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #1b5e20}
+#readyBtn.hide{display:none}
+
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,4,22,.55);backdrop-filter:blur(6px)}
+.screen.on{display:flex}
+.panel{width:min(430px,100%);max-height:94vh;overflow-y:auto;background:linear-gradient(180deg,rgba(45,31,80,.98),rgba(19,11,36,.99));border:2.5px solid rgba(255,217,61,.5);border-radius:24px;padding:20px;text-align:center;box-shadow:0 26px 70px rgba(0,0,0,.65)}
+.logo{font-family:'Fredoka',sans-serif;font-size:34px;font-weight:700;line-height:1;background:linear-gradient(120deg,#ffd93d,#ff8fa3,#63e6be);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:#b9aee0;font-size:12px;line-height:1.9;margin:8px 0 12px}
+.btn{width:100%;border:none;border-radius:15px;padding:13px;font-family:'Vazirmatn';font-weight:900;font-size:15px;cursor:pointer;margin-top:8px;transition:transform .1s}
+.btn:active{transform:scale(.975)}
+.btn-play{background:linear-gradient(180deg,#ffe066,#ff9f1c);color:#4a2100;box-shadow:0 5px 0 #b45309;font-size:17px}
+.btn-ghost{background:rgba(255,255,255,.07);color:#fff;border:1.5px solid rgba(255,255,255,.16);box-shadow:0 4px 0 rgba(0,0,0,.35);font-size:13px}
+.heroRow{display:flex;gap:8px;justify-content:center;margin:10px 0 4px}
+.heroCard{flex:1;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);border-radius:15px;padding:9px 4px;font-size:10.5px;font-weight:800;cursor:pointer;transition:all .15s}
+.heroCard .em{font-size:25px;display:block;margin-bottom:1px}
+.heroCard.sel{border-color:#ffd93d;background:rgba(255,217,61,.13);box-shadow:0 0 0 2px rgba(255,217,61,.2)}
+.heroCard i{display:block;font-style:normal;font-size:9px;color:#8f83b8;margin-top:2px}
+.rankBar{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:8px 12px;font-size:11px;font-weight:800;color:#cfc3f2;margin:6px 0 2px}
+.rankBar b{color:#ffd93d}
+.upCards{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.upCard{display:flex;align-items:center;gap:10px;text-align:right;background:rgba(255,255,255,.055);border:2px solid rgba(255,255,255,.13);border-radius:15px;padding:11px 13px;cursor:pointer;transition:all .15s}
+.upCard:hover{border-color:#ffd93d;background:rgba(255,217,61,.1)}
+.upCard .ic{font-size:24px;width:30px;text-align:center}
+.upCard .tx{flex:1}
+.upCard .tx b{display:block;font-size:13px}
+.upCard .tx span{font-size:10.5px;color:#a294ce;font-weight:700}
+.resRow{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);border-radius:12px;padding:9px 13px;margin:5px 0;font-size:12.5px;font-weight:800}
+.resRow.win{background:linear-gradient(90deg,rgba(255,217,61,.26),rgba(255,159,28,.1));border:1px solid rgba(255,217,61,.45)}
+.big{font-size:40px;margin-bottom:2px}
+.hint{font-size:10.5px;color:#8b7eb5;margin-top:10px;line-height:1.8}
+@media(max-height:700px){
+  #app{bottom:150px}
+  #slot{width:118px}
+  .chipCard{width:38px;height:42px}
+  #readyBtn{width:64px;height:64px;font-size:11.5px;bottom:calc(138px + env(safe-area-inset-bottom))}
+  .logo{font-size:29px}
+}
+@media(min-width:820px){
+  #app{bottom:200px}
+  #slot{width:172px}
+  .chipCard{width:50px;height:54px}
+  #slotActions{width:126px}
+  #readyBtn{width:88px;height:88px;font-size:15px;bottom:calc(180px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="veil"></div>
+
+<div id="hud">
+  <div id="topbar">
+    <div class="pSide">
+      <div class="av ally">🙂</div>
+      <div class="pRail"><i id="pCry" style="width:100%"></i><b id="pCryTxt">۱۰۰٪</b></div>
+    </div>
+    <div id="roundChip"><span>راند</span><b id="roundNum">۱/۳</b><span id="phaseTimer">۲۵</span></div>
+    <div class="pSide right">
+      <div class="pRail"><i id="eCry" style="width:100%"></i><b id="eCryTxt">۱۰۰٪</b></div>
+      <div class="av enemy">👹</div>
+    </div>
+  </div>
+  <div id="phaseTag">فاز چیدمان — حریف تو را نمی‌بیند</div>
+  <div id="banner"></div>
+
+  <div id="bottom">
+    <div id="bench"></div>
+    <div id="midRow">
+      <div id="slot">
+        <div id="reels"></div>
+      </div>
+      <div id="slotActions">
+        <button id="spinBtn">SPIN</button>
+        <button id="nudgeBtn">NUDGE ×2</button>
+        <div id="coinChip">🪙 <span id="coins">۰</span></div>
+        <div id="energyRow"><div class="pip"></div><div class="pip"></div><div class="pip"></div></div>
+      </div>
+    </div>
+  </div>
+  <button id="readyBtn">آماده ⚔️</button>
+</div>
+
+<!-- START -->
+<div class="screen on" id="startScreen">
+  <div class="panel">
+    <div class="logo">SlotBrawl</div>
+    <div class="sub">دوئل نوبتی ۱ به ۱ · ۳ راند · شانس + چیدمان<br>کریستال حریف را بشکن</div>
+    <div class="heroRow" id="heroPick">
+      <div class="heroCard sel" data-hero="blaze"><span class="em">🔥</span>Blaze<i>دمیج بالا</i></div>
+      <div class="heroCard" data-hero="volt"><span class="em">⚡</span>Volt<i>سرعت + کول‌داون</i></div>
+      <div class="heroCard" data-hero="bruno"><span class="em">🛡️</span>Bruno<i>جان بالا</i></div>
+    </div>
+    <div class="rankBar"><span>🏅 رتبه: <b>نقره ۲</b></span><span>⚡ لول <b id="lvlTxt">۷</b></span></div>
+    <button class="btn btn-play" id="playBtn">⚔️ شروع دوئل</button>
+    <button class="btn btn-ghost" id="howBtn">راهنمای بازی</button>
+    <div class="hint">همه‌چیز ماکت است — حریف فعلاً یک بات است. سرور آنلاین در مرحله‌ی بعد.</div>
+  </div>
+</div>
+
+<!-- HOW -->
+<div class="screen" id="howScreen">
+  <div class="panel">
+    <div class="logo" style="font-size:23px">راهنما</div>
+    <div class="sub" style="text-align:right;line-height:2.05">
+      🎰 در فاز چیدمان ۳ بار اسپین می‌زنی.<br>
+      ✨ خط‌های ۳تایی سرباز می‌سازند؛ سربازها در «دست» تو جمع می‌شوند.<br>
+      👆 روی کارت سرباز بزن، بعد روی خانه‌ی تخته بزن تا چیده شود.<br>
+      🃏 جوکر هر خطی را کامل می‌کند. ۳ خط = جکپات.<br>
+      ⏱ وقتی آماده شدی دکمه‌ی «آماده» را بزن؛ حریف هم مخفی چیده.<br>
+      ⚔️ بعد هر دو تخته رو می‌شود و جنگ خودکار اجرا می‌شود.<br>
+      💎 هر کس کریستال حریف را بشکند برنده است؛ وگرنه کریستال سالم‌تر.
+    </div>
+    <button class="btn btn-ghost" id="howBack">فهمیدم</button>
+  </div>
+</div>
+
+<!-- UPGRADE -->
+<div class="screen" id="upScreen">
+  <div class="panel">
+    <div class="logo" style="font-size:22px">ارتقای بین‌راندی</div>
+    <div class="sub" id="upSub">یک کارت انتخاب کن</div>
+    <div class="upCards" id="upCards"></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="resultScreen">
+  <div class="panel">
+    <div class="big" id="resEmoji">🏆</div>
+    <div class="logo" style="font-size:25px" id="resTitle">پیروزی!</div>
+    <div class="sub" id="resSub">+۲۵ RP</div>
+    <div id="resList"></div>
+    <button class="btn btn-play" id="againBtn">🔄 مسابقه‌ی بعدی</button>
+    <button class="btn btn-ghost" id="homeBtn">بازگشت به منو</button>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
