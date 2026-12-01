@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#150d28"/>
+<title>SlotBrawl — نبرد اسلات‌ها</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@600;800;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet"/>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}html,body{color:#fff;-webkit-user-select:none;user-select:none;overscroll-behavior:none;background:#150d28;width:100%;height:100%;font-family:Vazirmatn,system-ui,sans-serif;overflow:hidden}#app{position:fixed;inset:0 0 192px}canvas{display:block}#veil{pointer-events:none;z-index:2;background:radial-gradient(70% 60% at 50% 42%,#0000 40%,#0a04188c 100%);position:fixed;inset:0}#hud{z-index:5;pointer-events:none;opacity:0;transition:opacity .35s;position:fixed;inset:0}#hud.on{opacity:1}#topbar{justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 12px;display:flex;position:absolute;top:0;left:0;right:0}.pSide{flex:1;align-items:center;gap:6px;display:flex}.pSide.right{justify-content:flex-end}.av{border:2px solid #ffffffd9;border-radius:50%;place-items:center;width:32px;height:32px;font-size:15px;display:grid;box-shadow:0 3px #00000059}.av.ally{background:linear-gradient(160deg,#63e6be,#0ca678)}.av.enemy{background:linear-gradient(160deg,#ff8fa3,#c2255c)}.pRail{background:#080312bf;border:2px solid #ffffff38;border-radius:11px;flex:1;max-width:170px;height:20px;position:relative;overflow:hidden}.pRail i{transform-origin:100%;background:linear-gradient(#63e6be,#12b886);width:100%;transition:width .35s;display:block;position:absolute;inset:0}.pSide.right .pRail i{transform-origin:0;background:linear-gradient(#ff8fa3,#e03131)}.pRail b{text-shadow:0 1px 3px #000;place-items:center;font-size:10px;font-weight:900;display:grid;position:absolute;inset:0}#roundChip{text-align:center;background:linear-gradient(#2b1e4d,#1a1132);border:2px solid #ffd93d;border-radius:14px;min-width:74px;padding:3px 12px 4px;box-shadow:0 4px #0006}#roundChip span{color:#c9bdff;letter-spacing:.5px;font-size:9.5px;font-weight:800;display:block}#roundChip b{color:#ffd93d;font-family:Fredoka,sans-serif;font-size:21px;line-height:1.1;display:block}#roundChip.low b{color:#ff6b6b;animation:.7s infinite blink}@keyframes blink{50%{opacity:.35}}#phaseTag{color:#cbb9ff;white-space:nowrap;background:#0c061ab8;border:1px solid #ffffff1f;border-radius:12px;padding:4px 12px;font-size:11px;font-weight:800;position:absolute;top:64px;left:50%;transform:translate(-50%)}#banner{color:#fff;text-align:center;opacity:0;pointer-events:none;text-shadow:0 0 26px #ffd93d,0 5px #0000004d;white-space:nowrap;font-family:Fredoka,sans-serif;font-size:34px;font-weight:700;line-height:1.05;transition:all .22s cubic-bezier(.2,1.7,.4,1);position:absolute;top:34%;left:50%;transform:translate(-50%,-50%)scale(.6)}#banner.show{opacity:1;transform:translate(-50%,-50%)scale(1)}#banner small{opacity:.9;text-shadow:0 2px 6px #000;font-family:Vazirmatn;font-size:12px;display:block}#bottom{padding:6px 10px calc(8px + env(safe-area-inset-bottom));pointer-events:auto;background:linear-gradient(#0c061800 0%,#0c0618b8 26%,#0c0618f0 60%);flex-direction:column;gap:6px;display:flex;position:absolute;bottom:0;left:0;right:0}#bench{flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;max-width:100%;min-height:46px;display:flex}.chipCard{background:linear-gradient(#3a2a63,#241738);border:2px solid #ffffff29;border-radius:11px;flex-direction:column;flex:none;justify-content:center;align-items:center;gap:1px;width:42px;height:46px;transition:transform .12s,border-color .12s;display:flex;position:relative}.chipCard svg{width:26px;height:26px}.chipCard small{color:#c2b4ea;font-size:8px;font-weight:800}.chipCard.sel{border-color:#ffd93d;transform:translateY(-3px);box-shadow:0 0 14px #ffd93db3}.chipCard.empty{opacity:.25;border-style:dashed}#midRow{justify-content:center;align-items:stretch;gap:10px;display:flex}#slot{background:linear-gradient(#2b1e4d,#191030);border:2.5px solid #ffd93d;border-radius:16px;width:128px;padding:6px;box-shadow:0 6px #0d0718}#slot.spinning{animation:.14s infinite jit}@keyframes jit{0%,to{transform:translate(0)rotate(0)}33%{transform:translate(-1.5px)rotate(-.6deg)}66%{transform:translate(1.5px)rotate(.6deg)}}#reels{grid-template-columns:repeat(3,1fr);gap:3px;display:grid}.cell{aspect-ratio:1;background:linear-gradient(#fffdf3,#f0e2bf);border-radius:7px;place-items:center;display:grid;position:relative;box-shadow:inset 0 -2px #0000002e}.cell svg{width:76%;height:76%}.cell.win{animation:.45s ease-out pop;box-shadow:0 0 0 2px #ffd93d,0 0 14px #ffb703}@keyframes pop{0%{transform:scale(.55)}55%{transform:scale(1.18)}to{transform:scale(1)}}#slotActions{flex-direction:column;justify-content:center;gap:6px;width:104px;display:flex}#spinBtn{letter-spacing:.5px;color:#4a2c00;cursor:pointer;background:linear-gradient(#ffe066,#ffb703);border:none;border-radius:12px;padding:11px 0;font-family:Fredoka,sans-serif;font-size:14px;font-weight:700;box-shadow:0 4px #b87400}#spinBtn:active{transform:translateY(3px);box-shadow:0 1px #b87400}#spinBtn:disabled{filter:grayscale(.75);opacity:.55}#nudgeBtn{color:#fff;cursor:pointer;background:linear-gradient(#b197fc,#7048e8);border:none;border-radius:12px;padding:8px 0;font-family:Vazirmatn;font-size:11px;font-weight:900;box-shadow:0 4px #4c2fa8}#nudgeBtn:disabled{filter:grayscale(.8);opacity:.45}#energyRow{color:#c9bdff;justify-content:center;align-items:center;gap:4px;font-size:9px;font-weight:800;display:flex}.pip{background:#ffffff24;border-radius:4px;width:16px;height:7px}.pip.on{background:linear-gradient(90deg,#63e6be,#38d9a9);box-shadow:0 0 7px #38d9a9}#coinChip{text-align:center;color:#ffd93d;background:#080312b8;border:1.5px solid #ffd93d66;border-radius:10px;padding:3px 8px;font-size:11px;font-weight:900}#readyBtn{pointer-events:auto;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));color:#fff;cursor:pointer;background:linear-gradient(#51cf66,#2b8a3e);border:3px solid #fff;border-radius:50%;place-items:center;width:74px;height:74px;padding:0 6px;font-family:Vazirmatn;font-size:13px;font-weight:900;line-height:1.2;transition:transform .12s;display:grid;position:absolute;box-shadow:0 6px #1b5e20,0 0 20px #51cf6680}#readyBtn:active{transform:translateY(3px);box-shadow:0 2px #1b5e20}#readyBtn.hide{display:none}.screen{z-index:20;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:#0a04168c;justify-content:center;align-items:center;padding:16px;display:none;position:fixed;inset:0}.screen.on{display:flex}.panel{text-align:center;background:linear-gradient(#2d1f50fa,#130b24fc);border:2.5px solid #ffd93d80;border-radius:24px;width:min(430px,100%);max-height:94vh;padding:20px;overflow-y:auto;box-shadow:0 26px 70px #000000a6}.logo{background:linear-gradient(120deg,#ffd93d,#ff8fa3,#63e6be);-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;font-family:Fredoka,sans-serif;font-size:34px;font-weight:700;line-height:1}.sub{color:#b9aee0;margin:8px 0 12px;font-size:12px;line-height:1.9}.btn{cursor:pointer;border:none;border-radius:15px;width:100%;margin-top:8px;padding:13px;font-family:Vazirmatn;font-size:15px;font-weight:900;transition:transform .1s}.btn:active{transform:scale(.975)}.btn-play{color:#4a2100;background:linear-gradient(#ffe066,#ff9f1c);font-size:17px;box-shadow:0 5px #b45309}.btn-ghost{color:#fff;background:#ffffff12;border:1.5px solid #ffffff29;font-size:13px;box-shadow:0 4px #00000059}.heroRow{justify-content:center;gap:8px;margin:10px 0 4px;display:flex}.heroCard{cursor:pointer;background:#ffffff0d;border:2px solid #ffffff1f;border-radius:15px;flex:1;padding:9px 4px;font-size:10.5px;font-weight:800;transition:all .15s}.heroCard .em{margin-bottom:1px;font-size:25px;display:block}.heroCard.sel{background:#ffd93d21;border-color:#ffd93d;box-shadow:0 0 0 2px #ffd93d33}.heroCard i{color:#8f83b8;margin-top:2px;font-size:9px;font-style:normal;display:block}.rankBar{color:#cfc3f2;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:13px;justify-content:space-between;align-items:center;margin:6px 0 2px;padding:8px 12px;font-size:11px;font-weight:800;display:flex}.rankBar b{color:#ffd93d}.upCards{flex-direction:column;gap:8px;margin:12px 0 4px;display:flex}.upCard{text-align:right;cursor:pointer;background:#ffffff0e;border:2px solid #ffffff21;border-radius:15px;align-items:center;gap:10px;padding:11px 13px;transition:all .15s;display:flex}.upCard:hover{background:#ffd93d1a;border-color:#ffd93d}.upCard .ic{text-align:center;width:30px;font-size:24px}.upCard .tx{flex:1}.upCard .tx b{font-size:13px;display:block}.upCard .tx span{color:#a294ce;font-size:10.5px;font-weight:700}.resRow{background:#ffffff0d;border-radius:12px;justify-content:space-between;align-items:center;margin:5px 0;padding:9px 13px;font-size:12.5px;font-weight:800;display:flex}.resRow.win{background:linear-gradient(90deg,#ffd93d42,#ff9f1c1a);border:1px solid #ffd93d73}.big{margin-bottom:2px;font-size:40px}.hint{color:#8b7eb5;margin-top:10px;font-size:10.5px;line-height:1.8}@media (height<=700px){#app{bottom:170px}#slot{width:112px}.chipCard{width:38px;height:42px}#readyBtn{width:64px;height:64px;bottom:calc(138px + env(safe-area-inset-bottom));font-size:11.5px}.logo{font-size:29px}}@media (width>=820px){#app{bottom:224px}#slot{width:156px}.chipCard{width:50px;height:54px}#slotActions{width:126px}#readyBtn{width:88px;height:88px;bottom:calc(180px + env(safe-area-inset-bottom));font-size:15px}}</style>
+  <script type="module" crossorigin src="./assets/index-BZZMG0ws.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<div id="veil"></div>
+
+<div id="hud">
+  <div id="topbar">
+    <div class="pSide">
+      <div class="av ally">🙂</div>
+      <div class="pRail"><i id="pCry" style="width:100%"></i><b id="pCryTxt">۱۰۰٪</b></div>
+    </div>
+    <div id="roundChip"><span id="roundNum">راند ۱/۳</span><b id="phaseTimer">۳۰</b></div>
+    <div class="pSide right">
+      <div class="pRail"><i id="eCry" style="width:100%"></i><b id="eCryTxt">۱۰۰٪</b></div>
+      <div class="av enemy">👹</div>
+    </div>
+  </div>
+  <div id="phaseTag">فاز چیدمان — حریف تو را نمی‌بیند</div>
+  <div id="banner"></div>
+
+  <div id="bottom">
+    <div id="bench"></div>
+    <div id="midRow">
+      <div id="slot">
+        <div id="reels"></div>
+      </div>
+      <div id="slotActions">
+        <button id="spinBtn">SPIN</button>
+        <button id="nudgeBtn">NUDGE ×2</button>
+        <div id="coinChip">🪙 <span id="coins">۰</span></div>
+        <div id="energyRow"><div class="pip"></div><div class="pip"></div><div class="pip"></div></div>
+      </div>
+    </div>
+  </div>
+  <button id="readyBtn">آماده ⚔️</button>
+</div>
+
+<!-- START -->
+<div class="screen on" id="startScreen">
+  <div class="panel">
+    <div class="logo">SlotBrawl</div>
+    <div class="sub">دوئل نوبتی ۱ به ۱ · ۳ راند · شانس + چیدمان<br>کریستال حریف را بشکن</div>
+    <div class="heroRow" id="heroPick">
+      <div class="heroCard sel" data-hero="blaze"><span class="em">🔥</span>Blaze<i>دمیج بالا</i></div>
+      <div class="heroCard" data-hero="volt"><span class="em">⚡</span>Volt<i>سرعت + کول‌داون</i></div>
+      <div class="heroCard" data-hero="bruno"><span class="em">🛡️</span>Bruno<i>جان بالا</i></div>
+    </div>
+    <div class="rankBar"><span>🏅 رتبه: <b>نقره ۲</b></span><span>⚡ لول <b id="lvlTxt">۷</b></span></div>
+    <button class="btn btn-play" id="playBtn">⚔️ شروع دوئل</button>
+    <button class="btn btn-ghost" id="howBtn">راهنمای بازی</button>
+    <div class="hint">همه‌چیز ماکت است — حریف فعلاً یک بات است. سرور آنلاین در مرحله‌ی بعد.</div>
+  </div>
+</div>
+
+<!-- HOW -->
+<div class="screen" id="howScreen">
+  <div class="panel">
+    <div class="logo" style="font-size:23px">راهنما</div>
+    <div class="sub" style="text-align:right;line-height:2.05">
+      🎰 در فاز چیدمان ۳ بار اسپین می‌زنی.<br>
+      ✨ خط‌های ۳تایی سرباز می‌سازند؛ سربازها در «دست» تو جمع می‌شوند.<br>
+      👆 روی کارت سرباز بزن، بعد روی خانه‌ی تخته بزن تا چیده شود.<br>
+      🃏 جوکر هر خطی را کامل می‌کند. ۳ خط = جکپات.<br>
+      ⏱ وقتی آماده شدی دکمه‌ی «آماده» را بزن؛ حریف هم مخفی چیده.<br>
+      ⚔️ بعد هر دو تخته رو می‌شود و جنگ خودکار اجرا می‌شود.<br>
+      💎 هر کس کریستال حریف را بشکند برنده است؛ وگرنه کریستال سالم‌تر.
+    </div>
+    <button class="btn btn-ghost" id="howBack">فهمیدم</button>
+  </div>
+</div>
+
+<!-- UPGRADE -->
+<div class="screen" id="upScreen">
+  <div class="panel">
+    <div class="logo" style="font-size:22px">ارتقای بین‌راندی</div>
+    <div class="sub" id="upSub">یک کارت انتخاب کن</div>
+    <div class="upCards" id="upCards"></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="resultScreen">
+  <div class="panel">
+    <div class="big" id="resEmoji">🏆</div>
+    <div class="logo" style="font-size:25px" id="resTitle">پیروزی!</div>
+    <div class="sub" id="resSub">+۲۵ RP</div>
+    <div id="resList"></div>
+    <button class="btn btn-play" id="againBtn">🔄 مسابقه‌ی بعدی</button>
+    <button class="btn btn-ghost" id="homeBtn">بازگشت به منو</button>
+  </div>
+</div>
+
+</body>
+</html>

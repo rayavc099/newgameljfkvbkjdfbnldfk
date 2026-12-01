@@ -1,10 +1,8 @@
 name: Deploy SlotBrawl to GitHub Pages
 
 on:
-  push:
-    branches:
-      - main
-      - 'arena/**'
+  # Pages is served from the /docs folder on the branch (Settings → Pages),
+  # so this workflow is manual-only and kept as a backup option.
   workflow_dispatch:
 
 permissions:
