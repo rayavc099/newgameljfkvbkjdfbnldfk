@@ -3,102 +3,176 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
-<meta name="theme-color" content="#150d28"/>
-<title>SlotBrawl — نبرد اسلات‌ها</title>
+<meta name="theme-color" content="#120b22"/>
+<title>SlotBrawl — دوئل اسلات‌ها</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@600;800;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet"/>
-<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}html,body{color:#fff;-webkit-user-select:none;user-select:none;overscroll-behavior:none;background:#150d28;width:100%;height:100%;font-family:Vazirmatn,system-ui,sans-serif;overflow:hidden}#app{position:fixed;inset:0 0 192px}canvas{display:block}#veil{pointer-events:none;z-index:2;background:radial-gradient(70% 60% at 50% 42%,#0000 40%,#0a04188c 100%);position:fixed;inset:0}#hud{z-index:5;pointer-events:none;opacity:0;transition:opacity .35s;position:fixed;inset:0}#hud.on{opacity:1}#topbar{justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 12px;display:flex;position:absolute;top:0;left:0;right:0}.pSide{flex:1;align-items:center;gap:6px;display:flex}.pSide.right{justify-content:flex-end}.av{border:2px solid #ffffffd9;border-radius:50%;place-items:center;width:32px;height:32px;font-size:15px;display:grid;box-shadow:0 3px #00000059}.av.ally{background:linear-gradient(160deg,#63e6be,#0ca678)}.av.enemy{background:linear-gradient(160deg,#ff8fa3,#c2255c)}.pRail{background:#080312bf;border:2px solid #ffffff38;border-radius:11px;flex:1;max-width:170px;height:20px;position:relative;overflow:hidden}.pRail i{transform-origin:100%;background:linear-gradient(#63e6be,#12b886);width:100%;transition:width .35s;display:block;position:absolute;inset:0}.pSide.right .pRail i{transform-origin:0;background:linear-gradient(#ff8fa3,#e03131)}.pRail b{text-shadow:0 1px 3px #000;place-items:center;font-size:10px;font-weight:900;display:grid;position:absolute;inset:0}#roundChip{text-align:center;background:linear-gradient(#2b1e4d,#1a1132);border:2px solid #ffd93d;border-radius:14px;min-width:74px;padding:3px 12px 4px;box-shadow:0 4px #0006}#roundChip span{color:#c9bdff;letter-spacing:.5px;font-size:9.5px;font-weight:800;display:block}#roundChip b{color:#ffd93d;font-family:Fredoka,sans-serif;font-size:21px;line-height:1.1;display:block}#roundChip.low b{color:#ff6b6b;animation:.7s infinite blink}@keyframes blink{50%{opacity:.35}}#phaseTag{color:#cbb9ff;white-space:nowrap;background:#0c061ab8;border:1px solid #ffffff1f;border-radius:12px;padding:4px 12px;font-size:11px;font-weight:800;position:absolute;top:64px;left:50%;transform:translate(-50%)}#banner{color:#fff;text-align:center;opacity:0;pointer-events:none;text-shadow:0 0 26px #ffd93d,0 5px #0000004d;white-space:nowrap;font-family:Fredoka,sans-serif;font-size:34px;font-weight:700;line-height:1.05;transition:all .22s cubic-bezier(.2,1.7,.4,1);position:absolute;top:34%;left:50%;transform:translate(-50%,-50%)scale(.6)}#banner.show{opacity:1;transform:translate(-50%,-50%)scale(1)}#banner small{opacity:.9;text-shadow:0 2px 6px #000;font-family:Vazirmatn;font-size:12px;display:block}#bottom{padding:6px 10px calc(8px + env(safe-area-inset-bottom));pointer-events:auto;background:linear-gradient(#0c061800 0%,#0c0618b8 26%,#0c0618f0 60%);flex-direction:column;gap:6px;display:flex;position:absolute;bottom:0;left:0;right:0}#bench{flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;max-width:100%;min-height:46px;display:flex}.chipCard{background:linear-gradient(#3a2a63,#241738);border:2px solid #ffffff29;border-radius:11px;flex-direction:column;flex:none;justify-content:center;align-items:center;gap:1px;width:42px;height:46px;transition:transform .12s,border-color .12s;display:flex;position:relative}.chipCard svg{width:26px;height:26px}.chipCard small{color:#c2b4ea;font-size:8px;font-weight:800}.chipCard.sel{border-color:#ffd93d;transform:translateY(-3px);box-shadow:0 0 14px #ffd93db3}.chipCard.empty{opacity:.25;border-style:dashed}#midRow{justify-content:center;align-items:stretch;gap:10px;display:flex}#slot{background:linear-gradient(#2b1e4d,#191030);border:2.5px solid #ffd93d;border-radius:16px;width:128px;padding:6px;box-shadow:0 6px #0d0718}#slot.spinning{animation:.14s infinite jit}@keyframes jit{0%,to{transform:translate(0)rotate(0)}33%{transform:translate(-1.5px)rotate(-.6deg)}66%{transform:translate(1.5px)rotate(.6deg)}}#reels{grid-template-columns:repeat(3,1fr);gap:3px;display:grid}.cell{aspect-ratio:1;background:linear-gradient(#fffdf3,#f0e2bf);border-radius:7px;place-items:center;display:grid;position:relative;box-shadow:inset 0 -2px #0000002e}.cell svg{width:76%;height:76%}.cell.win{animation:.45s ease-out pop;box-shadow:0 0 0 2px #ffd93d,0 0 14px #ffb703}@keyframes pop{0%{transform:scale(.55)}55%{transform:scale(1.18)}to{transform:scale(1)}}#slotActions{flex-direction:column;justify-content:center;gap:6px;width:104px;display:flex}#spinBtn{letter-spacing:.5px;color:#4a2c00;cursor:pointer;background:linear-gradient(#ffe066,#ffb703);border:none;border-radius:12px;padding:11px 0;font-family:Fredoka,sans-serif;font-size:14px;font-weight:700;box-shadow:0 4px #b87400}#spinBtn:active{transform:translateY(3px);box-shadow:0 1px #b87400}#spinBtn:disabled{filter:grayscale(.75);opacity:.55}#nudgeBtn{color:#fff;cursor:pointer;background:linear-gradient(#b197fc,#7048e8);border:none;border-radius:12px;padding:8px 0;font-family:Vazirmatn;font-size:11px;font-weight:900;box-shadow:0 4px #4c2fa8}#nudgeBtn:disabled{filter:grayscale(.8);opacity:.45}#energyRow{color:#c9bdff;justify-content:center;align-items:center;gap:4px;font-size:9px;font-weight:800;display:flex}.pip{background:#ffffff24;border-radius:4px;width:16px;height:7px}.pip.on{background:linear-gradient(90deg,#63e6be,#38d9a9);box-shadow:0 0 7px #38d9a9}#coinChip{text-align:center;color:#ffd93d;background:#080312b8;border:1.5px solid #ffd93d66;border-radius:10px;padding:3px 8px;font-size:11px;font-weight:900}#readyBtn{pointer-events:auto;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));color:#fff;cursor:pointer;background:linear-gradient(#51cf66,#2b8a3e);border:3px solid #fff;border-radius:50%;place-items:center;width:74px;height:74px;padding:0 6px;font-family:Vazirmatn;font-size:13px;font-weight:900;line-height:1.2;transition:transform .12s;display:grid;position:absolute;box-shadow:0 6px #1b5e20,0 0 20px #51cf6680}#readyBtn:active{transform:translateY(3px);box-shadow:0 2px #1b5e20}#readyBtn.hide{display:none}.screen{z-index:20;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:#0a04168c;justify-content:center;align-items:center;padding:16px;display:none;position:fixed;inset:0}.screen.on{display:flex}.panel{text-align:center;background:linear-gradient(#2d1f50fa,#130b24fc);border:2.5px solid #ffd93d80;border-radius:24px;width:min(430px,100%);max-height:94vh;padding:20px;overflow-y:auto;box-shadow:0 26px 70px #000000a6}.logo{background:linear-gradient(120deg,#ffd93d,#ff8fa3,#63e6be);-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;font-family:Fredoka,sans-serif;font-size:34px;font-weight:700;line-height:1}.sub{color:#b9aee0;margin:8px 0 12px;font-size:12px;line-height:1.9}.btn{cursor:pointer;border:none;border-radius:15px;width:100%;margin-top:8px;padding:13px;font-family:Vazirmatn;font-size:15px;font-weight:900;transition:transform .1s}.btn:active{transform:scale(.975)}.btn-play{color:#4a2100;background:linear-gradient(#ffe066,#ff9f1c);font-size:17px;box-shadow:0 5px #b45309}.btn-ghost{color:#fff;background:#ffffff12;border:1.5px solid #ffffff29;font-size:13px;box-shadow:0 4px #00000059}.heroRow{justify-content:center;gap:8px;margin:10px 0 4px;display:flex}.heroCard{cursor:pointer;background:#ffffff0d;border:2px solid #ffffff1f;border-radius:15px;flex:1;padding:9px 4px;font-size:10.5px;font-weight:800;transition:all .15s}.heroCard .em{margin-bottom:1px;font-size:25px;display:block}.heroCard.sel{background:#ffd93d21;border-color:#ffd93d;box-shadow:0 0 0 2px #ffd93d33}.heroCard i{color:#8f83b8;margin-top:2px;font-size:9px;font-style:normal;display:block}.rankBar{color:#cfc3f2;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:13px;justify-content:space-between;align-items:center;margin:6px 0 2px;padding:8px 12px;font-size:11px;font-weight:800;display:flex}.rankBar b{color:#ffd93d}.upCards{flex-direction:column;gap:8px;margin:12px 0 4px;display:flex}.upCard{text-align:right;cursor:pointer;background:#ffffff0e;border:2px solid #ffffff21;border-radius:15px;align-items:center;gap:10px;padding:11px 13px;transition:all .15s;display:flex}.upCard:hover{background:#ffd93d1a;border-color:#ffd93d}.upCard .ic{text-align:center;width:30px;font-size:24px}.upCard .tx{flex:1}.upCard .tx b{font-size:13px;display:block}.upCard .tx span{color:#a294ce;font-size:10.5px;font-weight:700}.resRow{background:#ffffff0d;border-radius:12px;justify-content:space-between;align-items:center;margin:5px 0;padding:9px 13px;font-size:12.5px;font-weight:800;display:flex}.resRow.win{background:linear-gradient(90deg,#ffd93d42,#ff9f1c1a);border:1px solid #ffd93d73}.big{margin-bottom:2px;font-size:40px}.hint{color:#8b7eb5;margin-top:10px;font-size:10.5px;line-height:1.8}@media (height<=700px){#app{bottom:170px}#slot{width:112px}.chipCard{width:38px;height:42px}#readyBtn{width:64px;height:64px;bottom:calc(138px + env(safe-area-inset-bottom));font-size:11.5px}.logo{font-size:29px}}@media (width>=820px){#app{bottom:224px}#slot{width:156px}.chipCard{width:50px;height:54px}#slotActions{width:126px}#readyBtn{width:88px;height:88px;bottom:calc(180px + env(safe-area-inset-bottom));font-size:15px}}</style>
-  <script type="module" crossorigin src="./assets/index-BZZMG0ws.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet"/>
+<style>:root{--bg:#120b22;--bg2:#1d1035;--panel:#21143af0;--panel2:#301e4ee6;--gold:#ffd93d;--teal:#63e6be;--pink:#ff5c8a;--violet:#a78bfa;--blue:#4dabf7;--th:60px;--bh:124px}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{color:#f3eaff;-webkit-user-select:none;user-select:none;touch-action:manipulation;background:radial-gradient(120% 90% at 50% 0,#2a1a4a 0%,#150d28 45%,#0b0616 100%);height:100%;margin:0;font-family:Vazirmatn,system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;overflow:hidden}#app{position:fixed;inset:0}canvas{width:100%;height:100%;display:block}button{color:inherit;cursor:pointer;background:0 0;border:0;font-family:inherit}.ic{width:1em;height:1em;display:block}.screen{z-index:40;opacity:0;pointer-events:none;background:radial-gradient(120% 120% at 50% 0,#301d54ed,#0b0616f5);justify-content:center;align-items:center;padding:14px;transition:opacity .22s;display:flex;position:fixed;inset:0}.screen.on{opacity:1;pointer-events:auto}.card{background:linear-gradient(#402a68f5,#1f1337f7);border:1px solid #ffd93d47;border-radius:22px;box-shadow:0 18px 50px #0000008c,inset 0 1px #ffffff17}#homeWrap{grid-template-columns:260px 1fr 200px;align-items:stretch;gap:12px;width:min(1080px,100%);height:100%;padding:6px 0;display:grid}@media (width<=760px){#homeWrap{grid-template-columns:1fr 200px;grid-template-areas:"main side"}#homePortrait{display:none}}#homePortrait{flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:12px;display:flex}#homePortrait .frame{aspect-ratio:1;background:radial-gradient(circle at 50% 35%,#a78bfa80,#140c24e6);border:1px solid #ffffff24;border-radius:18px;justify-content:center;align-items:center;width:100%;font-size:76px;display:flex;position:relative;overflow:hidden}#homePortrait .frame:after{content:"";background:conic-gradient(#0000,#ffd93d38,#0000 42%);animation:6s linear infinite spin;position:absolute;inset:-40%}@keyframes spin{to{transform:rotate(360deg)}}#homeMain{flex-direction:column;justify-content:center;gap:10px;padding:6px 10px;display:flex}#logo{letter-spacing:.5px;background:linear-gradient(#fff6c9,#ffd93d 45%,#f59f00);-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 14px #ffb40059);-webkit-background-clip:text;background-clip:text;font-size:clamp(30px,5vw,50px);font-weight:800;line-height:1}#tagline{color:#c6b3ea;margin-top:-4px;font-size:13px}#homeSide{flex-direction:column;justify-content:center;gap:8px;display:flex}.chipRow{flex-wrap:wrap;gap:8px;display:flex}.chip{background:#ffffff12;border:1px solid #ffffff1f;border-radius:12px;align-items:center;gap:6px;padding:7px 11px;font-size:12px;font-weight:600;display:flex}.chip b{color:var(--gold)}.bigBtn{color:#2a1a05;background:linear-gradient(#ffe680,#ffc400 60%,#f59f00);border-radius:18px;justify-content:center;align-items:center;gap:10px;width:100%;padding:16px;font-size:20px;font-weight:800;transition:transform .12s;display:flex;box-shadow:0 10px 26px #ffaa006b,inset 0 2px #ffffffb3}.bigBtn:active{transform:scale(.97)}.navBtn{background:#ffffff12;border:1px solid #ffffff21;border-radius:13px;justify-content:center;align-items:center;gap:8px;padding:10px;font-size:13px;font-weight:600;display:flex}.navBtn:active{background:#ffffff24}#heroStrip{gap:8px;display:flex}.hCard{background:#ffffff0f;border:1.5px solid #ffffff1a;border-radius:15px;flex-direction:column;flex:1;align-items:center;gap:3px;padding:8px;transition:all .15s;display:flex;position:relative;overflow:hidden}.hCard .av{font-size:26px}.hCard .nm{font-size:12px;font-weight:700}.hCard .lv{color:#c6b3ea;font-size:10px}.hCard.sel{border-color:var(--gold);background:linear-gradient(#ffd93d38,#ffd93d0d);box-shadow:0 0 0 1px #ffd93d66,0 8px 20px #00000059}.panelWrap{flex-direction:column;gap:10px;width:min(1000px,100%);height:fit-content;max-height:96%;padding:12px;display:flex}.pHead{justify-content:space-between;align-items:center;gap:10px;display:flex}.pTitle{font-size:19px;font-weight:800}.pSub{color:#c6b3ea;font-size:12px}.xBtn{background:#ffffff17;border:1px solid #ffffff24;border-radius:12px;justify-content:center;align-items:center;width:36px;height:36px;font-size:18px;display:flex}.pBody{flex-direction:column;gap:10px;padding-bottom:4px;display:flex;overflow:auto}.tracks{grid-template-columns:repeat(2,1fr);gap:8px;display:grid}@media (width<=620px){.tracks{grid-template-columns:1fr}}.track{background:#ffffff0e;border:1px solid #ffffff1a;border-radius:15px;flex-direction:column;gap:6px;padding:10px 12px;display:flex}.track .tt{justify-content:space-between;font-size:13px;font-weight:700;display:flex}.pips{gap:3px;display:flex}.pip{background:#ffffff24;border-radius:3px;flex:1;height:6px}.pip.on{background:linear-gradient(90deg,var(--teal),#38d9a9)}.upBtn{color:#2a1a05;text-align:center;background:linear-gradient(#ffe680,#ffc400);border-radius:10px;padding:7px;font-size:12px;font-weight:700}.upBtn:disabled{color:#8f83ab;background:#ffffff1a}.swatches{flex-wrap:wrap;gap:7px;display:flex}.sw{border:2px solid #ffffff2e;border-radius:10px;width:32px;height:32px}.sw.sel{box-shadow:0 0 0 2px var(--gold);border-color:#fff}.opt{background:#ffffff12;border:1.5px solid #ffffff1f;border-radius:11px;width:auto;padding:8px 12px;font-size:12px;font-weight:600}.opt.sel{border-color:var(--gold);background:#ffd93d2e}.secTitle{color:#c6b3ea;margin-top:2px;font-size:12px;font-weight:700}#hud{height:var(--th);z-index:20;opacity:0;pointer-events:none;background:linear-gradient(#120b22f5,#120b228c 70%,#0000);align-items:center;gap:10px;padding:8px 12px 6px;transition:all .25s;display:flex;position:fixed;top:0;left:0;right:0}#hud.on{opacity:1}.side{flex:1;align-items:center;gap:7px;min-width:0;display:flex}.side.right{flex-direction:row-reverse}.ava{border:1.5px solid;border-radius:10px;flex:none;justify-content:center;align-items:center;width:32px;height:32px;font-size:17px;display:flex}.side.me .ava{border-color:var(--teal);background:#63e6be29}.side.foe .ava{border-color:var(--pink);background:#ff5c8a29}.cbar{background:#0000008c;border:1px solid #ffffff29;border-radius:6px;flex:1;min-width:44px;height:11px;position:relative;overflow:hidden}.cbar i{width:100%;height:100%;transition:width .35s;display:block}.side.me .cbar i{background:linear-gradient(90deg,#38d9a9,#63e6be)}.side.foe .cbar i{background:linear-gradient(90deg,#ff5c8a,#ff8fa3)}.cval{font-variant-numeric:tabular-nums;text-align:center;min-width:26px;font-size:11px;font-weight:700}#center{flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:118px;display:flex}#roundChip{letter-spacing:.3px;color:#2a1a05;background:linear-gradient(#ffe680,#ffc400);border-radius:9px;padding:2px 12px;font-size:12px;font-weight:800}#phaseTag{color:#c6b3ea;white-space:nowrap;margin-top:1px;font-size:9.5px;line-height:1}#timerBar{background:#ffffff29;border-radius:2px;width:96%;height:4px;margin-top:1px;overflow:hidden}#timerBar i{background:linear-gradient(90deg,var(--violet),var(--teal));width:100%;height:100%;display:block}#bottom{height:var(--bh);z-index:21;opacity:0;pointer-events:none;background:linear-gradient(#0000,#160d28e6 30%,#0e081afa 70%);gap:8px;padding:8px;transition:all .25s;display:flex;position:fixed;bottom:0;left:0;right:0}#bottom.on{opacity:1;pointer-events:auto}#bottom.dim{opacity:.35}.box{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:7px}#slotBox{direction:ltr;flex:none;align-items:stretch;gap:7px;display:flex}#reels{direction:ltr;grid-template-rows:repeat(3,1fr);grid-template-columns:repeat(5,36px);gap:3px;height:100%;display:grid}#reels .cell{background:linear-gradient(#ffffff1f,#ffffff0b);border:1px solid #ffffff1a;border-radius:7px;justify-content:center;align-items:center;width:36px;height:100%;font-size:17px;display:flex;position:relative;overflow:hidden}.cell svg{width:72%;height:72%}.cell.win{border-color:var(--gold);background:linear-gradient(#ffd93d80,#ffa00040);box-shadow:0 0 10px #ffc8008c}.cell.win.paid{box-shadow:none;opacity:.75;background:#ffffff14;border-color:#ffffff24}.cell.pop{animation:.3s pop}@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.16)}to{transform:scale(1)}}#slotBtns{direction:rtl;flex-direction:column;justify-content:center;gap:4px;width:72px;display:flex}.sBtn{background:linear-gradient(#7c5cff,#5f3dc4);border-radius:10px;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;font-size:11px;font-weight:800;line-height:1.15;display:flex;box-shadow:0 4px 12px #623cdc66}.sBtn small{opacity:.85;font-size:9px;font-weight:600}.sBtn:nth-child(2){background:linear-gradient(#38d9a9,#0ca678);box-shadow:0 4px 12px #0ca67859}.sBtn:nth-child(3){color:#2a1a05;background:linear-gradient(#ffb703,#f08c00);box-shadow:0 4px 12px #f08c0059}.sBtn:disabled{opacity:.4;box-shadow:none;filter:grayscale(.4)}#handBox{flex-direction:column;flex:1;justify-content:center;gap:4px;min-width:0;display:flex}#handLbl{color:#c6b3ea;justify-content:space-between;gap:8px;font-size:10px;display:flex}#bench{scrollbar-width:none;align-items:center;gap:5px;min-height:64px;padding:2px 0;display:flex;overflow:auto hidden}#bench::-webkit-scrollbar{display:none}.chipCard{background:linear-gradient(#63e6be33,#ffffff0d);border:1.5px solid #63e6be66;border-radius:11px;flex-direction:column;flex:none;justify-content:center;align-items:center;gap:0;width:46px;height:60px;font-size:9px;display:flex;position:relative}.chipCard svg{width:24px;height:24px}.chipCard.sel{border-color:var(--gold);background:linear-gradient(#ffd93d4d,#ffd93d14);transform:translateY(-3px)}.chipCard .st{color:var(--gold);font-size:8px;font-weight:800;position:absolute;top:2px;left:3px}.empty{color:#8f83ab;opacity:.8;font-size:11px}#actBox{flex:none;align-items:stretch;gap:6px;display:flex}#spells{grid-template-columns:repeat(3,1fr);gap:5px;width:118px;display:grid}.spell{background:#ffffff14;border:1px solid #ffffff2e;border-radius:10px;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:2px;font-size:17px;display:flex;position:relative}.spell small{opacity:.8;font-size:9px}.spell.off{opacity:.32}#readyBtn{color:#2a1a05;background:linear-gradient(#ffe680,#ffc400 60%,#f59f00);border-radius:14px;flex-direction:column;justify-content:center;align-items:center;gap:2px;width:88px;font-size:14px;font-weight:800;display:flex;box-shadow:0 8px 20px #fa06,inset 0 2px #fff9}#readyBtn small{opacity:.8;font-size:9px;font-weight:600}#readyBtn.hide{display:none}#bars{z-index:16;pointer-events:none;position:fixed;inset:0;overflow:hidden}.ubar{will-change:transform;background:#090512db;border:1px solid #ffffff47;border-radius:5px;width:44px;height:9px;position:absolute;top:0;left:0;overflow:hidden;box-shadow:0 2px 6px #00000080}.ubar i{border-radius:4px;width:100%;height:100%;transition:width .12s linear;display:block}.ubar.p i{background:linear-gradient(#7bffd8,#25c79c)}.ubar.e i{background:linear-gradient(#ff8fa3,#e0355c)}.ubar b{text-align:center;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none;font-size:7px;font-weight:800;line-height:9px;position:absolute;inset:0}@media (height<=420px){.ubar{width:38px;height:8px}.ubar b{font-size:6px;line-height:8px}}#banner{left:50%;top:calc(var(--th) + 10px);z-index:30;pointer-events:none;text-align:center;opacity:0;background:linear-gradient(#3c2664f5,#1e1236f5);border:1px solid #ffd93d66;border-radius:14px;padding:8px 18px;transition:all .2s;position:fixed;transform:translate(-50%,-12px);box-shadow:0 10px 30px #00000080}#banner.on{opacity:1;transform:translate(-50%)}#banner b{color:var(--gold);font-size:15px}#banner span{color:#d8cbf2;font-size:11px;display:block}#upCards{flex-wrap:wrap;justify-content:center;gap:10px;max-width:760px;display:flex}.upCard{text-align:center;background:linear-gradient(#483074f7,#22153cf7);border:1.5px solid #ffd93d59;border-radius:18px;flex-direction:column;align-items:center;gap:6px;width:190px;padding:14px;transition:all .15s;display:flex}.upCard:active{transform:scale(.96)}.upCard .ic2{font-size:30px}.upCard b{font-size:14px}.upCard span{color:#c6b3ea;font-size:11px;line-height:1.5}#resCard{text-align:center;flex-direction:column;align-items:center;gap:10px;width:min(520px,94vw);padding:18px;display:flex}#resEmoji{font-size:52px;line-height:1}#resTitle{background:linear-gradient(#fff6c9,#ffd93d);-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;font-size:30px;font-weight:800}#resSub{color:#c6b3ea;font-size:12px}.resList{flex-direction:column;gap:5px;width:100%;font-size:12px;display:flex}.resRow{background:#ffffff0f;border-radius:9px;justify-content:space-between;padding:6px 10px;display:flex}.resRow.win{background:#63e6be29}.resBtns{gap:8px;width:100%;display:flex}.resBtns button{border-radius:13px;flex:1;padding:12px;font-size:14px;font-weight:800}#againBtn{color:#2a1a05;background:linear-gradient(#ffe680,#ffc400)}#homeBtn{background:#ffffff1a;border:1px solid #ffffff29}#rotate{z-index:70;text-align:center;background:radial-gradient(120% 120% at 50% 30%,#341f5c,#0d0719);flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;display:none;position:fixed;inset:0}#rotate.on{display:flex}#rotate .ph{border:3px solid #ffd93dd9;border-radius:16px;width:86px;height:140px;animation:2.2s ease-in-out infinite tilt;position:relative}#rotate .ph:after{content:"";background:#ffd93db3;border-radius:2px;width:26px;height:4px;position:absolute;bottom:8px;left:50%;transform:translate(-50%)}@keyframes tilt{0%,40%{transform:rotate(0)}60%,to{transform:rotate(90deg)}}#rotate b{font-size:19px}#rotate span{color:#c6b3ea;max-width:280px;font-size:12px;line-height:1.7}#rotate button{background:#ffffff1a;border:1px solid #fff3;border-radius:11px;margin-top:6px;padding:9px 18px;font-size:12px}@media (height<=420px){:root{--th:54px;--bh:112px}#reels{grid-template-columns:repeat(5,32px)}#reels .cell{width:32px;font-size:14px}.chipCard{width:42px;height:54px}}@media (height<=360px){:root{--bh:104px;--th:50px}}@media (orientation:portrait){#bottom{flex-wrap:wrap;gap:6px;height:auto;padding:6px 6px 10px}#handBox{flex:100%;order:1;min-height:0}#bench{min-height:52px}#slotBox{flex:100%;order:2;justify-content:center}#actBox{flex:100%;order:3;justify-content:center}#readyBtn{flex:1;width:auto;min-height:46px}#spells{flex:2;grid-template-columns:repeat(3,1fr);width:auto}#hud{flex-wrap:nowrap;height:auto;min-height:56px}.side{flex:1 1 0;min-width:0}}</style>
+  <script type="module" crossorigin src="./assets/index-BiEujgub.js"></script>
 </head>
 <body>
 <div id="app"></div>
-<div id="veil"></div>
 
+<!-- ============ TOP HUD ============ -->
 <div id="hud">
-  <div id="topbar">
-    <div class="pSide">
-      <div class="av ally">🙂</div>
-      <div class="pRail"><i id="pCry" style="width:100%"></i><b id="pCryTxt">۱۰۰٪</b></div>
-    </div>
-    <div id="roundChip"><span id="roundNum">راند ۱/۳</span><b id="phaseTimer">۳۰</b></div>
-    <div class="pSide right">
-      <div class="pRail"><i id="eCry" style="width:100%"></i><b id="eCryTxt">۱۰۰٪</b></div>
-      <div class="av enemy">👹</div>
+  <div class="side me">
+    <div class="ava" id="pAva">🙂</div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#c6b3ea;margin-bottom:2px">
+        <span id="pName">Blaze</span><span id="pCry">۱۰۰٪</span>
+      </div>
+      <div class="cbar"><i id="pBar"></i></div>
     </div>
   </div>
-  <div id="phaseTag">فاز چیدمان — حریف تو را نمی‌بیند</div>
-  <div id="banner"></div>
-
-  <div id="bottom">
-    <div id="bench"></div>
-    <div id="midRow">
-      <div id="slot">
-        <div id="reels"></div>
-      </div>
-      <div id="slotActions">
-        <button id="spinBtn">SPIN</button>
-        <button id="nudgeBtn">NUDGE ×2</button>
-        <div id="coinChip">🪙 <span id="coins">۰</span></div>
-        <div id="energyRow"><div class="pip"></div><div class="pip"></div><div class="pip"></div></div>
-      </div>
-    </div>
+  <div id="center">
+    <div id="roundChip">راند ۱/۳</div>
+    <div id="phaseTag">چیدمان</div>
+    <div id="timerBar"><i id="timerFill"></i></div>
   </div>
-  <button id="readyBtn">آماده ⚔️</button>
-</div>
-
-<!-- START -->
-<div class="screen on" id="startScreen">
-  <div class="panel">
-    <div class="logo">SlotBrawl</div>
-    <div class="sub">دوئل نوبتی ۱ به ۱ · ۳ راند · شانس + چیدمان<br>کریستال حریف را بشکن</div>
-    <div class="heroRow" id="heroPick">
-      <div class="heroCard sel" data-hero="blaze"><span class="em">🔥</span>Blaze<i>دمیج بالا</i></div>
-      <div class="heroCard" data-hero="volt"><span class="em">⚡</span>Volt<i>سرعت + کول‌داون</i></div>
-      <div class="heroCard" data-hero="bruno"><span class="em">🛡️</span>Bruno<i>جان بالا</i></div>
+  <div class="side foe">
+    <div class="ava" id="eAva">👹</div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#c6b3ea;margin-bottom:2px">
+        <span id="eName">حریف</span><span id="eCry">۱۰۰٪</span>
+      </div>
+      <div class="cbar"><i id="eBar"></i></div>
     </div>
-    <div class="rankBar"><span>🏅 رتبه: <b>نقره ۲</b></span><span>⚡ لول <b id="lvlTxt">۷</b></span></div>
-    <button class="btn btn-play" id="playBtn">⚔️ شروع دوئل</button>
-    <button class="btn btn-ghost" id="howBtn">راهنمای بازی</button>
-    <div class="hint">همه‌چیز ماکت است — حریف فعلاً یک بات است. سرور آنلاین در مرحله‌ی بعد.</div>
   </div>
 </div>
 
-<!-- HOW -->
+<!-- ============ BOTTOM BAR ============ -->
+<div id="bottom">
+  <div class="box" id="slotBox">
+    <div id="reels"></div>
+    <div id="slotBtns">
+      <button class="sBtn" id="spinBtn">SPIN<small id="spinCnt">۳</small></button>
+      <button class="sBtn" id="nudgeBtn">NUDGE<small id="nudgeCnt">۲</small></button>
+      <button class="sBtn" id="riskBtn">RISK<small id="riskCnt">x2</small></button>
+    </div>
+  </div>
+  <div class="box" id="handBox">
+    <div id="handLbl"><span>دست تو</span><span id="handHint">کارت را بزن، بعد خانه</span></div>
+    <div id="bench"><span class="empty">هنوز سربازی نداری — اسپین بزن</span></div>
+  </div>
+  <div class="box" id="actBox">
+    <div id="spells">
+      <button class="spell" data-spell="heal">💚<small>درمان</small></button>
+      <button class="spell" data-spell="thunder">⚡<small>صاعقه</small></button>
+      <button class="spell" data-spell="freeze">❄️<small>انجماد</small></button>
+    </div>
+    <button id="readyBtn">آماده<small>نبرد</small></button>
+  </div>
+</div>
+
+<div id="bars"></div>
+<div id="banner"><b></b><span></span></div>
+
+<!-- ============ HOME ============ -->
+<div class="screen on" id="homeScreen">
+  <div id="homeWrap">
+    <div id="homePortrait" class="card">
+      <div class="frame" id="hpEmoji"></div>
+      <div style="font-size:16px;font-weight:800" id="hpName">Blaze</div>
+      <div style="font-size:11px;color:#c6b3ea" id="hpDesc">دمیج بالا · شمشیرزن آتشین</div>
+      <div style="width:100%">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#c6b3ea;margin-bottom:3px"><span>لول <b id="hpLv">۱</b></span><span id="hpXp">۰/۱۰۰</span></div>
+        <div class="cbar" style="height:8px"><i id="hpXpBar" style="background:linear-gradient(90deg,#a78bfa,#63e6be)"></i></div>
+      </div>
+    </div>
+    <div id="homeMain">
+      <div id="logo">SlotBrawl</div>
+      <div id="tagline">دوئل نوبتی ۱ به ۱ · تخته‌ی افقی · شانس + چیدمان + قهرمان سفارشی</div>
+      <div id="heroStrip"></div>
+      <button class="bigBtn" id="playBtn">⚔️ شروع دوئل</button>
+    </div>
+    <div id="homeSide">
+      <div class="chipRow">
+        <div class="chip">🏅 <b id="hRp">۰</b> RP</div>
+        <div class="chip">🪙 <b id="hCoins">۰</b></div>
+      </div>
+      <button class="navBtn" id="navHeroes">🦸 قهرمان‌ها</button>
+      <button class="navBtn" id="navUpg">⭐ ارتقای قهرمان</button>
+      <button class="navBtn" id="navCustom">🎨 شخصی‌سازی</button>
+      <button class="navBtn" id="navHow">❓ راهنما</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HEROES ============ -->
+<div class="screen" id="heroScreen">
+  <div class="panelWrap card">
+    <div class="pHead"><div><div class="pTitle">قهرمان‌ها</div><div class="pSub">یکی را برای دوئل انتخاب کن</div></div>
+      <button class="xBtn" data-close>✕</button></div>
+    <div class="pBody"><div id="heroList" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
+  </div>
+</div>
+
+<!-- ============ UPGRADE ============ -->
+<div class="screen" id="upgScreen">
+  <div class="panelWrap card">
+    <div class="pHead"><div><div class="pTitle">ارتقای قهرمان</div><div class="pSub">با سکه آمار قهرمان را بالا ببر</div></div>
+      <div style="display:flex;gap:8px;align-items:center"><div class="chip">🪙 <b id="upCoins">۰</b></div><button class="xBtn" data-close>✕</button></div></div>
+    <div class="pBody"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div id="upgHeroPick" style="display:flex;gap:8px"></div><div id="upgSum" style="display:flex;gap:12px;font-size:12px;color:#d8cbf2;margin-inline-start:auto"></div></div><div class="tracks" id="tracks"></div></div>
+  </div>
+</div>
+
+<!-- ============ CUSTOMIZATION ============ -->
+<div class="screen" id="customScreen">
+  <div class="panelWrap card">
+    <div class="pHead"><div><div class="pTitle">شخصی‌سازی</div><div class="pSub">رنگ بدن، مو و تاج قهرمان</div></div>
+      <button class="xBtn" data-close>✕</button></div>
+    <div class="pBody"><div id="custHeroPick" style="display:flex;gap:8px"></div>
+      <div class="secTitle">رنگ بدن</div><div class="swatches" id="swBody"></div>
+      <div class="secTitle">رنگ مو</div><div class="swatches" id="swHair"></div>
+      <div class="secTitle">تاج / کلاه</div><div class="swatches" id="swAcc"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HOW ============ -->
 <div class="screen" id="howScreen">
-  <div class="panel">
-    <div class="logo" style="font-size:23px">راهنما</div>
-    <div class="sub" style="text-align:right;line-height:2.05">
-      🎰 در فاز چیدمان ۳ بار اسپین می‌زنی.<br>
-      ✨ خط‌های ۳تایی سرباز می‌سازند؛ سربازها در «دست» تو جمع می‌شوند.<br>
-      👆 روی کارت سرباز بزن، بعد روی خانه‌ی تخته بزن تا چیده شود.<br>
-      🃏 جوکر هر خطی را کامل می‌کند. ۳ خط = جکپات.<br>
-      ⏱ وقتی آماده شدی دکمه‌ی «آماده» را بزن؛ حریف هم مخفی چیده.<br>
-      ⚔️ بعد هر دو تخته رو می‌شود و جنگ خودکار اجرا می‌شود.<br>
-      💎 هر کس کریستال حریف را بشکند برنده است؛ وگرنه کریستال سالم‌تر.
+  <div class="panelWrap card" style="max-width:640px">
+    <div class="pHead"><div class="pTitle">راهنمای بازی</div><button class="xBtn" data-close>✕</button></div>
+    <div class="pBody" style="font-size:12.5px;line-height:2;color:#ded2f5">
+      <div>🎰 هر راند ۳ اسپین داری. ۵ قرقره × ۳ ردیف، ۱۴ خط برد.</div>
+      <div>✨ ۳ تا ۵ نماد هم‌شکل در خط = سرباز؛ ۴تا = ★۲ و ۵تا = ★۳ (قوی‌تر).</div>
+      <div>🃏 جوکر هر نمادی را جایگزین می‌کند. ۳ جوکر پراکنده = JACKPOT (پریزم ★۳).</div>
+      <div>🪙 ۳ سکه پراکنده = ۶۰ سکه. ⭐ ستاره = +دمیج، 🧪 معجون = انرژی.</div>
+      <div>🎲 دکمه‌ی RISK: شانس ۵۵٪ برای دو برابر کردن جایزه — یا از دست دادنش!</div>
+      <div>👆 کارت سرباز را بزن، بعد روی خانه‌ی تخته بزن. کارت چیده‌شده را بزن تا برگردد.</div>
+      <div>🔮 سه طلسم داری: درمان، صاعقه، انجماد — یک‌بار در هر نبرد.</div>
+      <div>⚔️ با «آماده» نبرد شروع می‌شود؛ کریستال حریف را بشکن یا سالم‌تر بمان.</div>
     </div>
-    <button class="btn btn-ghost" id="howBack">فهمیدم</button>
   </div>
 </div>
 
-<!-- UPGRADE -->
+<!-- ============ BETWEEN ROUND ============ -->
 <div class="screen" id="upScreen">
-  <div class="panel">
-    <div class="logo" style="font-size:22px">ارتقای بین‌راندی</div>
-    <div class="sub" id="upSub">یک کارت انتخاب کن</div>
-    <div class="upCards" id="upCards"></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <div style="font-size:19px;font-weight:800">ارتقای میان‌راندی</div>
+    <div style="font-size:12px;color:#c6b3ea" id="upSub">یک کارت انتخاب کن</div>
+    <div id="upCards"></div>
   </div>
 </div>
 
-<!-- RESULT -->
+<!-- ============ RESULT ============ -->
 <div class="screen" id="resultScreen">
-  <div class="panel">
-    <div class="big" id="resEmoji">🏆</div>
-    <div class="logo" style="font-size:25px" id="resTitle">پیروزی!</div>
-    <div class="sub" id="resSub">+۲۵ RP</div>
-    <div id="resList"></div>
-    <button class="btn btn-play" id="againBtn">🔄 مسابقه‌ی بعدی</button>
-    <button class="btn btn-ghost" id="homeBtn">بازگشت به منو</button>
+  <div class="card" id="resCard">
+    <div id="resEmoji">🏆</div>
+    <div id="resTitle">پیروزی!</div>
+    <div id="resSub"></div>
+    <div class="resList" id="resList"></div>
+    <div class="resBtns"><button id="againBtn">🔄 بعدی</button><button id="homeBtn">خانه</button></div>
   </div>
+</div>
+
+<!-- ============ ROTATE ============ -->
+<div id="rotate">
+  <div class="ph"></div>
+  <b>گوشی را افقی بگیر</b>
+  <span>میدان نبرد افقی طراحی شده — برای دیدن کل آرنا و پنل اسلات، دستگاه را بچرخان.</span>
+  <button id="rotSkip">ادامه در حالت عمودی</button>
 </div>
 
 </body>
