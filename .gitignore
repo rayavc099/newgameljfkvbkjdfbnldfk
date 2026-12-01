@@ -4,3 +4,8 @@ dist/
 *.log
 shot-*.png
 .DS_Store
+
+# local reference images
+image-search/
+reference-slotbound.jpg
+*.mjs

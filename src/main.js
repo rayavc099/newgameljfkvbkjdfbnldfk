@@ -21,9 +21,9 @@ const GAP = 1.30
 const CRYSTAL_X = 9.55
 const HALF_X = 10.25
 const HALF_Z = 4.35
-const CRYSTAL_HP = 200
+const CRYSTAL_HP = 130
 const PLAN_TIME = 35
-const COMBAT_TIME = 12
+const COMBAT_TIME = 16
 const ROUNDS = 3
 const MAX_BENCH = 10
 
@@ -525,8 +525,9 @@ function updateBars() {
     _v.copy(u.mesh.position)
     _v.y += u.isHero ? 3.95 : u.type === 'prism' ? 3.65 : 3.25
     _v.project(camera)
-    const x = (_v.x * 0.5 + 0.5) * innerWidth
-    const y = (-_v.y * 0.5 + 0.5) * innerHeight
+    const cr = canvas.getBoundingClientRect()
+    const x = cr.left + (_v.x * 0.5 + 0.5) * cr.width
+    const y = cr.top + (-_v.y * 0.5 + 0.5) * cr.height
     el.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'
     const pct = clamp(u.hp / u.maxHp, 0, 1)
     u.bar.fill.style.width = (pct * 100).toFixed(1) + '%'
@@ -595,10 +596,18 @@ let camZoom = 1
 const camTarget = new THREE.Vector3(0, 0.15, 0)
 const camDesired = new THREE.Vector3()
 
+function stageSize() {
+  const el = $('stage')
+  const r = el ? el.getBoundingClientRect() : { width: innerWidth, height: innerHeight }
+  return { w: Math.max(120, r.width), h: Math.max(120, r.height) }
+}
+
 function safeArea() {
-  const th = $('hud').offsetHeight || 58
-  const bh = $('bottom').offsetHeight || 120
-  return { w: innerWidth, h: innerHeight, th, bh, safeH: Math.max(120, innerHeight - th - bh), safeCY: (th + (innerHeight - bh)) / 2 }
+  const st = stageSize()
+  const th = $('hud').offsetHeight || 44
+  const bh = $('bottom').offsetHeight || 96
+  const safeH = Math.max(90, st.h - th - bh)
+  return { w: st.w, h: st.h, th, bh, safeH, safeCY: th + safeH / 2 }
 }
 
 function applyShift(s) {
@@ -648,7 +657,8 @@ function fitCamera() {
 
 let camKey = ''
 function updateCamera(dt) {
-  const key = camZoom + '|' + innerWidth + 'x' + innerHeight + '|' + ($('hud').offsetHeight) + '|' + ($('bottom').offsetHeight)
+  const st0 = stageSize()
+  const key = camZoom + '|' + Math.round(st0.w) + 'x' + Math.round(st0.h) + '|' + ($('hud').offsetHeight) + '|' + ($('bottom').offsetHeight)
   if (key !== camKey) {
     camKey = key
     const { s } = computeCameraFit(camZoom)
@@ -680,7 +690,7 @@ const G = {
   phase: 'menu', round: 1, rounds: ROUNDS,
   pCrystal: CRYSTAL_HP, eCrystal: CRYSTAL_HP,
   bench: [], placed: [], enemyPlaced: [],
-  spins: 3, nudges: 2, spells: { heal: 1, thunder: 1, freeze: 1 },
+  spins: 4, nudges: 2, spells: { heal: 1, thunder: 1, freeze: 1 },
   coins: 0, dmgBuff: 1, eDmgBuff: 1,
   timer: 0, combatTime: 0, playerHero: 'blaze', enemyHero: 'volt',
   selected: -1, result: null, riskOpen: false
@@ -713,7 +723,7 @@ const iconSvg = (name) => SVG[name] || ''
 function buildReelDOM() {
   const wrap = $('reels')
   wrap.innerHTML = ''
-  for (let r = 0; r < 5; r++) {
+  for (let r = 0; r < 3; r++) {
     for (let row = 0; row < 3; row++) {
       const el = document.createElement('div')
       el.className = 'cell'
@@ -745,7 +755,14 @@ function updateHUD() {
   $('eBar').style.width = ePct + '%'
   $('pCry').textContent = fa(Math.round(pPct)) + '٪'
   $('eCry').textContent = fa(Math.round(ePct)) + '٪'
-  $('roundChip').textContent = 'راند ' + fa(G.round) + '/' + fa(G.rounds)
+  $('roundChip').textContent = fa(G.round) + '/' + fa(G.rounds)
+  const pt = $('phaseTag')
+  if (pt) pt.textContent = G.phase === 'plan' ? 'چیدمان' : G.phase === 'resolve' ? 'نبرد…' : G.phase === 'roundEnd' ? 'ارتقا' : ''
+  const cc = $('coinsChip'); if (cc) cc.textContent = fa(G.coins)
+  const sc = $('spinsChip'); if (sc) sc.textContent = fa(G.spins)
+  const nc = $('nudgesChip'); if (nc) nc.textContent = fa(G.nudges)
+  const sp = $('spellChip'); if (sp) sp.textContent = fa(G.spells.heal + G.spells.thunder + G.spells.freeze)
+
   $('spinCnt').textContent = fa(G.spins)
   $('nudgeCnt').textContent = fa(G.nudges)
   $('spinBtn').disabled = G.phase !== 'plan' || spinning
@@ -807,7 +824,7 @@ function doSpin() {
   const final = genGrid()
   let ticks = 0
   const iv = setInterval(() => {
-    for (let i = 0; i < 15; i++) grid[i] = Object.keys(SYMBOLS)[Math.floor(Math.random() * Object.keys(SYMBOLS).length)]
+    for (let i = 0; i < 9; i++) grid[i] = Object.keys(SYMBOLS)[Math.floor(Math.random() * Object.keys(SYMBOLS).length)]
     renderReels()
     if (++ticks >= 10) {
       clearInterval(iv)
@@ -820,29 +837,33 @@ function doSpin() {
 }
 
 function settle() {
-  const { wins, winCells, scatter } = evalGrid(grid)
+  const { wins, pairs, winCells, scatter } = evalGrid(grid)
   renderReels(winCells)
   if (!wins.length) { banner('بدون خط', 'شانس بعدی', 900); updateHUD(); return }
   sfx.land()
 
   const before = G.bench.length
   const gained = []
+  const unitCount = {}
   for (const w of wins) {
     const def = SYMBOLS[w.sym]
     if (w.sym === 'joker' || def.kind === 'unit') {
       const type = w.sym === 'joker' ? 'prism' : def.unit
-      const star = w.sym === 'joker' ? 3 : Math.min(3, w.count - 2)
-      if (G.bench.length < MAX_BENCH) { G.bench.push({ type, star }); gained.push({ type, star }) }
+      unitCount[type] = (unitCount[type] || 0) + 1
     } else if (def.kind === 'coin') {
-      const c = 12 * w.count
-      G.coins += c; gained.push({ coin: c })
+      G.coins += 18; gained.push({ coin: 18 })
     } else if (def.kind === 'buff') {
-      G.dmgBuff += 0.08 * (w.count - 2); gained.push({ text: 'دمیج +' })
+      G.dmgBuff += 0.06; gained.push({ text: 'دمیج +' })
     } else if (def.kind === 'energy') {
       G.spins += 1; gained.push({ text: '+اسپین' })
     }
   }
-  // scatters
+  for (const type of Object.keys(unitCount)) {
+    const n = unitCount[type]
+    const star = Math.min(3, n)
+    if (G.bench.length < MAX_BENCH) { G.bench.push({ type, star }); gained.push({ type, star }) }
+  }
+  if (pairs.length) { const c = pairs.length * 4; G.coins += c; gained.push({ coin: c }) }
   if (scatter.coinBonus) { G.coins += scatter.coinBonus; gained.push({ coin: scatter.coinBonus }) }
   if (scatter.jackpot) {
     if (G.bench.length < MAX_BENCH) G.bench.push({ type: 'prism', star: 3 })
@@ -852,7 +873,8 @@ function settle() {
     banner('خط بزرگ!', fa(wins.length) + ' خط برد', 1300); sfx.jackpot()
   } else {
     const names = [...new Set(gained.filter((g) => g.type).map((g) => UNIT[g.type].name))].join(' + ')
-    banner('خط!', names || 'پاداش گرفتی', 1200)
+    const coin = gained.reduce((a, g) => a + (g.coin || 0), 0)
+    banner('خط!', names || (coin ? '+' + fa(coin) + ' سکه' : 'پاداش گرفتی'), 1200)
   }
   G.lastGain = { from: before, items: gained }
   G.riskOpen = true
@@ -861,7 +883,7 @@ function settle() {
 
 function nudge() {
   if (G.phase !== 'plan' || G.nudges <= 0 || spinning) return
-  const col = selectedCol == null ? Math.floor(Math.random() * 5) : selectedCol
+  const col = selectedCol == null ? Math.floor(Math.random() * 3) : selectedCol
   const a = grid[col * 3], b = grid[col * 3 + 1], c = grid[col * 3 + 2]
   grid[col * 3] = c; grid[col * 3 + 1] = a; grid[col * 3 + 2] = b
   G.nudges--
@@ -974,8 +996,7 @@ function startMatch() {
   G.spells = { heal: 1, thunder: 1, freeze: 1 }
   G.playerHero = SAVE.heroId
   G.enemyHero = pick(Object.keys(HERO).filter((k) => k !== G.playerHero))
-  $('hud').classList.add('on')
-  $('bottom').classList.add('on')
+  $('battle').classList.add('on')
   $('eAva').textContent = '👹'
   $('eName').textContent = 'حریف'
   startPlanning()
@@ -984,7 +1005,7 @@ function startMatch() {
 function startPlanning() {
   G.phase = 'plan'
   G.timer = PLAN_TIME
-  G.spins = 3; G.nudges = 2
+  G.spins = 4; G.nudges = 2
   G.bench = []; G.selected = -1; G.riskOpen = false; G.lastGain = null
   G.placed = G.placed.filter((p) => p.team === 1)
   for (const u of [...units]) if (u.team === 0) removeUnit(u)
@@ -1112,8 +1133,7 @@ function finishMatch() {
   SAVE.xp += win ? 70 : 30
   while (SAVE.xp >= SAVE.level * 100) { SAVE.xp -= SAVE.level * 100; SAVE.level++ }
   saveGame()
-  $('hud').classList.remove('on')
-  $('bottom').classList.remove('on')
+  $('battle').classList.remove('on')
   $('resEmoji').textContent = draw ? '🤝' : win ? '🏆' : '💀'
   $('resTitle').textContent = draw ? 'مساوی' : win ? 'پیروزی!' : 'شکست'
   $('resSub').textContent = `${win ? '+' : ''}${fa(rp)} RP · 🪙 ${fa(coins)} سکه · کریستال تو ${fa(Math.round(G.pCrystal))} از ${fa(Math.round(G.eCrystal))}`
@@ -1518,6 +1538,12 @@ $('reels').addEventListener('click', (e) => {
   })
 })
 $('spinBtn').onclick = doSpin
+$('lever').onclick = () => {
+  const lv = $('lever')
+  lv.classList.add('pull')
+  setTimeout(() => lv.classList.remove('pull'), 260)
+  doSpin()
+}
 $('nudgeBtn').onclick = nudge
 $('riskBtn').onclick = risk
 $('readyBtn').onclick = ready
@@ -1548,8 +1574,7 @@ $('rotSkip').onclick = () => { $('rotate').classList.remove('on'); document.body
 
 function resetToMenu() {
   G.phase = 'menu'
-  $('hud').classList.remove('on')
-  $('bottom').classList.remove('on')
+  $('battle').classList.remove('on')
   for (const u of [...units]) removeUnit(u)
   G.placed = []; G.bench = []
   camZoom = 1
@@ -1571,7 +1596,8 @@ function checkOrientation() {
 }
 
 function onResize() {
-  renderer.setSize(innerWidth, innerHeight, false)
+  const st = stageSize()
+  renderer.setSize(st.w, st.h, false)
   fitCamera()
   checkOrientation()
 }
@@ -1584,7 +1610,8 @@ addEventListener('orientationchange', () => setTimeout(onResize, 250))
 buildArena()
 crystals[0] = buildCrystal(0)
 crystals[1] = buildCrystal(1)
-renderer.setSize(innerWidth, innerHeight, false)
+const _st0 = stageSize()
+renderer.setSize(_st0.w, _st0.h, false)
 
 const clock = new THREE.Clock()
 let timerBarAcc = 0

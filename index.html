@@ -87,66 +87,93 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .opt.sel{border-color:var(--gold);background:rgba(255,217,61,.18)}
 .secTitle{font-size:12px;font-weight:700;color:#c6b3ea;margin-top:2px}
 
-/* ---------------- TOP HUD ---------------- */
-#hud{position:fixed;top:0;left:0;right:0;height:var(--th);z-index:20;display:flex;align-items:center;gap:10px;padding:8px 12px 6px;
-  background:linear-gradient(180deg,rgba(18,11,34,.96),rgba(18,11,34,.55) 70%,transparent);opacity:0;transition:.25s;pointer-events:none}
-#hud.on{opacity:1}
-.side{flex:1;display:flex;align-items:center;gap:7px;min-width:0}
-.side.right{flex-direction:row-reverse}
-.ava{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;border:1.5px solid;flex:0 0 auto}
+/* ---------------- BATTLE SHELL ---------------- */
+#battle{position:fixed;inset:0;display:none;z-index:10;direction:ltr}
+#battle.on{display:flex}
+#stage{position:relative;flex:1;min-width:0;overflow:hidden}
+#app{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%}
+
+/* ---------------- SLOT CABINET ---------------- */
+#cab{position:relative;direction:rtl;flex:0 0 auto;width:clamp(168px,23vw,232px);display:flex;flex-direction:column;gap:6px;
+  padding:8px;background:linear-gradient(180deg,#2b1b3f,#1a1028 55%,#120b1e);
+  border-inline-end:2px solid rgba(255,217,61,.35);box-shadow:6px 0 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.05);z-index:2}
+.cabTop{display:flex;align-items:center;gap:6px}
+.cabTop .gem{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;
+  background:linear-gradient(180deg,#7c5cff,#4c2f9e);border:1px solid rgba(255,255,255,.25);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.cabTitle{font-size:13px;font-weight:800;letter-spacing:.4px;background:linear-gradient(180deg,#fff3b0,#ffc400);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.cabRound{font-size:11px;font-weight:800;color:#2a1a05;background:linear-gradient(180deg,#ffe680,#ffc400);padding:1px 8px;border-radius:8px}
+#phaseTag{margin-inline-start:auto;font-size:9.5px;color:#c6b3ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74px}
+
+.cabMid{display:flex;gap:6px;flex:0 0 auto;align-items:stretch;direction:ltr}
+.reelFrame{position:relative;flex:1;min-width:0;aspect-ratio:1/1.06;border-radius:12px;padding:6px;
+  background:linear-gradient(180deg,#0e0818,#241636);border:2px solid rgba(255,217,61,.45);
+  box-shadow:inset 0 6px 18px rgba(0,0,0,.8),0 4px 14px rgba(0,0,0,.5)}
+#reels{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;height:100%;direction:ltr}
+#reels .cell{width:auto;height:auto;border-radius:8px;background:linear-gradient(180deg,#f7f2e6,#d9d2c4);
+  border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+#reels .cell svg{width:78%;height:78%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+#reels .cell.win{background:linear-gradient(180deg,#fff3b0,#ffc400);box-shadow:0 0 0 2px #fff6c9,0 0 16px rgba(255,196,0,.95);animation:winpulse .7s ease-in-out infinite alternate}
+@keyframes winpulse{to{box-shadow:0 0 0 2px #fff6c9,0 0 26px rgba(255,196,0,1)}}
+#reels .cell.win.paid{opacity:.55}
+.glass{position:absolute;inset:6px;border-radius:8px;pointer-events:none;
+  background:linear-gradient(150deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.02) 38%,transparent 60%);mix-blend-mode:screen}
+
+#lever{position:relative;flex:0 0 auto;width:30px;cursor:pointer;z-index:3}
+#lever .track{position:absolute;left:11px;top:20px;bottom:4px;width:8px;border-radius:4px;background:linear-gradient(180deg,#4a3a5e,#241636);
+  box-shadow:inset 0 0 6px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
+#lever .knob{position:absolute;left:1px;top:4px;width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#ff8a8a,#d92b4b 60%,#8c0f27);
+  box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 -2px 4px rgba(0,0,0,.35);transition:top .18s cubic-bezier(.5,1.7,.5,1)}
+#lever.pull .knob{top:calc(100% - 28px)}
+#lever:active .knob{transform:scale(.94)}
+#lever::after{content:"";position:absolute;left:6px;top:-2px;width:18px;height:8px;border-radius:3px;background:#6b5a86;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+
+.cabBtns{display:flex;gap:5px}
+.sBtn{flex:1;border-radius:9px;font-size:10px;font-weight:800;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:0;
+  background:linear-gradient(180deg,#7c5cff,#5f3dc4);box-shadow:0 3px 10px rgba(98,60,220,.4);line-height:1.15;color:#fff}
+.sBtn small{font-size:9px;opacity:.9;font-weight:700}
+.sBtn.alt{background:linear-gradient(180deg,#38d9a9,#0ca678)}
+.sBtn.gold{background:linear-gradient(180deg,#ffb703,#f08c00);color:#2a1a05}
+.sBtn:disabled{opacity:.38;filter:grayscale(.5);box-shadow:none}
+.cabInv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cabArt{flex:1;display:flex;align-items:center;justify-content:center;font-size:44px;opacity:.16;filter:grayscale(.4)}
+.invSlot{border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.13);display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 2px;font-size:13px;line-height:1.1}
+.invSlot b{font-size:10px;font-weight:700;color:#e9dcff}
+.cabFoot{display:flex;justify-content:space-between;font-size:10px;color:#c6b3ea;padding:0 2px}
+
+/* ---------------- STAGE HUD ---------------- */
+#hud{position:absolute;top:0;left:0;right:0;height:44px;z-index:6;display:flex;align-items:center;gap:8px;padding:5px 10px;direction:rtl;
+  background:linear-gradient(180deg,rgba(14,8,26,.94),rgba(14,8,26,.45) 70%,transparent);pointer-events:none}
+.side{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+.side.foe{flex-direction:row-reverse}
+.ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;border:1.5px solid;flex:0 0 auto}
 .side.me .ava{border-color:var(--teal);background:rgba(99,230,190,.16)}
 .side.foe .ava{border-color:var(--pink);background:rgba(255,92,138,.16)}
-.cbar{flex:1;min-width:44px;height:11px;border-radius:6px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.16);overflow:hidden;position:relative}
-.cbar i{display:block;height:100%;width:100%;transition:width .35s}
+.side .row{display:flex;justify-content:space-between;font-size:9.5px;color:#c6b3ea;margin-bottom:2px}
+.cbar{height:9px;border-radius:5px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18);overflow:hidden}
+.cbar i{display:block;height:100%;width:100%;transition:width .3s}
 .side.me .cbar i{background:linear-gradient(90deg,#38d9a9,#63e6be)}
 .side.foe .cbar i{background:linear-gradient(90deg,#ff5c8a,#ff8fa3)}
-.cval{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;min-width:26px;text-align:center}
-#center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:118px}
-#roundChip{font-size:12px;font-weight:800;letter-spacing:.3px;background:linear-gradient(180deg,#ffe680,#ffc400);color:#2a1a05;padding:2px 12px;border-radius:9px}
-#phaseTag{font-size:9.5px;color:#c6b3ea;white-space:nowrap;line-height:1;margin-top:1px}
-#timerBar{width:96%;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:1px}
-#timerBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--violet),var(--teal))}
+#timerWrap{width:14%;max-width:110px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden;flex:0 0 auto}
+#timerFill{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--violet),var(--teal))}
 
-/* ---------------- BOTTOM BAR ---------------- */
-#bottom{position:fixed;left:0;right:0;bottom:0;height:var(--bh);z-index:21;display:flex;gap:8px;padding:8px;
-  background:linear-gradient(0deg,rgba(14,8,26,.98) 30%,rgba(22,13,40,.9) 70%,transparent);opacity:0;transition:.25s;pointer-events:none}
-#bottom.on{opacity:1;pointer-events:auto}
-#bottom.dim{opacity:.35}
-.box{border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:7px}
-#slotBox{display:flex;gap:7px;align-items:stretch;flex:0 0 auto;direction:ltr}
-#reels{display:grid;grid-template-columns:repeat(5,36px);grid-template-rows:repeat(3,1fr);gap:3px;height:100%;direction:ltr}
-#reels .cell{width:36px;height:100%;border-radius:7px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.045));
-  border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:17px;position:relative;overflow:hidden}
-.cell svg{width:72%;height:72%}
-.cell.win{background:linear-gradient(180deg,rgba(255,217,61,.5),rgba(255,160,0,.25));border-color:var(--gold);box-shadow:0 0 10px rgba(255,200,0,.55)}
-.cell.win.paid{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);box-shadow:none;opacity:.75}
-.cell.pop{animation:pop .3s}
-@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.16)}100%{transform:scale(1)}}
-#slotBtns{display:flex;flex-direction:column;gap:4px;justify-content:center;width:72px;direction:rtl}
-.sBtn{border-radius:10px;font-size:11px;font-weight:800;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;
-  background:linear-gradient(180deg,#7c5cff,#5f3dc4);box-shadow:0 4px 12px rgba(98,60,220,.4);line-height:1.15}
-.sBtn small{font-size:9px;opacity:.85;font-weight:600}
-.sBtn:nth-child(2){background:linear-gradient(180deg,#38d9a9,#0ca678);box-shadow:0 4px 12px rgba(12,166,120,.35)}
-.sBtn:nth-child(3){background:linear-gradient(180deg,#ffb703,#f08c00);box-shadow:0 4px 12px rgba(240,140,0,.35);color:#2a1a05}
-.sBtn:disabled{opacity:.4;box-shadow:none;filter:grayscale(.4)}
-#handBox{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
-#handLbl{font-size:10px;color:#c6b3ea;display:flex;justify-content:space-between;gap:8px}
-#bench{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;padding:2px 0;scrollbar-width:none;align-items:center;min-height:64px}
+#bottom{position:absolute;left:0;right:0;bottom:0;height:96px;z-index:6;display:flex;gap:8px;padding:6px 8px 8px;direction:rtl;
+  background:linear-gradient(0deg,rgba(12,7,22,.96) 40%,rgba(20,12,36,.72) 75%,transparent);transition:opacity .25s}
+#bottom.dim{opacity:.4}
+#bench{flex:1;min-width:0;display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px}
 #bench::-webkit-scrollbar{display:none}
-.chipCard{flex:0 0 auto;width:46px;height:60px;border-radius:11px;background:linear-gradient(180deg,rgba(99,230,190,.2),rgba(255,255,255,.05));
-  border:1.5px solid rgba(99,230,190,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:9px;position:relative}
-.chipCard svg{width:24px;height:24px}
-.chipCard.sel{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,217,61,.3),rgba(255,217,61,.08));transform:translateY(-3px)}
-.chipCard .st{position:absolute;top:2px;left:3px;font-size:8px;color:var(--gold);font-weight:800}
-.empty{font-size:11px;color:#8f83ab;opacity:.8}
-#actBox{display:flex;gap:6px;align-items:stretch;flex:0 0 auto}
-#spells{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:118px}
-.spell{border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;position:relative;gap:1px;padding:2px}
-.spell small{font-size:9px;opacity:.8}
-.spell.off{opacity:.32}
-#readyBtn{width:88px;border-radius:14px;font-size:14px;font-weight:800;color:#2a1a05;
-  background:linear-gradient(180deg,#ffe680,#ffc400 60%,#f59f00);box-shadow:0 8px 20px rgba(255,170,0,.4),inset 0 2px 0 rgba(255,255,255,.6);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#actBox{flex:0 0 auto;display:flex;gap:6px;align-items:stretch}
+#spells{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:112px}
+.spell{border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:16px;gap:1px;padding:2px}
+.spell small{font-size:8.5px;opacity:.8}
+.spell.off{opacity:.3}
+#readyBtn{width:84px;border-radius:13px;font-size:13px;font-weight:800;color:#2a1a05;
+  background:linear-gradient(180deg,#ffe680,#ffc400 60%,#f59f00);box-shadow:0 6px 16px rgba(255,170,0,.4),inset 0 2px 0 rgba(255,255,255,.6);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #readyBtn small{font-size:9px;font-weight:600;opacity:.8}
 #readyBtn.hide{display:none}
 
@@ -159,119 +186,92 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .ubar.e i{background:linear-gradient(180deg,#ff8fa3,#e0355c)}
 .ubar b{position:absolute;inset:0;font-size:7px;line-height:9px;text-align:center;color:#fff;
   font-weight:800;text-shadow:0 1px 2px #000;pointer-events:none}
-@media (max-height:420px){.ubar{width:38px;height:8px}.ubar b{font-size:6px;line-height:8px}}
+.chipCard{flex:0 0 auto;width:52px;height:72px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-size:8.5px;position:relative;background:linear-gradient(180deg,rgba(99,230,190,.22),rgba(255,255,255,.05));
+  border:1.5px solid rgba(99,230,190,.45);color:#eafff8;transition:transform .12s}
+.chipCard svg{width:26px;height:26px}
+.chipCard.sel{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,217,61,.35),rgba(255,217,61,.1));transform:translateY(-4px)}
+.chipCard .st{position:absolute;top:1px;left:3px;font-size:8px;color:var(--gold);font-weight:800}
+.empty{font-size:11px;color:#8f83ab;opacity:.85;padding:0 6px}
 
-/* ---------------- banner / toast ---------------- */
-#banner{position:fixed;left:50%;top:calc(var(--th) + 10px);transform:translate(-50%,-12px);z-index:30;pointer-events:none;
-  background:linear-gradient(180deg,rgba(60,38,100,.96),rgba(30,18,54,.96));border:1px solid rgba(255,217,61,.4);border-radius:14px;
-  padding:8px 18px;text-align:center;opacity:0;transition:.2s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-#banner.on{opacity:1;transform:translate(-50%,0)}
-#banner b{font-size:15px;color:var(--gold)}
-#banner span{display:block;font-size:11px;color:#d8cbf2}
-
-/* ---------------- between-round upgrade ---------------- */
-#upCards{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:760px}
-.upCard{width:190px;padding:14px;border-radius:18px;background:linear-gradient(180deg,rgba(72,48,116,.97),rgba(34,21,60,.97));
-  border:1.5px solid rgba(255,217,61,.35);display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;transition:.15s}
-.upCard:active{transform:scale(.96)}
-.upCard .ic2{font-size:30px}
-.upCard b{font-size:14px}
-.upCard span{font-size:11px;color:#c6b3ea;line-height:1.5}
-
-/* ---------------- result ---------------- */
-#resCard{width:min(520px,94vw);padding:18px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
-#resEmoji{font-size:52px;line-height:1}
-#resTitle{font-size:30px;font-weight:800;background:linear-gradient(180deg,#fff6c9,#ffd93d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-#resSub{font-size:12px;color:#c6b3ea}
-.resList{width:100%;display:flex;flex-direction:column;gap:5px;font-size:12px}
-.resRow{display:flex;justify-content:space-between;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.06)}
-.resRow.win{background:rgba(99,230,190,.16)}
-.resBtns{display:flex;gap:8px;width:100%}
-.resBtns button{flex:1;padding:12px;border-radius:13px;font-weight:800;font-size:14px}
-#againBtn{background:linear-gradient(180deg,#ffe680,#ffc400);color:#2a1a05}
-#homeBtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
-
-/* ---------------- rotate hint ---------------- */
-#rotate{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-  background:radial-gradient(120% 120% at 50% 30%,#341f5c,#0d0719);text-align:center;padding:24px}
-#rotate.on{display:flex}
-#rotate .ph{width:86px;height:140px;border-radius:16px;border:3px solid rgba(255,217,61,.85);position:relative;animation:tilt 2.2s ease-in-out infinite}
-#rotate .ph::after{content:"";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:26px;height:4px;border-radius:2px;background:rgba(255,217,61,.7)}
-@keyframes tilt{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
-#rotate b{font-size:19px}
-#rotate span{font-size:12px;color:#c6b3ea;max-width:280px;line-height:1.7}
-#rotate button{margin-top:6px;padding:9px 18px;border-radius:11px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-size:12px}
-
-@media (max-height:420px){:root{--th:54px;--bh:112px} #reels{grid-template-columns:repeat(5,32px)} #reels .cell{width:32px;font-size:14px} .chipCard{width:42px;height:54px}}
-@media (max-height:360px){:root{--bh:104px;--th:50px}}
-/* portrait fallback: stack the bottom bar */
+@media (max-height:400px){#cab{width:clamp(168px,24vw,220px);padding:6px;gap:5px} #bottom{height:86px} #reels{gap:3px}
+  .chipCard{width:46px;height:62px} #spells{width:100px} #readyBtn{width:76px}}
 @media (orientation:portrait){
-  #bottom{flex-wrap:wrap;height:auto;gap:6px;padding:6px 6px 10px}
-  #handBox{order:1;flex:1 1 100%;min-height:0}
-  #bench{min-height:52px}
-  #slotBox{order:2;flex:1 1 100%;justify-content:center}
-  #actBox{order:3;flex:1 1 100%;justify-content:center}
-  #readyBtn{width:auto;flex:1;min-height:46px}
-  #spells{width:auto;flex:2;grid-template-columns:repeat(3,1fr)}
-  #hud{height:auto;min-height:56px;flex-wrap:nowrap}
-  .side{flex:1 1 0;min-width:0}
+  #battle{flex-direction:column}
+  #cab{width:100%;flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;border-inline-end:0;border-bottom:2px solid rgba(255,217,61,.3)}
+  .cabTop,.cabFoot{display:none}
+  .reelFrame{flex:1;min-height:96px;max-height:120px}
+  #lever{position:static;width:20px;height:64px;min-height:0;flex:0 0 auto}
+  .cabBtns{flex:0 0 108px;flex-direction:column}
+  #stage{flex:1}
 }
 </style>
 </head>
 <body>
-<div id="app"></div>
-
-<!-- ============ TOP HUD ============ -->
-<div id="hud">
-  <div class="side me">
-    <div class="ava" id="pAva">🙂</div>
-    <div style="flex:1;min-width:0">
-      <div style="display:flex;justify-content:space-between;font-size:10px;color:#c6b3ea;margin-bottom:2px">
-        <span id="pName">Blaze</span><span id="pCry">۱۰۰٪</span>
-      </div>
-      <div class="cbar"><i id="pBar"></i></div>
+<!-- ============ BATTLE LAYOUT: cabinet left, battlefield right ============ -->
+<div id="battle">
+  <aside id="cab">
+    <div class="cabTop">
+      <div class="gem">🎰</div>
+      <div class="cabTitle">SlotBrawl</div>
+      <div id="phaseTag">چیدمان</div>
+      <div class="cabRound" id="roundChip">۱/۳</div>
     </div>
-  </div>
-  <div id="center">
-    <div id="roundChip">راند ۱/۳</div>
-    <div id="phaseTag">چیدمان</div>
-    <div id="timerBar"><i id="timerFill"></i></div>
-  </div>
-  <div class="side foe">
-    <div class="ava" id="eAva">👹</div>
-    <div style="flex:1;min-width:0">
-      <div style="display:flex;justify-content:space-between;font-size:10px;color:#c6b3ea;margin-bottom:2px">
-        <span id="eName">حریف</span><span id="eCry">۱۰۰٪</span>
+    <div class="cabMid">
+      <div class="reelFrame">
+        <div id="reels"></div>
+        <div class="glass"></div>
       </div>
-      <div class="cbar"><i id="eBar"></i></div>
+      <div id="lever" title="اهرم"><div class="track"></div><div class="knob"></div></div>
     </div>
-  </div>
-</div>
-
-<!-- ============ BOTTOM BAR ============ -->
-<div id="bottom">
-  <div class="box" id="slotBox">
-    <div id="reels"></div>
-    <div id="slotBtns">
+    <div class="cabBtns">
       <button class="sBtn" id="spinBtn">SPIN<small id="spinCnt">۳</small></button>
-      <button class="sBtn" id="nudgeBtn">NUDGE<small id="nudgeCnt">۲</small></button>
-      <button class="sBtn" id="riskBtn">RISK<small id="riskCnt">x2</small></button>
+      <button class="sBtn alt" id="nudgeBtn">NUDGE<small id="nudgeCnt">۲</small></button>
+      <button class="sBtn gold" id="riskBtn">RISK<small id="riskCnt">x2</small></button>
     </div>
-  </div>
-  <div class="box" id="handBox">
-    <div id="handLbl"><span>دست تو</span><span id="handHint">کارت را بزن، بعد خانه</span></div>
-    <div id="bench"><span class="empty">هنوز سربازی نداری — اسپین بزن</span></div>
-  </div>
-  <div class="box" id="actBox">
-    <div id="spells">
-      <button class="spell" data-spell="heal">💚<small>درمان</small></button>
-      <button class="spell" data-spell="thunder">⚡<small>صاعقه</small></button>
-      <button class="spell" data-spell="freeze">❄️<small>انجماد</small></button>
+    <div class="cabArt">💀</div>
+    <div class="cabInv">
+      <div class="invSlot">🪙<b id="coinsChip">۰</b></div>
+      <div class="invSlot">⚡<b id="spinsChip">۴</b></div>
+      <div class="invSlot">🍀<b id="nudgesChip">۲</b></div>
+      <div class="invSlot">🔮<b id="spellChip">۳</b></div>
     </div>
-    <button id="readyBtn">آماده<small>نبرد</small></button>
+
+  </aside>
+
+  <div id="stage">
+    <div id="app"></div>
+    <div id="hud">
+      <div class="side me">
+        <div class="ava" id="pAva">🙂</div>
+        <div style="flex:1;min-width:0">
+          <div class="row"><span id="pName">Blaze</span><span id="pCry">۱۰۰٪</span></div>
+          <div class="cbar"><i id="pBar"></i></div>
+        </div>
+      </div>
+      <div id="timerWrap"><i id="timerFill"></i></div>
+      <div class="side foe">
+        <div class="ava" id="eAva">👹</div>
+        <div style="flex:1;min-width:0">
+          <div class="row"><span id="eName">حریف</span><span id="eCry">۱۰۰٪</span></div>
+          <div class="cbar"><i id="eBar"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="bottom">
+      <div id="bench"><span class="empty">هنوز سربازی نداری — اهرم را بکش</span></div>
+      <div id="actBox">
+        <div id="spells">
+          <button class="spell" data-spell="heal">💚<small>درمان</small></button>
+          <button class="spell" data-spell="thunder">⚡<small>صاعقه</small></button>
+          <button class="spell" data-spell="freeze">❄️<small>انجماد</small></button>
+        </div>
+        <button id="readyBtn">آماده<small>نبرد</small></button>
+      </div>
+    </div>
   </div>
 </div>
-
 <div id="bars"></div>
 <div id="banner"><b></b><span></span></div>
 
