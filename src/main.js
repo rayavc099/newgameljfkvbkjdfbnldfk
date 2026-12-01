@@ -12,15 +12,15 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 
 /* ---------- config ---------- */
-const COLS = 3, ROWS = 5, TILE = 1.5
+const COLS = 3, ROWS = 5, TILE_X = 1.95, TILE_Z = 1.5
 const CRYSTAL_Z = 8.9
 const CRYSTAL_HP = 160
 const PLAN_TIME = 30
 const COMBAT_TIME = 10
 const MAX_BENCH = 8
 
-const cellX = (c) => (c - 1) * TILE
-const cellZ = (team, r) => (team === 0 ? 1.15 + r * TILE : -(1.15 + r * TILE))
+const cellX = (c) => (c - 1) * TILE_X
+const cellZ = (team, r) => (team === 0 ? 1.55 + r * TILE_Z : -(1.55 + r * TILE_Z))
 
 const UNIT = {
   sword:  { hp: 55,  dmg: 14, spd: 2.20, range: 0.95, atk: 1.00, color: 0xff8fa3, name: 'شمشیرزن' },
@@ -115,8 +115,8 @@ scene.fog = new THREE.Fog(0x3b2470, 34, 70)
 const camera = new THREE.PerspectiveCamera(46, viewSize().w / viewSize().h, 0.1, 200)
 
 // lights
-scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x4a2f6b, 1.05))
-const key = new THREE.DirectionalLight(0xfff0d0, 2.1)
+scene.add(new THREE.HemisphereLight(0xd8ecff, 0x5a3f7d, 1.25))
+const key = new THREE.DirectionalLight(0xfff0d0, 2.6)
 key.position.set(9, 16, 6)
 key.castShadow = true
 key.shadow.mapSize.set(1024, 1024)
@@ -125,9 +125,12 @@ key.shadow.camera.top = 14; key.shadow.camera.bottom = -14
 key.shadow.camera.near = 1; key.shadow.camera.far = 50
 key.shadow.bias = -0.0012
 scene.add(key)
-const rim = new THREE.DirectionalLight(0xb197fc, 0.9)
+const rim = new THREE.DirectionalLight(0xb197fc, 1.1)
 rim.position.set(-8, 9, -10)
 scene.add(rim)
+const fill = new THREE.DirectionalLight(0xffffff, 0.65)
+fill.position.set(0, 7, 16)
+scene.add(fill)
 
 /* ---------- toon material ---------- */
 const gradTex = (() => {
@@ -159,28 +162,70 @@ scene.add(boardGroup)
 const cellMeshes = []
 
 function buildBoard() {
-  // floating island base
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 6.2, 1.1, 7), toon(0x6b4f8a))
-  base.position.y = -0.62; base.receiveShadow = true; boardGroup.add(base)
-  const base2 = new THREE.Mesh(new THREE.CylinderGeometry(7.0, 3.4, 2.6, 8), toon(0x4a3268))
-  base2.position.y = -1.7; boardGroup.add(base2)
+  // ---------- floating island ----------
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(4.15, 4.15, 0.7, 10), toon(0x8e6fbb))
+  top.scale.z = 2.28
+  top.position.y = -0.35
+  top.receiveShadow = true
+  boardGroup.add(top)
 
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(7.0, 7.0, 0.22, 7), toon(0x8f6fb8))
-  top.position.y = -0.11; top.receiveShadow = true; boardGroup.add(top)
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.3, 0.22, 10), toon(0xffd93d))
+  rim.scale.z = 2.28
+  rim.position.y = -0.62
+  boardGroup.add(rim)
+
+  const rock = new THREE.Mesh(new THREE.CylinderGeometry(4.05, 1.7, 4.2, 10), toon(0x3d2a5c))
+  rock.scale.z = 2.28
+  rock.position.y = -2.7
+  boardGroup.add(rock)
+
+  const rockTip = new THREE.Mesh(new THREE.ConeGeometry(1.7, 2.6, 9), toon(0x33234d))
+  rockTip.scale.z = 2.28
+  rockTip.position.y = -6.0
+  boardGroup.add(rockTip)
+
+  // torches along the arena edges
+  for (const [x, z] of [[-3.0, -7.6], [3.0, -7.6], [-3.0, -2.6], [3.0, -2.6], [-3.0, 2.6], [3.0, 2.6], [-3.0, 7.6], [3.0, 7.6]]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 1.5, 6), toon(0x4a3268))
+    post.position.set(x, 0.75, z)
+    post.castShadow = true
+    boardGroup.add(post)
+    const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), toon(0x2b2140))
+    bowl.position.set(x, 1.5, z)
+    boardGroup.add(bowl)
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 7), new THREE.MeshBasicMaterial({ color: 0xffb703 }))
+    flame.position.set(x, 1.78, z)
+    flame.userData.flame = true
+    flame.userData.seed = Math.random() * 6
+    boardGroup.add(flame)
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff922b, transparent: true, opacity: 0.16 }))
+    glow.position.set(x, 1.82, z)
+    boardGroup.add(glow)
+  }
+
+  // decorative shards around the arena
+  for (let i = 0; i < 10; i++) {
+    const sh = new THREE.Mesh(new THREE.OctahedronGeometry(rand(0.18, 0.42), 0), toon(pick([0x63e6be, 0xffd93d, 0xb197fc])))
+    const ang = Math.random() * Math.PI * 2
+    sh.position.set(Math.cos(ang) * rand(5.4, 6.6), rand(2.5, 6.5), Math.sin(ang) * rand(9, 12) * (Math.random() > 0.5 ? 1 : -1))
+    sh.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3))
+    sh.userData.spin = rand(0.3, 1)
+    boardGroup.add(sh)
+  }
 
   // tiles
   for (let team = 0; team < 2; team++) {
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const color = team === 0 ? (r === 0 ? 0x2f9e8f : 0x2b8a7d) : (r === 0 ? 0xb03a5b : 0x8f2f4a)
-        const tile = new THREE.Mesh(new THREE.BoxGeometry(TILE * 0.94, 0.16, TILE * 0.94), toon(color))
+        const tile = new THREE.Mesh(new THREE.BoxGeometry(TILE_X * 0.94, 0.16, TILE_Z * 0.92), toon(color))
         tile.position.set(cellX(c), 0.02, cellZ(team, r))
         tile.receiveShadow = true
         tile.userData = { cell: { team, c, r }, kind: 'tile' }
         boardGroup.add(tile)
         cellMeshes.push(tile)
 
-        const inner = new THREE.Mesh(new THREE.BoxGeometry(TILE * 0.8, 0.02, TILE * 0.8), toon(team === 0 ? 0x63e6be : 0xffa8b8, { transparent: true, opacity: 0.18 }))
+        const inner = new THREE.Mesh(new THREE.BoxGeometry(TILE_X * 0.8, 0.02, TILE_Z * 0.78), toon(team === 0 ? 0x63e6be : 0xffa8b8, { transparent: true, opacity: 0.18 }))
         inner.position.set(cellX(c), 0.11, cellZ(team, r))
         boardGroup.add(inner)
       }
@@ -188,7 +233,7 @@ function buildBoard() {
   }
 
   // center divide
-  const divide = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.24, 0.34), toon(0xffd93d))
+  const divide = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.24, 0.34), toon(0xffd93d))
   divide.position.set(0, 0.06, 0)
   boardGroup.add(divide)
 
@@ -201,13 +246,13 @@ function buildBoard() {
   }
   for (let i = 0; i < 8; i++) {
     const cl = new THREE.Group()
-    const m = toon(0xffffff, { transparent: true, opacity: 0.55 })
+    const m = toon(0xffffff, { transparent: true, opacity: 0.4, depthWrite: false })
     for (const [x, y, z, s] of [[0, 0, 0, 1], [1, .15, 0, .72], [-1, -.1, 0, .6]]) {
       const b = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 8), m)
       b.position.set(x, y, z); cl.add(b)
     }
-    cl.position.set(rand(-20, 20), rand(9, 15), rand(-22, 6))
-    cl.scale.setScalar(rand(1.2, 2.2))
+    cl.position.set(rand(-26, 26), rand(11, 19), rand(-34, -16))
+    cl.scale.setScalar(rand(1.4, 2.6))
     boardGroup.add(cl)
   }
 }
@@ -270,8 +315,9 @@ function makeChibi(opt = {}) {
   addOutline(head, 1.07); g.add(head)
 
   // hair cap
-  const hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.56, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), toon(hair))
-  hairMesh.position.y = 1.46
+  const hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.555, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.38), toon(hair))
+  hairMesh.position.y = 1.47
+  hairMesh.rotation.x = -0.18
   g.add(hairMesh)
 
   // eyes
@@ -307,7 +353,7 @@ function makeChibi(opt = {}) {
     cone.position.y = 2.24; cone.rotation.z = 0.12; addOutline(cone, 1.05); g.add(cone)
   }
   if (hero) {
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.22, 6), toon(0xffd93d, { emissive: 0x996f00, emissiveIntensity: 0.35 }))
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.22, 6), toon(team === 0 ? 0xffd93d : 0xff4d6d, { emissive: team === 0 ? 0x996f00 : 0x7a0a22, emissiveIntensity: 0.35 }))
     crown.position.y = 1.98; g.add(crown)
   }
 
@@ -370,8 +416,8 @@ function spawnUnit(team, type, c, r, isHero = false, heroKey = 'blaze') {
   const mesh = makeChibi({
     bodyColor: baseCol.getHex(),
     skin: 0xffd8bd,
-    hair: team === 0 ? 0x2b2140 : 0x4a1130,
-    scale: isHero ? 0.95 : (UNIT[type]?.big ? 0.95 : 0.72),
+    hair: team === 0 ? 0x8a5a3b : 0x6b2242,
+    scale: isHero ? 1.28 : (UNIT[type]?.big ? 1.12 : 0.9),
     hero: isHero,
     hat: type === 'mage',
     weapon: isHero ? 'sword' : (type === 'archer' ? 'bow' : type === 'mage' ? 'staff' : type === 'shield' ? 'shield' : type === 'bomber' ? 'bomb' : 'sword'),
@@ -392,7 +438,7 @@ function spawnUnit(team, type, c, r, isHero = false, heroKey = 'blaze') {
   mesh.add(ringMesh)
 
   mesh.position.set(cellX(c), 0, cellZ(team, r))
-  mesh.rotation.y = team === 0 ? Math.PI : 0
+  mesh.rotation.y = team === 0 ? 0.35 : Math.PI - 0.35
   mesh.userData.unit = unit
   scene.add(mesh)
   units.push(unit)
@@ -402,13 +448,13 @@ function spawnUnit(team, type, c, r, isHero = false, heroKey = 'blaze') {
 
 function makeBar(unit) {
   const g = new THREE.Group()
-  const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.13), new THREE.MeshBasicMaterial({ color: 0x120a22, transparent: true, opacity: 0.9, depthTest: false }))
-  const fill = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.075), new THREE.MeshBasicMaterial({ color: unit.team === 0 ? 0x63e6be : 0xff6b6b, depthTest: false }))
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.12), new THREE.MeshBasicMaterial({ color: 0x0b0518, transparent: true, opacity: 0.92, depthTest: false, depthWrite: false }))
+  const fill = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.075), new THREE.MeshBasicMaterial({ color: unit.team === 0 ? 0x51f0c0 : 0xff5c7a, transparent: true, depthTest: false, depthWrite: false }))
   fill.position.z = 0.002
   g.add(bg); g.add(fill)
   g.renderOrder = 20
-  const h = unit.isHero ? 2.15 : unit.type === 'prism' ? 2.15 : 1.62
-  g.userData = { h, w: 0.76 }
+  const h = unit.isHero ? 2.55 : unit.type === 'prism' ? 2.4 : 2.05
+  g.userData = { h, w: 0.6 }
   scene.add(g)
   return { group: g, fill, bg }
 }
@@ -577,7 +623,7 @@ function updateHUD() {
   $('eCry').style.width = (e * 100) + '%'
   $('pCryTxt').textContent = fa(Math.round(p * 100)) + '٪'
   $('eCryTxt').textContent = fa(Math.round(e * 100)) + '٪'
-  $('roundNum').textContent = fa(G.round) + '/' + fa(G.rounds)
+  $('roundNum').textContent = 'راند ' + fa(G.round) + '/' + fa(G.rounds)
   $('coins').textContent = fa(G.coins)
   $('nudgeBtn').textContent = G.nudges > 0 ? `NUDGE ×${fa(G.nudges)}` : 'NUDGE'
   $('nudgeBtn').disabled = G.nudges <= 0 || G.phase !== 'plan'
@@ -652,7 +698,7 @@ function botPlan() {
   const spins = 3
   for (let s = 0; s < spins; s++) {
     // bot luckier on later rounds
-    const g2 = Array.from({ length: 9 }, () => randomSymbol())
+    const g2 = genGrid()
     const { payouts } = evalLinesFor(g2)
     for (const p of payouts) applyReward(p.sym, G.enemyBench, true)
   }
@@ -733,7 +779,7 @@ function spin() {
   updateHUD()
 
   G.paidWin = new Set()
-  const finalGrid = Array.from({ length: 9 }, () => randomSymbol())
+  const finalGrid = genGrid()
   let ticks = 0
   const iv = setInterval(() => {
     for (let i = 0; i < 9; i++) grid[i] = randomSymbol()
@@ -746,6 +792,18 @@ function spin() {
       settleSpin()
     }
   }, 55)
+}
+
+function genGrid() {
+  for (let t = 0; t < 14; t++) {
+    const g = Array.from({ length: 9 }, () => randomSymbol())
+    if (evalLinesFor(g).payouts.length) return g
+  }
+  const g = Array.from({ length: 9 }, () => randomSymbol())
+  const rowStart = Math.floor(Math.random() * 3) * 3
+  const sym = pick(['sword', 'shield', 'bow', 'crystal'])
+  g[rowStart] = sym; g[rowStart + 1] = sym; g[rowStart + 2] = sym
+  return g
 }
 
 function settleSpin(onlyNew = false) {
@@ -1085,7 +1143,7 @@ function stepSim(h) {
       if (dir.lengthSq() > 0.0001) {
         dir.normalize()
         myPos.addScaledVector(dir, u.spd * h)
-        myPos.x = clamp(myPos.x, -2.85, 2.85)
+        myPos.x = clamp(myPos.x, -3.6, 3.6)
         myPos.z = clamp(myPos.z, -8.3, 8.3)
         u.moving = true
         u.mesh.rotation.y = Math.atan2(dir.x, dir.z)
@@ -1098,10 +1156,11 @@ function stepSim(h) {
       const dx = myPos.x - o.mesh.position.x
       const dz = myPos.z - o.mesh.position.z
       const d2 = dx * dx + dz * dz
-      if (d2 < 0.36 && d2 > 0.0001) {
+      if (d2 < 0.95 && d2 > 0.0001) {
         const d = Math.sqrt(d2)
-        myPos.x += (dx / d) * 0.02
-        myPos.z += (dz / d) * 0.02
+        const push = (0.95 - d) * 0.10
+        myPos.x += (dx / d) * push
+        myPos.z += (dz / d) * push
       }
     }
   }
@@ -1114,13 +1173,13 @@ let camTarget = new THREE.Vector3(0, 0, 0)
 let camMode = 'board'
 function setCamera(mode) {
   camMode = mode
-  camTarget.set(0, 0, -0.7)
+  camTarget.set(0, 0, -0.2)
 }
 function fitCamera() {
   const v = viewSize()
   const aspect = v.w / v.h
   const fov = camera.fov * Math.PI / 180
-  const needH = camMode === 'combat' ? 20.5 : 24
+  const needH = camMode === 'combat' ? 20.5 : 22.5
   const needW = 9.5
   let dist = needH / (2 * Math.tan(fov / 2))
   const distW = (needW / 2) / (Math.tan(fov / 2) * aspect)
@@ -1133,7 +1192,7 @@ function updateCamera(dt) {
   const v = viewSize()
   const aspect = v.w / v.h
   const fov = camera.fov * Math.PI / 180
-  const needH = camMode === 'combat' ? 20.5 : 24
+  const needH = camMode === 'combat' ? 20.5 : 22.5
   const needW = 9.5
   let dist = needH / (2 * Math.tan(fov / 2))
   dist = Math.max(dist, (needW / 2) / (Math.tan(fov / 2) * aspect))
@@ -1249,6 +1308,17 @@ function animate() {
     if (shake.t <= 0) shake.mag = 0
   }
 
+  // flames + floating shards
+  boardGroup.children.forEach((o) => {
+    if (o.userData && o.userData.flame) {
+      o.scale.set(1 + Math.sin(t * 9 + o.userData.seed) * 0.16, 1 + Math.cos(t * 11 + o.userData.seed) * 0.22, 1)
+    }
+    if (o.userData && o.userData.spin) {
+      o.rotation.y += dt * o.userData.spin
+      o.position.y += Math.sin(t * 1.4 + o.position.x) * dt * 0.25
+    }
+  })
+
   // crystal idle
   crystals.forEach((c, i) => {
     if (!c) return
@@ -1354,3 +1424,4 @@ animate()
 
 // expose for debugging
 window.__G = G
+window.__game = { placeAt, selectBench, ready, spin, G }
