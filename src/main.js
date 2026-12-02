@@ -138,14 +138,48 @@ function beep(freq = 500, dur = 0.08, type = 'sine', vol = 0.05) {
     o.start(); o.stop(actx.currentTime + dur)
   } catch (e) {}
 }
+/* ---------------- audio: CC0 Kenney samples (github.com/ismetcabbar9-oss/kenney-audio-assets) ---------------- */
+const SAMPLE_FILES = {
+  spin: 'spin.ogg', land: 'place.ogg', hit: 'hit.ogg', boom: 'impact.ogg',
+  coin: 'coin.ogg', jackpot: 'coin.ogg', win: 'win.ogg', lose: 'lose.ogg',
+  click: 'click.ogg', spell: 'spell.ogg'
+}
+const SAMPLES = {}
+let audioOn = true
+for (const [k, f] of Object.entries(SAMPLE_FILES)) {
+  const a = new Audio('./sfx/' + f)
+  a.preload = 'auto'
+  SAMPLES[k] = a
+}
+function play(name, vol = 0.45, rate = 1) {
+  if (!audioOn) return
+  const a = SAMPLES[name]
+  if (!a) return
+  try {
+    const n = a.cloneNode()
+    n.volume = vol
+    n.playbackRate = rate
+    n.play().catch(() => {})
+  } catch (e) {}
+}
+function toggleAudio() {
+  audioOn = !audioOn
+  const b = document.getElementById('muteBtn')
+  if (b) b.classList.toggle('off', !audioOn)
+  if (audioOn) play('click', 0.3)
+  return audioOn
+}
 const sfx = {
-  spin: () => beep(640, 0.05, 'square', 0.028),
-  land: () => { beep(880, 0.07, 'triangle', 0.05); setTimeout(() => beep(1180, 0.09, 'triangle', 0.04), 60) },
-  hit: () => beep(220, 0.05, 'square', 0.035),
-  boom: () => beep(90, 0.25, 'sawtooth', 0.07),
-  jackpot: () => { [660, 880, 1100, 1320].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'triangle', 0.06), i * 80)) },
-  win: () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.16, 'triangle', 0.06), i * 110)) },
-  coin: () => beep(1040, 0.06, 'triangle', 0.05)
+  spin: () => play('spin', 0.35),
+  land: () => play('land', 0.4),
+  hit: () => play('hit', 0.22, 1.15),
+  boom: () => play('boom', 0.42),
+  jackpot: () => { play('coin', 0.4); setTimeout(() => play('win', 0.3), 180) },
+  win: () => play('win', 0.5),
+  lose: () => play('lose', 0.5),
+  coin: () => play('coin', 0.32),
+  click: () => play('click', 0.3),
+  spell: () => play('spell', 0.4)
 }
 
 /* =========================================================
@@ -163,7 +197,7 @@ scene.fog = new THREE.Fog(0x2a1a4e, 32, 70)
 
 const camera = new THREE.PerspectiveCamera(Number(new URLSearchParams(location.search).get('fov') || 36), 16 / 9, 0.1, 300)
 
-const key = new THREE.DirectionalLight(0xfff0d0, 2.5)
+const key = new THREE.DirectionalLight(0xfff0d0, 3.1)
 key.position.set(-6, 16, 9)
 key.castShadow = true
 key.shadow.mapSize.set(1024, 1024)
@@ -174,7 +208,7 @@ key.shadow.bias = -0.0012
 scene.add(key)
 const rim = new THREE.DirectionalLight(0xb197fc, 1.15)
 rim.position.set(7, 8, -12); scene.add(rim)
-scene.add(new THREE.HemisphereLight(0xffe9c9, 0x2b1d45, 0.85))
+scene.add(new THREE.HemisphereLight(0xffe9c9, 0x3b2a5c, 1.35))
 
 /* ---------- toon material ---------- */
 const gradTex = (() => {
@@ -316,8 +350,13 @@ const MODEL_FILES = {
   barbarian: './models/Barbarian.glb',
   mage: './models/Mage.glb',
   rogue: './models/Rogue.glb',
-  hooded: './models/Rogue_Hooded.glb'
+  hooded: './models/Rogue_Hooded.glb',
+  sk_warrior: './models/Skeleton_Warrior.glb',
+  sk_rogue: './models/Skeleton_Rogue.glb',
+  sk_mage: './models/Skeleton_Mage.glb',
+  sk_minion: './models/Skeleton_Minion.glb'
 }
+const ENEMY_OF = { knight: 'sk_warrior', barbarian: 'sk_warrior', mage: 'sk_mage', rogue: 'sk_rogue', hooded: 'sk_minion' }
 const MODELS = {}
 const gltfLoader = new GLTFLoader()
 
@@ -329,7 +368,8 @@ function loadModels() {
 
 const TEAM_TINT = { 0: new THREE.Color(0xffffff), 1: new THREE.Color(0xff6f86) }
 
-function instantiateModel(key, team, tintStrength = 0.55) {
+function instantiateModel(key, team, tintStrength = 0.3) {
+  if (team === 1 && MODELS[ENEMY_OF[key]]) key = ENEMY_OF[key]
   const src = MODELS[key]
   if (!src) return null
   const root = skeletonClone(src.scene)
@@ -408,6 +448,13 @@ function decorateArena() {
   prop('wall_corner', -HALF_X - 0.6, 0, FZ - 1.0, Math.PI)
   prop('wall_corner', HALF_X + 0.6, 0, FZ - 1.0, -Math.PI / 2)
   for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) prop('wall', sx * (HALF_X + 1.6), 0, FZ + 0.6 + k * 4, sx > 0 ? Math.PI / 2 : -Math.PI / 2)
+
+  // stone floor under the lane tiles
+  for (let i = -2; i <= 2; i++) {
+    for (let j = 0; j < 2; j++) {
+      prop('floor_tile_large', i * 4, -0.16, (j - 0.5) * 4, (Math.abs(i) % 2) * Math.PI / 2)
+    }
+  }
 
   // corner pillars framing the near side
   for (const sx of [-1, 1]) {
@@ -1138,6 +1185,15 @@ function castSpell(kind) {
     for (const u of units) if (u.team === 1 && u.alive) { u.slowT = 6; popText(u.mesh.position, '❄', '#74c0fc', 0.8) }
     banner('انجماد', 'دشمنان کند شدند', 1100)
   }
+  sfx.spell()
+  for (const u of units) {
+    if (u.team !== 0 || !u.alive) continue
+    if (u.anim && u.anim.actions['Spellcast_Raise']) {
+      playClip(u.anim, 'Spellcast_Raise', 0.08, true)
+      u.animState = 'attack'
+      u.atkAnimT = 0.75
+    }
+  }
   sfx.land(); updateHUD()
 }
 
@@ -1819,12 +1875,26 @@ onResize()
 animate()
 Promise.all([loadModels(), loadProps()]).then(() => decorateArena())
 
+/* mute toggle in the cabinet header */
+;(function () {
+  const head = document.querySelector('.cabHead')
+  if (!head) return
+  const b = document.createElement('button')
+  b.id = 'muteBtn'
+  b.className = 'sBtn'
+  b.title = 'صدا'
+  b.style.cssText = 'margin-inline-start:auto;width:26px;height:26px;display:grid;place-items:center;padding:0'
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 9h3l4-4v14l-4-4H4z" fill="#fff" stroke="#4b2f8f" stroke-width="1.4" stroke-linejoin="round"/><path class="wv" d="M15 8.5a5 5 0 010 7M17.6 6a8.5 8.5 0 010 12" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>'
+  b.onclick = (e) => { e.stopPropagation(); toggleAudio() }
+  head.appendChild(b)
+})()
+
 /* debug hooks for the smoke tests */
 window.__game = {
   placeAt, selectBench, ready, doSpin, nudge, risk, castSpell, startMatch, startPlanning, G, SAVE,
   renderHeroes, renderUpgrade, renderCustom, resetToMenu,
   giveUnits: (n = 6) => { const t = ['sword','shield','archer','mage','bomber','prism']; for (let i = 0; i < n; i++) G.bench.push({ type: t[i % t.length], star: 1 + (i % 2) }); renderBench() },
   box: () => { const u = units.find(x => x.mixer); if (!u) return 'no model unit'; const b = new THREE.Box3().setFromObject(u.mesh); const sz = b.getSize(new THREE.Vector3()); return { size: [sz.x.toFixed(2), sz.y.toFixed(2), sz.z.toFixed(2)], minY: b.min.y.toFixed(2), pos: [u.mesh.position.x.toFixed(2), u.mesh.position.y.toFixed(2), u.mesh.position.z.toFixed(2)], visible: u.mesh.visible } },
-  unitsDump: () => units.map((u) => ({ t: u.team, ty: u.type, x: +u.mesh.position.x.toFixed(2), z: +u.mesh.position.z.toFixed(2), hp: Math.round(u.hp), al: u.alive, vis: u.mesh.visible, ln: u.cell && u.cell.l })),
+  toggleAudio, unitsDump: () => units.map((u) => ({ t: u.team, ty: u.type, x: +u.mesh.position.x.toFixed(2), z: +u.mesh.position.z.toFixed(2), hp: Math.round(u.hp), al: u.alive, vis: u.mesh.visible, ln: u.cell && u.cell.l })),
   fast: (sec) => { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) stepSim(1 / 60) }, setHero: (id) => { SAVE.heroId = id; saveGame(); renderHome() }
 }
