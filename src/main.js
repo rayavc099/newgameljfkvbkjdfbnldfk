@@ -3,6 +3,8 @@
    Landscape arena · 5×3 slot · hero meta (upgrade + customise)
    ========================================================= */
 import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js'
 import { SYMBOLS, LINES, genGrid, evalGrid } from './slot.js'
 
 /* ---------- helpers ---------- */
@@ -321,7 +323,84 @@ function buildCrystal(team) {
 }
 
 /* =========================================================
-   CHARACTERS (procedural chibi, customisable)
+   REAL CHARACTER MODELS — KayKit Adventurers (CC0, github.com/KayKit-Game-Assets)
+   ========================================================= */
+const MODEL_FILES = {
+  knight: './models/Knight.glb',
+  barbarian: './models/Barbarian.glb',
+  mage: './models/Mage.glb',
+  rogue: './models/Rogue.glb',
+  hooded: './models/Rogue_Hooded.glb'
+}
+const MODELS = {}
+const gltfLoader = new GLTFLoader()
+
+function loadModels() {
+  return Promise.all(Object.entries(MODEL_FILES).map(([key, url]) => new Promise((res) => {
+    gltfLoader.load(url, (g) => { MODELS[key] = g; res(key) }, undefined, () => res(null))
+  })))
+}
+
+const TEAM_TINT = { 0: new THREE.Color(0xffffff), 1: new THREE.Color(0xff6f86) }
+
+function instantiateModel(key, team, tintStrength = 0.55) {
+  const src = MODELS[key]
+  if (!src) return null
+  const root = skeletonClone(src.scene)
+  const tint = TEAM_TINT[team]
+  root.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true
+      o.receiveShadow = false
+      if (o.material) {
+        o.material = o.material.clone()
+        if (team === 1) {
+          o.material.color = o.material.color.clone().lerp(tint, tintStrength)
+          if (o.material.emissive) o.material.emissive = new THREE.Color(0x2a0410)
+        }
+        if (o.material.map) o.material.map.colorSpace = THREE.SRGBColorSpace
+        o.material.metalness = 0
+        o.material.roughness = 0.85
+      }
+    }
+  })
+  const mixer = new THREE.AnimationMixer(root)
+  const actions = {}
+  for (const clip of src.animations) actions[clip.name] = mixer.clipAction(clip)
+  return { root, mixer, actions, current: null }
+}
+
+function playClip(inst, name, fade = 0.18, once = false) {
+  const next = inst.actions[name]
+  if (!next || inst.current === next) return
+  const prev = inst.current
+  next.reset()
+  next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity)
+  next.clampWhenFinished = once
+  next.enabled = true
+  next.setEffectiveWeight(1)
+  next.fadeIn(fade).play()
+  if (prev) prev.fadeOut(fade)
+  inst.current = next
+}
+
+/* unit type → model + clip set */
+const UNIT_MODEL = {
+  sword:  { key: 'knight',    walk: 'Walking_A', idle: 'Idle', attack: '1H_Melee_Attack_Slice_Diagonal' },
+  shield: { key: 'knight',    walk: 'Walking_B', idle: 'Blocking', attack: 'Block_Attack' },
+  archer: { key: 'rogue',     walk: 'Walking_A', idle: 'Idle', attack: '1H_Ranged_Shoot' },
+  mage:   { key: 'mage',      walk: 'Walking_A', idle: 'Idle', attack: 'Spellcast_Shoot' },
+  bomber: { key: 'hooded',    walk: 'Running_A', idle: 'Idle', attack: 'Throw' },
+  prism:  { key: 'barbarian', walk: 'Walking_A', idle: '2H_Melee_Idle', attack: '2H_Melee_Attack_Chop' }
+}
+const HERO_MODEL = {
+  blaze:  { key: 'barbarian', walk: 'Running_A', idle: '2H_Melee_Idle', attack: '2H_Melee_Attack_Spin' },
+  volt:   { key: 'rogue',     walk: 'Running_A', idle: 'Idle', attack: 'Dualwield_Melee_Attack_Slash' },
+  bruno:  { key: 'knight',    walk: 'Walking_A', idle: 'Blocking', attack: 'Block_Attack' }
+}
+
+/* =========================================================
+   CHARACTERS (procedural fallback)
    ========================================================= */
 function makeChibi(opt = {}) {
   const {
@@ -466,14 +545,29 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   const skin = isHero ? SAVE.heroes[heroKey].skin : null
   let bodyColor = isHero ? skin.body : def.color
   if (!isHero && team === 1) bodyColor = new THREE.Color(def.color).lerp(new THREE.Color(0xc2255c), 0.34).getHex()
-  const mesh = makeChibi({
-    bodyColor,
-    hair: isHero ? skin.hair : (team === 0 ? 0x8a5a3b : 0x6b2242),
-    acc: isHero ? skin.acc : (type === 'mage' ? 'hat' : 'none'),
-    scale: isHero ? 1.52 : (def.big ? 1.30 : 1.02),
-    weapon: WEAPON_OF[type] || 'sword',
-    team, hero: isHero
-  })
+  const cfg = isHero ? (HERO_MODEL[heroKey] || HERO_MODEL.blaze) : (UNIT_MODEL[type] || UNIT_MODEL.sword)
+  const inst = instantiateModel(cfg.key, team)
+  let mesh
+  let mixer = null, anim = null
+  if (inst) {
+    mesh = new THREE.Group()
+    mesh.userData = { phase: Math.random() * Math.PI * 2 }
+    const s = isHero ? 0.62 : (def.big ? 0.56 : 0.50)
+    inst.root.scale.setScalar(s)
+    mesh.add(inst.root)
+    mixer = inst.mixer
+    anim = inst
+    playClip(inst, cfg.idle || 'Idle', 0)
+  } else {
+    mesh = makeChibi({
+      bodyColor,
+      hair: isHero ? skin.hair : (team === 0 ? 0x8a5a3b : 0x6b2242),
+      acc: isHero ? skin.acc : (type === 'mage' ? 'hat' : 'none'),
+      scale: isHero ? 1.52 : (def.big ? 1.30 : 1.02),
+      weapon: WEAPON_OF[type] || 'sword',
+      team, hero: isHero
+    })
+  }
 
   const starMul = 1 + 0.34 * (star - 1)
   let hp = def.hp, dmg = def.dmg, spd = def.spd, range = def.range, atk = def.atk, crit = 0.1
@@ -483,7 +577,7 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   }
   const unit = {
     team, type: isHero ? 'hero' : type, isHero, heroKey,
-    mesh, star,
+    mesh, star, mixer, anim, cfg, animState: 'idle', atkAnimT: 0,
     maxHp: Math.round(hp * starMul), hp: Math.round(hp * starMul),
     dmg: Math.round(dmg * starMul), spd, range, atk, crit,
     armor: (def.armor || 0) + (star - 1) * 2,
@@ -497,7 +591,7 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   mesh.add(ringMesh)
 
   mesh.position.set(cellX(team, c), 0, laneZ(l))
-  mesh.rotation.y = team === 0 ? -Math.PI / 2 : Math.PI / 2
+  mesh.rotation.y = team === 0 ? Math.PI / 2 : -Math.PI / 2
   mesh.userData.unit = unit
   scene.add(mesh)
   units.push(unit)
@@ -591,7 +685,7 @@ function spawnProjectile(from, to, color, onHit, speed = 11) {
    CAMERA
    ========================================================= */
 const _q = new URLSearchParams(location.search)
-const CAM_DIR = new THREE.Vector3(0, 1.0, Number(_q.get('pitch') || 0.72)).normalize()
+const CAM_DIR = new THREE.Vector3(0, 1.0, Number(_q.get('pitch') || 0.88)).normalize()
 let camZoom = 1
 const camTarget = new THREE.Vector3(0, 0.15, 0)
 const camDesired = new THREE.Vector3()
@@ -1208,6 +1302,7 @@ function damageCrystal(team, amount) {
 function tryAttack(u, target) {
   if (u.atkTimer > 0) return
   u.atkTimer = u.atk
+  u.atkAnimT = 0.55
   const from = u.mesh.position.clone()
   if (u.isCrystal) return
 
@@ -1362,8 +1457,19 @@ function updateEffects(dt) {
   // units: bob, flash, death
   const t = performance.now() / 1000
   for (const u of units) {
+    if (u.mixer) {
+      if (!u.alive) {
+        if (u.animState !== 'dead') { playClip(u.anim, 'Death_A', 0.1, true); u.animState = 'dead' }
+      } else if (u.atkAnimT > 0) {
+        if (u.animState !== 'attack') { playClip(u.anim, u.cfg.attack, 0.05, true); u.animState = 'attack' }
+        u.atkAnimT -= dt
+      } else if (u.moving) {
+        if (u.animState !== 'walk') { playClip(u.anim, u.cfg.walk, 0.16); u.animState = 'walk' }
+      } else if (u.animState !== 'idle') { playClip(u.anim, u.cfg.idle, 0.2); u.animState = 'idle' }
+      u.mixer.update(dt)
+    }
     if (!u.alive) {
-      if (u.deathT != null && u.deathT < 0.4) {
+      if (!u.mixer && u.deathT != null && u.deathT < 0.4) {
         u.deathT += dt
         const k = 1 - u.deathT / 0.4
         u.mesh.scale.setScalar(Math.max(0.01, k) * (u.isHero ? 1.52 : 1.02))
@@ -1651,12 +1757,14 @@ renderHome()
 buildReelDOM()
 onResize()
 animate()
+loadModels().then((k) => { if (k && k.filter(Boolean).length) banner('مدل‌ها بارگذاری شد', 'کاراکترهای سه‌بعدی CC0', 1200) })
 
 /* debug hooks for the smoke tests */
 window.__game = {
   placeAt, selectBench, ready, doSpin, nudge, risk, castSpell, startMatch, startPlanning, G, SAVE,
   renderHeroes, renderUpgrade, renderCustom, resetToMenu,
   giveUnits: (n = 6) => { const t = ['sword','shield','archer','mage','bomber','prism']; for (let i = 0; i < n; i++) G.bench.push({ type: t[i % t.length], star: 1 + (i % 2) }); renderBench() },
+  box: () => { const u = units.find(x => x.mixer); if (!u) return 'no model unit'; const b = new THREE.Box3().setFromObject(u.mesh); const sz = b.getSize(new THREE.Vector3()); return { size: [sz.x.toFixed(2), sz.y.toFixed(2), sz.z.toFixed(2)], minY: b.min.y.toFixed(2), pos: [u.mesh.position.x.toFixed(2), u.mesh.position.y.toFixed(2), u.mesh.position.z.toFixed(2)], visible: u.mesh.visible } },
   unitsDump: () => units.map((u) => ({ t: u.team, ty: u.type, x: +u.mesh.position.x.toFixed(2), z: +u.mesh.position.z.toFixed(2), hp: Math.round(u.hp), al: u.alive, vis: u.mesh.visible, ln: u.cell && u.cell.l })),
   fast: (sec) => { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) stepSim(1 / 60) }, setHero: (id) => { SAVE.heroId = id; saveGame(); renderHome() }
 }
