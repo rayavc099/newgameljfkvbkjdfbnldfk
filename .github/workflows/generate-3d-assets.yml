@@ -6,6 +6,7 @@ on:
       - 'assets/3d-inputs/**'
       - 'tools/normalize_triposr_glb.py'
       - 'tools/patch_triposr_cpu.py'
+      - 'tools/prepare_triposr_reference.py'
       - '.github/workflows/generate-3d-assets.yml'
   workflow_dispatch:
 
@@ -70,14 +71,21 @@ jobs:
             moderngl==5.10.0 \
             scikit-image==0.22.0
 
-      - name: Generate GLB files on the GitHub runner
+      - name: Download the public model checkpoint
         env:
-          OMP_NUM_THREADS: '4'
-          MKL_NUM_THREADS: '4'
-          TOKENIZERS_PARALLELISM: 'false'
+          PYTHONPATH: ${{ runner.temp }}/TripoSR
+        run: |
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          for filename in ('config.yaml', 'model.ckpt'):
+              path = hf_hub_download(repo_id='stabilityai/TripoSR', filename=filename)
+              print(f'Cached {filename}: {path}')
+          PY
+
+      - name: Prepare reference images
         run: |
           set -euo pipefail
-          mkdir -p public/models/generated
+          mkdir -p "$RUNNER_TEMP/triposr-input"
           shopt -s nullglob
           inputs=(assets/3d-inputs/*.png assets/3d-inputs/*.jpg assets/3d-inputs/*.jpeg assets/3d-inputs/*.webp)
           if ((${#inputs[@]} == 0)); then
@@ -87,20 +95,48 @@ jobs:
           for input in "${inputs[@]}"; do
             filename="$(basename "$input")"
             name="${filename%.*}"
+            python tools/prepare_triposr_reference.py "$input" "$RUNNER_TEMP/triposr-input/$name.png"
+          done
+
+      - name: Run TripoSR on the GitHub CPU runner
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          TOKENIZERS_PARALLELISM: 'false'
+          PYTHONPATH: ${{ runner.temp }}/TripoSR
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          inputs=(assets/3d-inputs/*.png assets/3d-inputs/*.jpg assets/3d-inputs/*.jpeg assets/3d-inputs/*.webp)
+          for input in "${inputs[@]}"; do
+            filename="$(basename "$input")"
+            name="${filename%.*}"
             output_dir="$RUNNER_TEMP/triposr-output/$name"
-            echo "Generating $name from $input using CPU inference..."
-            python "$RUNNER_TEMP/TripoSR/run.py" "$input" \
+            mkdir -p "$output_dir/0"
+            echo "Generating $name with CPU inference..."
+            python "$RUNNER_TEMP/TripoSR/run.py" "$RUNNER_TEMP/triposr-input/$name.png" \
               --device cpu \
+              --no-remove-bg \
               --chunk-size 2048 \
               --mc-resolution 192 \
-              --foreground-ratio 0.78 \
               --model-save-format glb \
               --output-dir "$output_dir"
-            generated="$output_dir/0/mesh.glb"
-            test -s "$generated"
-            normalized="public/models/generated/$name.glb"
-            python tools/normalize_triposr_glb.py "$generated" "$normalized"
-            python - "$normalized" <<'PY'
+            test -s "$output_dir/0/mesh.glb"
+          done
+
+      - name: Normalize and validate GLB models
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          inputs=(assets/3d-inputs/*.png assets/3d-inputs/*.jpg assets/3d-inputs/*.jpeg assets/3d-inputs/*.webp)
+          mkdir -p public/models/generated
+          for input in "${inputs[@]}"; do
+            filename="$(basename "$input")"
+            name="${filename%.*}"
+            source="$RUNNER_TEMP/triposr-output/$name/0/mesh.glb"
+            destination="public/models/generated/$name.glb"
+            python tools/normalize_triposr_glb.py "$source" "$destination"
+            python - "$destination" <<'PY'
           import json, struct, sys
           from pathlib import Path
           p = Path(sys.argv[1])
