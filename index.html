@@ -30,7 +30,6 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 
 /* ---------------- HOME ---------------- */
 #homeWrap{width:min(1080px,100%);height:100%;display:grid;grid-template-columns:260px 1fr 200px;gap:12px;align-items:stretch;padding:6px 0}
-@media (max-width:760px){#homeWrap{grid-template-columns:1fr 200px;grid-template-areas:"main side";} #homePortrait{display:none}}
 #homePortrait{padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
 #homePortrait .frame{width:100%;aspect-ratio:1/1;border-radius:18px;background:radial-gradient(circle at 50% 35%,rgba(167,139,250,.5),rgba(20,12,36,.9));
   border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:76px;position:relative;overflow:hidden}
@@ -243,6 +242,149 @@ canvas{display:block;width:100%;height:100%}
 .chipCard.sel{border-image-source:url(/ui/panel_gold.png);transform:translateY(-4px)}
 .chipCard .st{top:-6px;left:2px;z-index:2;text-shadow:0 1px 2px #000}
 h1,#logo{letter-spacing:-.5px}
+
+/* ================= HOME LOBBY REFRESH ================= */
+#homeScreen{
+  overflow:auto;
+  background:
+    radial-gradient(ellipse at 78% 14%,rgba(111,78,205,.24),transparent 34%),
+    radial-gradient(ellipse at 14% 90%,rgba(34,182,164,.10),transparent 31%),
+    linear-gradient(132deg,#090611 0%,#130c25 52%,#0a0714 100%);
+}
+#homeScreen::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:42px 42px;mask-image:linear-gradient(120deg,transparent 4%,#000 72%,transparent 100%);
+}
+#homeWrap{
+  position:relative;z-index:1;width:min(1380px,100%);height:100%;margin:auto;padding:22px clamp(18px,3vw,42px);
+  grid-template-columns:minmax(265px,320px) minmax(0,1fr) minmax(208px,236px);gap:18px;align-items:stretch;
+}
+#homePortrait,#homeMain,#homeSide{min-width:0;position:relative;overflow:hidden;border:1px solid rgba(220,205,255,.13);border-image:none;border-radius:26px;background:linear-gradient(155deg,rgba(40,27,67,.92),rgba(16,10,29,.96));box-shadow:0 22px 60px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.06)}
+#homePortrait{padding:20px;gap:14px;justify-content:flex-start;align-items:stretch}
+#homePortrait::before{content:"";position:absolute;z-index:0;width:260px;height:260px;top:90px;left:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(145,104,255,.22),transparent 68%);pointer-events:none}
+#homePortrait>*{position:relative;z-index:1}
+.portraitTop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.portraitEyebrow,.homeNavEyebrow{font-size:9px;letter-spacing:.16em;color:#9b8ab9;font-weight:800}
+.portraitTitle{font-size:13px;font-weight:800;color:#f3eaff;margin-top:3px}
+.portraitStatus{display:flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(99,230,190,.2);border-radius:999px;background:rgba(49,190,150,.09);color:#8de8c9;font-size:10px}
+.portraitStatus i,.portraitFootDot{width:7px;height:7px;display:inline-block;border-radius:50%;background:#63e6be;box-shadow:0 0 12px rgba(99,230,190,.8)}
+#homePortrait .frame{width:100%;aspect-ratio:1.12;border:1px solid rgba(193,164,255,.18);border-radius:22px;background:radial-gradient(ellipse at 50% 35%,rgba(142,103,222,.3),rgba(21,13,38,.96) 72%);box-shadow:inset 0 0 30px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.24);display:grid;place-items:center}
+#homePortrait .frame::after{inset:-18%;background:conic-gradient(from 40deg,transparent,rgba(255,217,61,.10),transparent 35%,rgba(139,107,255,.16),transparent 65%);animation:portraitOrbit 24s linear infinite;mix-blend-mode:screen}
+@keyframes portraitOrbit{to{transform:rotate(360deg)}}
+#homePortrait .frame svg{width:min(82%,220px);height:auto;filter:drop-shadow(0 14px 20px rgba(0,0,0,.36))}
+.portraitInfo{text-align:center}
+#hpName{font-size:24px;line-height:1.2;font-weight:900;color:#fff7d3;text-shadow:0 3px 18px rgba(255,217,61,.12)}
+#hpDesc{font-size:11px;line-height:1.7;color:#b7a7d4;margin-top:4px}
+.portraitXp{margin-top:auto}
+.portraitXpMeta{display:flex;align-items:center;justify-content:space-between;color:#c4b6dc;font-size:10px;margin-bottom:7px}
+.portraitXpMeta b{color:#f4de87}
+.portraitXp .cbar{height:7px;border:0;background:rgba(255,255,255,.09);border-radius:99px}
+.portraitXp .cbar i{border-radius:99px;box-shadow:0 0 12px rgba(99,230,190,.4)}
+.portraitFoot{display:flex;align-items:center;gap:7px;color:#a899c2;font-size:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.portraitFootTag{margin-inline-start:auto;color:#7d6b9b;font-size:8px;letter-spacing:.12em;font-weight:800}
+#homeMain{
+  min-width:0;padding:clamp(24px,3.4vw,46px);gap:17px;justify-content:center;align-items:stretch;text-align:right;
+  border-radius:30px;background:linear-gradient(145deg,rgba(34,22,59,.93),rgba(13,9,25,.96));
+  box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.07);
+}
+#homeMain::before{content:"";position:absolute;z-index:0;width:430px;height:430px;top:-250px;left:42%;background:radial-gradient(circle,rgba(118,83,205,.23),transparent 68%);pointer-events:none}
+#homeMain>*{position:relative;z-index:1}
+.homeKicker{display:flex;align-items:center;gap:9px;align-self:flex-start;padding:7px 11px;border:1px solid rgba(162,132,221,.22);border-radius:999px;background:rgba(129,91,194,.10);color:#c9bbdf;font-size:10px;font-weight:700}
+.homeKicker .kickerIcon{width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:rgba(255,217,61,.12);color:#ffd75a}
+.homeKicker svg,.playIcon svg,.playArrow svg,.statIcon svg,.navIcon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kickerRule{width:20px;height:1px;background:linear-gradient(90deg,transparent,#8f78b7);margin-inline-start:2px}
+#logo{font-size:clamp(50px,6.2vw,76px);font-weight:900;letter-spacing:-2px;line-height:.98;text-shadow:0 8px 32px rgba(255,190,49,.16)}
+#tagline{max-width:48ch;margin-top:-7px;color:#bbaed2;font-size:14px;line-height:1.9}
+.rosterHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.rosterHeading>div{display:flex;flex-direction:column;gap:3px}
+.rosterHeading b{font-size:14px;color:#f3edff}
+.rosterHeading span{font-size:10px;color:#998ab3}
+.rosterHeading .rosterTag{color:#7f6e9d;font-size:8px;letter-spacing:.13em;font-weight:800}
+#heroStrip{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hCard{min-width:0;min-height:126px;padding:12px 7px;border:1px solid rgba(187,160,244,.14);border-image:none;border-radius:18px;background:linear-gradient(150deg,rgba(255,255,255,.055),rgba(255,255,255,.018));box-shadow:inset 0 1px rgba(255,255,255,.04);gap:5px;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.hCard:hover{transform:translateY(-3px);border-color:rgba(210,184,255,.35);background:linear-gradient(150deg,rgba(145,108,214,.16),rgba(255,255,255,.025))}
+.hCard.sel{transform:translateY(-3px);border:1px solid rgba(255,217,61,.72);border-image:none;background:linear-gradient(155deg,rgba(255,217,61,.15),rgba(109,74,171,.08));box-shadow:0 8px 24px rgba(255,190,48,.09),inset 0 0 0 1px rgba(255,217,61,.12)}
+.hCard .av{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:rgba(145,115,205,.13);border:1px solid rgba(189,163,243,.12)}
+.hCard .av svg{width:40px;height:40px}
+.hCard .nm{font-size:12px;font-weight:800;color:#f6f0ff}
+.hCard .lv{max-width:100%;font-size:9px;line-height:1.5;color:#a99abb;white-space:normal}
+#playBtn{width:100%;min-height:74px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid rgba(255,235,169,.72);border-image:none;border-radius:18px;background:linear-gradient(110deg,#ffe17a 0%,#ffc442 52%,#f4a91b 100%);box-shadow:0 14px 34px rgba(246,174,32,.22),inset 0 1px rgba(255,255,255,.75);color:#2b1a05;text-shadow:none;transition:transform .16s,box-shadow .16s}
+#playBtn:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(246,174,32,.3),inset 0 1px rgba(255,255,255,.8)}
+#playBtn:active{transform:translateY(1px) scale(.99)}
+.playIcon,.playArrow{flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center}
+.playIcon{padding:9px;border-radius:13px;background:rgba(74,45,5,.11)}
+.playArrow{width:34px;height:34px;border-radius:50%;background:rgba(74,45,5,.08);padding:8px}
+.playCopy{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:3px;text-align:right}
+.playCopy b{font-size:18px;font-weight:900}
+.playCopy small{font-size:10px;color:#68490e;font-weight:700}
+#homeSide{padding:18px 14px;gap:11px;justify-content:flex-start;border-radius:24px;background:linear-gradient(160deg,rgba(26,18,44,.96),rgba(12,9,21,.96));box-shadow:0 18px 48px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.055)}
+.homeNavHead{display:flex;flex-direction:column;gap:4px;padding:1px 4px 4px}
+.homeNavHead>b{font-size:16px;color:#f5efff}
+#homeSide .chipRow{display:grid;grid-template-columns:1fr;gap:8px}
+#homeSide .statChip{width:100%;min-height:62px;padding:9px 10px;display:flex;align-items:center;justify-content:flex-start;gap:11px;border:1px solid rgba(185,158,232,.13);border-image:none;border-radius:15px;background:rgba(255,255,255,.035);font-weight:600}
+.statIcon{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;padding:8px;border-radius:12px;background:rgba(255,217,61,.09);color:#f2ca58}
+.statIcon.coinIcon{background:rgba(99,230,190,.08);color:#77daba}
+.statCopy{display:flex;flex-direction:column;gap:2px}
+.statCopy small{font-size:9px;color:#9687ad}
+.statCopy b{display:flex;align-items:baseline;gap:5px;color:#f4eaff;font-size:16px}
+.statCopy i{font-style:normal;color:#b8a8d0;font-size:9px;letter-spacing:.08em}
+.homeNavLabel{display:flex;align-items:center;gap:8px;padding:3px 4px 1px;color:#8e7da8;font-size:10px;font-weight:800}
+.homeNavLabel i{height:1px;flex:1;background:linear-gradient(90deg,rgba(168,142,211,.26),transparent)}
+#homeSide .navBtn{width:100%;min-height:58px;padding:8px 9px;display:flex;align-items:center;justify-content:flex-start;gap:10px;border:1px solid rgba(185,158,232,.12);border-image:none;border-radius:15px;background:rgba(255,255,255,.025);color:#eee7fb;text-align:right;transition:transform .16s,border-color .16s,background .16s}
+#homeSide .navBtn:hover{transform:translateX(-3px);border-color:rgba(178,146,240,.34);background:rgba(130,95,194,.12)}
+#navHeroes{border-color:rgba(179,147,244,.26)!important;background:linear-gradient(100deg,rgba(139,101,205,.16),rgba(255,255,255,.025))!important}
+.navIcon{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;padding:9px;border-radius:12px;background:rgba(139,105,203,.15);color:#cdb7ff}
+.navCopy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.navCopy b{font-size:11px;font-weight:800;color:#f1eaff}
+.navCopy small{font-size:9px;color:#9586ab;font-weight:500}
+.navChevron{color:#77658f;font-size:19px;line-height:1}
+@media(max-width:1080px){
+  #homeWrap{grid-template-columns:minmax(0,1fr) 220px;padding:16px;gap:12px}
+  #homePortrait{display:none}
+  #homeMain{padding:26px;gap:14px}
+  #homeSide{padding:14px 10px}
+}
+@media(max-width:760px){
+  #homeScreen{align-items:stretch;padding:8px}
+  #homeWrap{width:100%;height:100%;min-height:0;padding:6px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:9px}
+  #homeMain{padding:18px 16px;gap:12px;border-radius:22px;justify-content:flex-start}
+  #logo{font-size:clamp(42px,9vw,58px)}
+  #tagline{font-size:11px;line-height:1.7}
+  .homeKicker{font-size:9px;padding:6px 9px}
+  .rosterHeading{margin-top:0}
+  .rosterHeading b{font-size:12px}
+  .rosterHeading>div>span{font-size:9px}
+  .rosterTag{display:none}
+  #heroStrip{gap:6px}
+  .hCard{min-height:100px;padding:8px 4px;border-radius:14px}
+  .hCard .av{width:38px;height:38px;border-radius:12px}
+  .hCard .av svg{width:32px;height:32px}
+  .hCard .nm{font-size:10px}
+  .hCard .lv{font-size:8px}
+  #playBtn{min-height:58px;border-radius:15px}
+  .playIcon,.playArrow{width:34px;height:34px}
+  .playCopy b{font-size:15px}
+  .playCopy small{font-size:9px}
+  #homeSide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:18px}
+  .homeNavHead,.homeNavLabel,#homeSide .chipRow{display:none}
+  #homeSide .navBtn{min-width:0;min-height:56px;flex-direction:column;justify-content:center;gap:4px;padding:5px 2px;border-radius:12px}
+  .navIcon{width:29px;height:29px;padding:7px;border-radius:10px}
+  .navCopy{flex:0 1 auto;text-align:center}
+  .navCopy b{font-size:9px}
+  .navCopy small,.navChevron{display:none}
+}
+@media(max-height:520px) and (max-width:900px){
+  #homeMain{padding:12px 16px;gap:7px}
+  .homeKicker,.rosterHeading{display:none}
+  #logo{font-size:40px}
+  #tagline{margin-top:0;font-size:10px}
+  #heroStrip .hCard{min-height:72px;padding:4px}
+  #heroStrip .hCard .av{display:none}
+  #playBtn{min-height:48px}
+  #homeSide .navBtn{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){#homePortrait .frame::after{animation:none}.hCard,#homeSide .navBtn,#playBtn{transition:none}}
 </style>
 </head>
 <body>
@@ -315,31 +457,55 @@ h1,#logo{letter-spacing:-.5px}
 <!-- ============ HOME ============ -->
 <div class="screen on" id="homeScreen">
   <div id="homeWrap">
-    <div id="homePortrait" class="card">
-      <div class="frame" id="hpEmoji"></div>
-      <div style="font-size:16px;font-weight:800" id="hpName">Blaze</div>
-      <div style="font-size:11px;color:#c6b3ea" id="hpDesc">دمیج بالا · شمشیرزن آتشین</div>
-      <div style="width:100%">
-        <div style="display:flex;justify-content:space-between;font-size:10px;color:#c6b3ea;margin-bottom:3px"><span>لول <b id="hpLv">۱</b></span><span id="hpXp">۰/۱۰۰</span></div>
-        <div class="cbar" style="height:8px"><i id="hpXpBar" style="background:linear-gradient(90deg,#a78bfa,#63e6be)"></i></div>
+    <section id="homePortrait" class="card" aria-label="قهرمان منتخب">
+      <div class="portraitTop">
+        <div>
+          <div class="portraitEyebrow">PLAYER PROFILE</div>
+          <div class="portraitTitle">قهرمان منتخب</div>
+        </div>
+        <span class="portraitStatus"><i></i> فعال</span>
       </div>
-    </div>
-    <div id="homeMain">
+      <div class="frame" id="hpEmoji" aria-hidden="true"></div>
+      <div class="portraitInfo">
+        <div id="hpName">Blaze</div>
+        <div id="hpDesc">دمیج بالا · شمشیرزن آتشین</div>
+      </div>
+      <div class="portraitXp">
+        <div class="portraitXpMeta"><span>لول <b id="hpLv">۱</b></span><span id="hpXp">۰/۱۰۰</span></div>
+        <div class="cbar"><i id="hpXpBar" style="background:linear-gradient(90deg,#a78bfa,#63e6be)"></i></div>
+      </div>
+      <div class="portraitFoot"><span class="portraitFootDot"></span><span>آمادهٔ نبرد</span><span class="portraitFootTag">BOT MATCH</span></div>
+    </section>
+
+    <main id="homeMain">
+      <div class="homeKicker">
+        <span class="kickerIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 18.5 9.5M4 20l5-1 10.5-10.5a2.8 2.8 0 0 0-4-4L5 15zM4 5l15 15"/></svg></span>
+        <span>پروتوتایپ محلی · نبرد در برابر بات</span>
+        <span class="kickerRule"></span>
+      </div>
       <div id="logo">SlotBrawl</div>
-      <div id="tagline">دوئل نوبتی ۱ به ۱ · تخته‌ی افقی · شانس + چیدمان + قهرمان سفارشی</div>
+      <div id="tagline">سه راند رقابت محلی؛ اسلات بزن، نیرو بچین و نبرد را تماشا کن.</div>
+      <div class="rosterHeading"><div><b>قهرمانت را انتخاب کن</b><span>برای شروع، قهرمان دلخواهت را بردار</span></div><span class="rosterTag">CHOOSE HERO</span></div>
       <div id="heroStrip"></div>
-      <button class="bigBtn" id="playBtn">⚔️ شروع دوئل</button>
-    </div>
-    <div id="homeSide">
+      <button class="bigBtn" id="playBtn" type="button">
+        <span class="playIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 18.5 9.5M4 20l5-1 10.5-10.5a2.8 2.8 0 0 0-4-4L5 15zM4 5l15 15"/></svg></span>
+        <span class="playCopy"><b>شروع دوئل</b><small>سه راند · حریف بات</small></span>
+        <span class="playArrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></svg></span>
+      </button>
+    </main>
+
+    <nav id="homeSide" aria-label="پیشرفت و منو">
+      <div class="homeNavHead"><span class="homeNavEyebrow">PLAYER DASHBOARD</span><b>پیشرفت تو</b></div>
       <div class="chipRow">
-        <div class="chip">🏅 <b id="hRp">۰</b> RP</div>
-        <div class="chip">🪙 <b id="hCoins">۰</b></div>
+        <div class="chip statChip"><span class="statIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 7H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 2h8m-7-2h6"/></svg></span><span class="statCopy"><small>امتیاز رتبه</small><b><span id="hRp">۰</span><i>RP</i></b></span></div>
+        <div class="chip statChip"><span class="statIcon coinIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-.7-1.7-1-3-1-1.7 0-3 .8-3 2s1.1 1.8 3 2.2 3 1 3 2.3-1.2 2.3-3 2.3c-1.3 0-2.4-.4-3.2-1.2M12 6v12"/></svg></span><span class="statCopy"><small>سکه</small><b id="hCoins">۰</b></span></div>
       </div>
-      <button class="navBtn" id="navHeroes">🦸 قهرمان‌ها</button>
-      <button class="navBtn" id="navUpg">⭐ ارتقای قهرمان</button>
-      <button class="navBtn" id="navCustom">🎨 شخصی‌سازی</button>
-      <button class="navBtn" id="navHow">❓ راهنما</button>
-    </div>
+      <div class="homeNavLabel"><span>منوی بازی</span><i></i></div>
+      <button class="navBtn" id="navHeroes" type="button"><span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.2a5.5 5.5 0 0 1 11 0V20zM17 7a2.5 2.5 0 0 1 0 5m1 2a4 4 0 0 1 2.5 3.7V20"/></svg></span><span class="navCopy"><b>قهرمان‌ها</b><small>انتخاب قهرمان</small></span><span class="navChevron">›</span></button>
+      <button class="navBtn" id="navUpg" type="button"><span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span><span class="navCopy"><b>ارتقای قهرمان</b><small>قدرت‌های دائمی</small></span><span class="navChevron">›</span></button>
+      <button class="navBtn" id="navCustom" type="button"><span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.3a1.8 1.8 0 0 0 1.2-3c-.8-.9-.2-2.3 1-2.3H17a4 4 0 0 0 4-4 8.7 8.7 0 0 0-9-8.7Z"/><path d="M7.5 10h.01M11 7.5h.01M15.5 8.5h.01"/></svg></span><span class="navCopy"><b>شخصی‌سازی</b><small>ظاهر قهرمان</small></span><span class="navChevron">›</span></button>
+      <button class="navBtn" id="navHow" type="button"><span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.8 1c0 1.6-2.4 1.9-2.4 3.6M12 17.5h.01"/></svg></span><span class="navCopy"><b>راهنما</b><small>قواعد و کنترل‌ها</small></span><span class="navChevron">›</span></button>
+    </nav>
   </div>
 </div>
 
