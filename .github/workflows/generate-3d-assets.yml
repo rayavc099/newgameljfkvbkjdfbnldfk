@@ -5,6 +5,7 @@ on:
     paths:
       - 'assets/3d-inputs/**'
       - 'tools/normalize_triposr_glb.py'
+      - 'tools/patch_triposr_cpu.py'
       - '.github/workflows/generate-3d-assets.yml'
   workflow_dispatch:
 
@@ -42,6 +43,9 @@ jobs:
           git clone --depth 1 https://github.com/VAST-AI-Research/TripoSR.git "$RUNNER_TEMP/TripoSR"
           test "$(git -C "$RUNNER_TEMP/TripoSR" rev-parse HEAD)" = "107cefdc244c39106fa830359024f6a2f1c78871"
 
+      - name: Patch marching cubes for CPU
+        run: python tools/patch_triposr_cpu.py "$RUNNER_TEMP/TripoSR/tsr/models/isosurface.py"
+
       - name: Upgrade Python build tools
         run: python -m pip install --upgrade pip setuptools wheel
 
@@ -63,10 +67,8 @@ jobs:
             'huggingface-hub<1.0' \
             imageio \
             xatlas==0.0.9 \
-            moderngl==5.10.0
-
-      - name: Build TripoSR CPU mesh extension
-        run: python -m pip install git+https://github.com/tatsy/torchmcubes.git
+            moderngl==5.10.0 \
+            scikit-image==0.22.0
 
       - name: Generate GLB files on the GitHub runner
         env:
