@@ -114,13 +114,22 @@ jobs:
             output_dir="$RUNNER_TEMP/triposr-output/$name"
             mkdir -p "$output_dir/0"
             echo "Generating $name with CPU inference..."
-            python "$RUNNER_TEMP/TripoSR/run.py" "$RUNNER_TEMP/triposr-input/$name.png" \
+            log="$RUNNER_TEMP/triposr-$name.log"
+            if python "$RUNNER_TEMP/TripoSR/run.py" "$RUNNER_TEMP/triposr-input/$name.png" \
               --device cpu \
               --no-remove-bg \
               --chunk-size 2048 \
               --mc-resolution 192 \
               --model-save-format glb \
-              --output-dir "$output_dir"
+              --output-dir "$output_dir" >"$log" 2>&1; then
+              cat "$log"
+            else
+              status=$?
+              cat "$log"
+              detail="$(tail -n 12 "$log" | tr '\n' ' ' | sed 's/%/%25/g; s/::/%3A%3A/g')"
+              echo "::error title=TripoSR CPU inference failed::$detail"
+              exit "$status"
+            fi
             test -s "$output_dir/0/mesh.glb"
           done
 
