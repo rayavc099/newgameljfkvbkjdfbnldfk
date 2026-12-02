@@ -220,21 +220,6 @@ function buildArena() {
   tip.scale.z = 0.62; tip.position.y = -6.4
   boardGroup.add(tip)
 
-  // torches along both long sides
-  for (const x of [-8.6, -5.16, -1.72, 1.72, 5.16, 8.6]) {
-    for (const z of [-HALF_Z + 0.45, HALF_Z - 0.45]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 1.4, 6), toon(0x4a3268))
-      post.position.set(x, 0.7, z); post.castShadow = true; boardGroup.add(post)
-      const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), toon(0x2b2140))
-      bowl.position.set(x, 1.4, z); boardGroup.add(bowl)
-      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.4, 7), new THREE.MeshBasicMaterial({ color: 0xffb703 }))
-      flame.position.set(x, 1.68, z); flame.userData.flame = true; flame.userData.seed = Math.random() * 6
-      boardGroup.add(flame)
-      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff922b, transparent: true, opacity: 0.15, depthWrite: false }))
-      glow.position.set(x, 1.72, z); boardGroup.add(glow)
-    }
-  }
-
   // tiles
   for (let team = 0; team < 2; team++) {
     for (let c = 0; c < COLS; c++) {
@@ -304,9 +289,10 @@ function buildArena() {
 function buildCrystal(team) {
   const g = new THREE.Group()
   const color = team === 0 ? 0x63e6be : 0xff8fa3
-  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(1.15, 0),
-    new THREE.MeshToonMaterial({ color, gradientMap: gradTex, emissive: color, emissiveIntensity: 0.55 }))
-  gem.scale.y = 1.7; gem.position.y = 1.85
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0),
+    new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.45, roughness: 0.12, metalness: 0.15, flatShading: true }))
+  gem.scale.y = 1.75; gem.position.y = 1.75; gem.castShadow = true
+  const gemLight = new THREE.PointLight(color, 0.9, 7, 2); gemLight.position.set(0, 1.8, 0); g.add(gemLight)
   addOutline(gem, 1.09); g.add(gem)
   const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.55, 0.6, 8), toon(0x6b4f8a))
   plinth.position.y = 0.27; plinth.castShadow = true; g.add(plinth)
@@ -382,6 +368,80 @@ function playClip(inst, name, fade = 0.18, once = false) {
   next.fadeIn(fade).play()
   if (prev) prev.fadeOut(fade)
   inst.current = next
+}
+
+/* =========================================================
+   ARENA PROPS — KayKit Dungeon Remastered (CC0)
+   ========================================================= */
+const PROPS = {}
+const PROP_FILES = ['wall', 'wall_corner', 'wall_broken', 'pillar', 'column', 'torch_lit',
+  'barrel_large', 'crates_stacked', 'banner_red', 'banner_blue',
+  'floor_tile_large', 'floor_tile_large_rocks', 'floor_dirt_large_rocky', 'floor_wood_large']
+
+function loadProps() {
+  return Promise.all(PROP_FILES.map((n) => new Promise((res) => {
+    gltfLoader.load('./models/dungeon/' + n + '.glb', (g) => { PROPS[n] = g.scene; res(n) }, undefined, () => res(null))
+  })))
+}
+
+function prop(name, x, y, z, rotY = 0, sc = 1) {
+  const src = PROPS[name]
+  if (!src) return null
+  const o = src.clone(true)
+  o.position.set(x, y, z)
+  o.rotation.y = rotY
+  o.scale.setScalar(sc)
+  o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.material.roughness = 0.92; m.material.metalness = 0 } })
+  boardGroup.add(o)
+  return o
+}
+
+function decorateArena() {
+  if (boardGroup.userData.decorated || !PROPS.wall) return
+  boardGroup.userData.decorated = true
+  const FZ = -HALF_Z, BZ = HALF_Z
+
+  // far wall (backdrop) + side stubs + corners
+  for (let i = -2; i <= 2; i++) prop('wall', i * 4, 0, FZ - 1.2)
+  prop('wall_broken', -8, 0, FZ - 1.2)
+  prop('wall_broken', 8, 0, FZ - 1.2)
+  prop('wall_corner', -HALF_X - 0.6, 0, FZ - 1.0, Math.PI)
+  prop('wall_corner', HALF_X + 0.6, 0, FZ - 1.0, -Math.PI / 2)
+  for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) prop('wall', sx * (HALF_X + 1.6), 0, FZ + 0.6 + k * 4, sx > 0 ? Math.PI / 2 : -Math.PI / 2)
+
+  // corner pillars framing the near side
+  for (const sx of [-1, 1]) {
+    prop('pillar', sx * (HALF_X + 1.2), 0, BZ + 1.3, 0, 0.95)
+    prop('pillar', sx * (HALF_X + 1.2), 0, FZ - 0.2, 0, 0.95)
+  }
+
+  // banners hanging on the back wall (blue = player, red = enemy)
+  prop('banner_blue', -5.4, 1.55, FZ - 0.55)
+  prop('banner_red', 5.4, 1.55, FZ - 0.55)
+  prop('banner_blue', -9.4, 1.55, FZ - 0.55, 0, 0.8)
+  prop('banner_red', 9.4, 1.55, FZ - 0.55, 0, 0.8)
+
+  // braziers / torches along both long edges
+  for (const x of [-8.6, -5.16, -1.72, 1.72, 5.16, 8.6]) {
+    for (const z of [FZ + 0.55, BZ - 0.45]) {
+      prop('torch_lit', x, 0.4, z, 0, 1.0)
+      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffa94d, transparent: true, opacity: 0.13, depthWrite: false }))
+      glow.position.set(x, 1.5, z)
+      glow.userData.flame = true; glow.userData.seed = Math.random() * 6
+      boardGroup.add(glow)
+    }
+  }
+  const pl = new THREE.PointLight(0xffb366, 1.1, 16, 2); pl.position.set(-4, 3.2, FZ + 1.2); boardGroup.add(pl)
+  const pr = new THREE.PointLight(0xffb366, 1.1, 16, 2); pr.position.set(4, 3.2, FZ + 1.2); boardGroup.add(pr)
+
+  // clutter outside the play area
+  prop('barrel_large', -9.6, 0, BZ + 1.0, 0.5)
+  prop('barrel_large', 9.8, 0, BZ + 1.2, -0.4)
+  prop('crates_stacked', 9.2, 0, BZ + 2.6, -0.3, 0.9)
+  prop('crates_stacked', -9.9, 0, BZ + 2.6, 0.6, 0.8)
+  prop('column', -HALF_X + 0.4, 0, FZ + 0.6, 0, 1.1)
+  prop('column', HALF_X - 0.4, 0, FZ + 0.6, 0, 1.1)
 }
 
 /* unit type → model + clip set */
@@ -685,7 +745,7 @@ function spawnProjectile(from, to, color, onHit, speed = 11) {
    CAMERA
    ========================================================= */
 const _q = new URLSearchParams(location.search)
-const CAM_DIR = new THREE.Vector3(0, 1.0, Number(_q.get('pitch') || 0.88)).normalize()
+const CAM_DIR = new THREE.Vector3(0, 1.0, Number(_q.get('pitch') || 0.84)).normalize()
 let camZoom = 1
 const camTarget = new THREE.Vector3(0, 0.15, 0)
 const camDesired = new THREE.Vector3()
@@ -1757,7 +1817,7 @@ renderHome()
 buildReelDOM()
 onResize()
 animate()
-loadModels().then((k) => { if (k && k.filter(Boolean).length) banner('مدل‌ها بارگذاری شد', 'کاراکترهای سه‌بعدی CC0', 1200) })
+Promise.all([loadModels(), loadProps()]).then(() => decorateArena())
 
 /* debug hooks for the smoke tests */
 window.__game = {
