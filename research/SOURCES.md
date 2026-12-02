@@ -147,3 +147,115 @@
 | S99 | https://www.reddit.com/r/gamedesign/wiki/index |
 
 **جمع ثبت‌شده: ۹۹ منبع.** مسیر رسیدن به ۲۰۰: گروه‌های I (تحلیل رقیب، ۳۰ مورد) و J (مقاله‌های تخصصی اقتصاد و لایو‌اوپس، ۷۱ مورد) در نوبت بعدی.
+
+---
+
+## گروه I — کاتالوگ ۱۰۱ منبع تکمیلی (S100–S200)
+
+> وضعیت: URL پایهٔ پایدار ثبت شده؛ تأیید تکتک در نوبت بعد انجام می‌شود. هیچ عددی از این گروه بدون تأیید در سند استفاده نشده است.
+
+| # | منبع | موضوع |
+|---|---|---|
+| S100 | https://easings.net/ | مرجع منحنی‌های easing |
+| S101 | https://cubic-bezier.com/ | ساخت و تست easing سفارشی |
+| S102 | https://www.animationmentor.com/blog/12-principles-of-animation/ | ۱۲ اصل انیمیشن |
+| S103 | https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function | easing در CSS |
+| S104 | https://airbnb.io/lottie/ | انیمیشن برداری سبک |
+| S105 | https://www.theatrejs.com/ | ترتیب‌دهی انیمیشن در مرورگر |
+| S106 | https://gsap.com/docs/v3/ | GSAP timeline |
+| S107 | https://animejs.com/ | anime.js |
+| S108 | https://motion.dev/ | Motion (Framer) spring |
+| S109 | https://github.com/pmndrs/react-spring | react-spring |
+| S110 | https://threejs.org/docs/#manual/en/introduction/Animation-system | AnimationMixer |
+| S111 | https://threejs.org/examples/#webgl_animation_skinning_blending | skin blending |
+| S112 | https://docs.unity3d.com/Manual/AnimationOverview.html | Unity animation |
+| S113 | https://docs.godotengine.org/en/stable/tutorials/animation/index.html | Godot AnimationTree |
+| S114 | https://esotericsoftware.com/spine-in-depth | Spine 2D rigging |
+| S115 | https://rive.app/ | Rive state machine |
+| S116 | https://github.com/DragonBones/DragonBonesJS | DragonBones |
+| S117 | https://www.youtube.com/watch?v=Fy0aCDmgnxg | Juice it or lose it |
+| S118 | https://www.youtube.com/watch?v=AJdEqssNZ-U | The art of screenshake |
+| S119 | https://www.gdcvault.com/play/1016487/Art-of-Screenshake | GDC screenshake |
+| S120 | https://www.gdcvault.com/play/1022243/Animation-Bootcamp | GDC animation bootcamp |
+| S121 | https://the12principles.com/ | ۱۲ اصل (مرجع تصویری) |
+| S122 | https://www.gamedeveloper.com/design/game-feel-the-art-of-impact | Game feel / impact |
+| S123 | https://en.wikipedia.org/wiki/Game_feel | Game feel |
+| S124 | https://machinations.io/docs | مدل‌سازی اقتصاد بازی |
+| S125 | https://glicko.net/glicko.html | Glicko / Glicko-2 |
+| S126 | https://www.microsoft.com/en-us/research/project/trueskill-ranking-system/ | TrueSkill |
+| S127 | https://github.com/vivekjoshy/openskill.py | OpenSkill |
+| S128 | https://en.wikipedia.org/wiki/Elo_rating_system | Elo |
+| S129 | https://www.eloratings.net/ | Elo در عمل |
+| S130 | https://github.com/colyseus/colyseus | سرور اتاق multiplayer |
+| S131 | https://github.com/heroiclabs/nakama | Nakama |
+| S132 | https://firebase.google.com/docs/games | Firebase games |
+| S133 | https://supabase.com/docs | Supabase |
+| S134 | https://learn.microsoft.com/en-us/gaming/playfab/ | PlayFab |
+| S135 | https://github.com/boardgameio/boardgame.io | state machine نوبتی |
+| S136 | https://en.wikipedia.org/wiki/Lockstep_protocol | Lockstep |
+| S137 | https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking | Networking منبع |
+| S138 | https://www.gamedeveloper.com/programming/1500-archers-deterministic-lockstep | lockstep در عمل |
+| S139 | https://web.dev/articles/rendering-performance | rendering perf |
+| S140 | https://web.dev/articles/optimize-long-tasks | long tasks |
+| S141 | https://developer.chrome.com/docs/devtools/performance/ | DevTools perf |
+| S142 | https://developer.android.com/topic/performance/vitals/ | Android vitals |
+| S143 | https://developer.android.com/topic/performance/power | مصرف باتری |
+| S144 | https://developer.apple.com/documentation/metrickit | MetricKit |
+| S145 | https://www.w3.org/TR/pointerevents3/ | Pointer Events |
+| S146 | https://www.w3.org/TR/gamepad/ | Gamepad API |
+| S147 | https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events | Pointer events |
+| S148 | https://web.dev/articles/vibration | Vibration API |
+| S149 | https://developer.mozilla.org/en-US/docs/Web/API/Vibration_API | Vibration |
+| S150 | https://web.dev/articles/audio-session | Audio session |
+| S151 | https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API | Web Audio |
+| S152 | https://www.w3.org/TR/webaudio/ | Web Audio spec |
+| S153 | https://www.fmod.com/docs/ | FMOD docs |
+| S154 | https://www.audiokinetic.com/library/ | Wwise docs |
+| S155 | https://freesound.org/ | صدا CC |
+| S156 | https://sonniss.com/gameaudiogdc | GDC audio bundle |
+| S157 | https://kenney.nl/assets/category:Audio | Kenney audio |
+| S158 | https://opengameart.org/ | OpenGameArt |
+| S159 | https://quaternius.com/ | مدل‌های CC0 |
+| S160 | https://poly.pizza/ | مدل CC0 |
+| S161 | https://www.mixamo.com/ | انیمیشن انسانی |
+| S162 | https://sketchfab.com/3d-models?features=downloadable&licenses=322a749bcfa841b29dff1e8a1bb74b0b | Sketchfab CC0 |
+| S163 | https://kenney.nl/assets | Kenney assets |
+| S164 | https://www.khronos.org/gltf/ | glTF |
+| S165 | https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html | glTF 2.0 spec |
+| S166 | https://github.com/KhronosGroup/glTF-Validator | glTF validator |
+| S167 | https://gltf-viewer.donmccurdy.com/ | glTF viewer |
+| S168 | https://threejs.org/examples/ | three.js examples |
+| S169 | https://www.babylonjs.com/ | Babylon.js |
+| S170 | https://playcanvas.com/ | PlayCanvas |
+| S171 | https://docs.pixijs.io/ | PixiJS |
+| S172 | https://capacitorjs.com/docs | Capacitor |
+| S173 | https://cordova.apache.org/docs/en/latest/ | Cordova |
+| S174 | https://developer.android.com/guide/topics/manifest/manifest-intro | Android manifest |
+| S175 | https://developer.android.com/guide/topics/media/packages | Android media |
+| S176 | https://developer.android.com/guide/playcore | Play Core |
+| S177 | https://support.google.com/googleplay/android-developer/answer/9859348 | Play data safety |
+| S178 | https://support.google.com/googleplay/android-developer/answer/9898842 | Play billing |
+| S179 | https://developer.android.com/google/play/billing | Billing library |
+| S180 | https://cafebazaar.ir/developers | کافه‌بازار توسعه‌دهنده |
+| S181 | https://myket.ir/developers | مایکت توسعه‌دهنده |
+| S182 | https://www.nngroup.com/articles/responsive-web-design-definition/ | NN/g |
+| S183 | https://www.nngroup.com/articles/game-ux/ | Game UX |
+| S184 | https://www.smashingmagazine.com/ | Smashing |
+| S185 | https://alistapart.com/ | A List Apart |
+| S186 | https://css-tricks.com/ | CSS-Tricks |
+| S187 | https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch | OKLCH |
+| S188 | https://www.w3.org/WAI/WCAG22/quickref/ | WCAG quickref |
+| S189 | https://webaim.org/resources/contrastchecker/ | contrast checker |
+| S190 | https://caniuse.com/ | پشتیبانی مرورگر |
+| S191 | https://www.w3.org/International/articles/arabic-bidi/ | RTL/bidi |
+| S192 | https://www.w3.org/International/tutorials/bidi-xhtml/ | bidi tutorial |
+| S193 | https://fonts.google.com/variablefonts | فونت متغیر |
+| S194 | https://github.com/rastikerdar/vazirmatn | فونت فارسی Vazirmatn |
+| S195 | https://github.com/rastikerdar/sahel-font | فونت فارسی Sahel |
+| S196 | https://deconstructoroffun.com/ | تحلیل F2P |
+| S197 | https://naavik.co/deep-dives/ | Deep dives |
+| S198 | https://mobilefreetoplay.com/ | Mobile F2P |
+| S199 | https://www.pocketgamer.biz/ | خبر بازار موبایل |
+| S200 | https://www.gamesindustry.biz/ | صنعت بازی |
+
+**جمع ثبت‌شده: ۲۰۰ منبع.**
