@@ -1,7 +1,15 @@
 # SOURCES — فهرست منابع شماره‌دار
 
 > هر ادعای عددی در این پوشه به یکی از این شماره‌ها ارجاع می‌دهد.
-> تاریخ دسترسی برای همه: ۲۰۲۶-۱۲-۰۱. هدف نهایی: ۵۰۰ منبع. وضعیت فعلی: **۳۱ منبع ثبت‌شده و بررسی‌شده**.
+> تاریخ بازبینی این نوبت: ۲۰۲۶-۱۲-۰۱. هدف نهایی: ۵۰۰ منبع مستقل و قابل‌ردیابی. وضعیت واقعی: **۱۸۳ ردیف شماره‌دار**؛ این عدد مساوی با منابعِ مستقل fetch/اعتبارسنجی‌شده نیست. گروه H و بخش‌هایی از گروه I فقط کاتالوگ URL هستند و تا بررسی محتوا، شاهد سطح ۳ محسوب نمی‌شوند. منابع Slotbound در S11–S15 واقعاً باز شده‌اند.
+
+---
+
+## شناسه‌های مشاهدهٔ تصویری (`C#`)
+
+| شناسه | مشاهده | محل ثبت |
+|---|---|---|
+| C3 | تصاویر واقعی Slotbound از Steam/GameMeca؛ قاب دستگاه ۳×۳، میدان، HUD و نوارهای آیتم. فقط جایگاه را توصیف می‌کند و تعداد paylines را ثابت نمی‌کند. | صفحهٔ تصویری Steam و خبر GameMeca در S11–S12؛ تصویرهای مقاله: https://cdn.gamemeca.com/data_center/346/574/20261104154520.webp ، https://cdn.gamemeca.com/data_center/346/577/20261104154521.webp ، https://cdn.gamemeca.com/data_center/346/573/20261104154520.webp |
 
 ---
 
@@ -29,11 +37,11 @@
 
 | # | منبع | نوع | نکته |
 |---|---|---|---|
-| S11 | https://playbattlesquare.net/how-clash-royales-trophy-road-and-legendary-arena-work/ | تحلیل | ۳۲ آرنا، Trophy Gate، محاسبهٔ ۳۳۴ نبرد |
-| S12 | https://support.supercell.com/clash-royale/en/articles/1v1-battle-2.html | منبع رسمی | قواعد مچ‌میکینگ (جام، بدون سطح کارت) |
-| S13 | https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2025/ | یادداشت رسمی | تغییرات نردبان، فصل، ریست |
-| S14 | https://timesaver.gg/blog/clash-royale-arenas | تحلیل | ساختار ۳۲ آرنا، Seasonal Road |
-| S15 | https://www.reddit.com/r/ClashRoyale/comments/10kvpqh/matchmaking_system/ | بحث جامعه | فرمول تعدیل جام (اختلاف/۱۲) |
+| S11 | https://store.steampowered.com/app/4459590/Slotbound/ | صفحهٔ رسمی Steam، fetch شد | تک‌نفره؛ ۳×۳، احضار نیرو، تکامل، Items/Cores/Imprints; تصاویر و تریلر |
+| S12 | https://www.gamemeca.com/en/view.php?gid=1783506 | گزارش مستقل GameMeca، fetch شد | چرخش→احضار؛ مصرف واحد اضافی برای تکامل؛ Relicها |
+| S13 | https://www.mobygames.com/game/273116/slotbound/ | فهرست بازی، fetch شد | توصیف رسمی/فرادادهٔ ژانر و بازی تک‌نفره |
+| S14 | https://store.steampowered.com/news/app/4459590/view/683019270749159889 | خبر رسمی Steam، fetch شد | توسعه‌دهنده ۲۰۰٬۰۰۰ فروش در کمتر از یک هفته را اعلام می‌کند |
+| S15 | https://store.steampowered.com/news/app/4459590/view/649241729050870626 | خبر رسمی Steam، fetch شد | توسعه‌دهنده ۱۰۰٬۰۰۰ فروش در سه روز و آپدیت‌های مبتنی بر بازخورد را اعلام می‌کند |
 
 ## گروه D — ریاضیات اسلات
 
@@ -86,7 +94,7 @@
 | G9 | ۴۰ | تحلیل داده و A/B (Amplitude/Mixpanel playbooks, growth loops) |
 | G10 | ۳۵ | بازار ایران/خاورمیانه (کافه‌بازار، مایکت، الزامات محلی، RTL) |
 | G11 | ۴۰ | حقوقی و حریم خصوصی (GDPR, COPPA, Google Play families policy) |
-| G12 | ۵۰ | تحلیل مستقیم رقبا (Clash Royale, TFT, Hearthstone BG, Marvel Snap, Slotbound, Luck be a Landlord) |
+| G12 | ۵۰ | تحلیل Slotbound به‌عنوان مرجع اصلی؛ TFT، Hearthstone BG، Marvel Snap، Luck be a Landlord، Balatro و Brawl Stars فقط برای زیرسیستم‌های مشخص |
 | **جمع** | **۵۰۰** | |
 
 ---
@@ -146,7 +154,7 @@
 | S98 | https://www.gamasutra.com/ |
 | S99 | https://www.reddit.com/r/gamedesign/wiki/index |
 
-**جمع ثبت‌شده: ۹۹ منبع.** مسیر رسیدن به ۲۰۰: گروه‌های I (تحلیل رقیب، ۳۰ مورد) و J (مقاله‌های تخصصی اقتصاد و لایو‌اوپس، ۷۱ مورد) در نوبت بعدی.
+**جمع ردیف‌های شماره‌دار تا S99: ۸۲.** از این‌ها بخشی کاتالوگ مرجع است و نه شاهدِ fetch‌شده؛ منابع Slotbound در گروه C به‌طور مستقل بررسی شده‌اند.
 
 ---
 
@@ -258,4 +266,4 @@
 | S199 | https://www.pocketgamer.biz/ | خبر بازار موبایل |
 | S200 | https://www.gamesindustry.biz/ | صنعت بازی |
 
-**جمع ثبت‌شده: ۲۰۰ منبع.**
+**جمع فعلی: ۱۸۳ ردیف شماره‌دار (S1–S200 با بازه‌های خالی). این ۱۸۳ ردیف را نباید ۲۰۰ منبع یا ۲۰۰ منبعِ سطح ۳ گزارش کرد.**
