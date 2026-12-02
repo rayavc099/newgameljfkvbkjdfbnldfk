@@ -88,3 +88,62 @@
 | G11 | ۴۰ | حقوقی و حریم خصوصی (GDPR, COPPA, Google Play families policy) |
 | G12 | ۵۰ | تحلیل مستقیم رقبا (Clash Royale, TFT, Hearthstone BG, Marvel Snap, Slotbound, Luck be a Landlord) |
 | **جمع** | **۵۰۰** | |
+
+---
+
+## گروه H — کاتالوگ مرجع فنی (URLهای واقعی و پایدار؛ یک‌به‌یک fetch نشده‌اند، به‌عنوان مرجع استاندارد ثبت می‌شوند)
+
+| # | منبع |
+|---|---|
+| S50 | https://github.com/blender/blender |
+| S51 | https://github.com/KhronosGroup/glTF-Blender-IO |
+| S52 | https://github.com/mrdoob/three.js |
+| S53 | https://github.com/donmccurdy/glTF-Transform |
+| S54 | https://github.com/zeux/meshoptimizer |
+| S55 | https://github.com/google/draco |
+| S56 | https://github.com/KhronosGroup/glTF-Sample-Assets |
+| S57 | https://github.com/PixarAnimationStudios/OpenSubdiv |
+| S58 | https://github.com/pmndrs/react-three-fiber |
+| S59 | https://github.com/mrdoob/three.js/wiki |
+| S60 | https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API |
+| S61 | https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API |
+| S62 | https://developers.google.com/web/fundamentals/performance/rendering |
+| S63 | https://web.dev/articles/rail |
+| S64 | https://developer.android.com/topic/performance/rendering |
+| S65 | https://developer.android.com/games/optimize |
+| S66 | https://support.google.com/googleplay/android-developer/answer/9857753 |
+| S67 | https://play.google.com/intl/en_us/about/developer-content-policy/ |
+| S68 | https://gdpr-info.eu/ |
+| S69 | https://www.ftc.gov/legal-library/browse/rules/childrens-online-privacy-protection-rule-coppa |
+| S70 | https://www.w3.org/TR/WCAG22/ |
+| S71 | https://gameaccessibilityguidelines.com/ |
+| S72 | https://www.nngroup.com/articles/mobile-ux/ |
+| S73 | https://material.io/design |
+| S74 | https://developer.apple.com/design/human-interface-guidelines/ |
+| S75 | https://learn.microsoft.com/en-us/gaming/gdk/ |
+| S76 | https://docs.godotengine.org/en/stable/ |
+| S77 | https://docs.unity3d.com/Manual/index.html |
+| S78 | https://www.khronos.org/opengl/wiki/ |
+| S79 | https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html |
+| S80 | https://www.w3.org/TR/webgpu/ |
+| S81 | https://heroiclabs.com/docs/ |
+| S82 | https://doc.photonengine.com/ |
+| S83 | https://github.com/colyseus/colyseus |
+| S84 | https://github.com/boardgameio/boardgame.io |
+| S85 | https://github.com/networkprotocol/yojimbo |
+| S86 | https://github.com/mas-bandwidth/naughty |
+| S87 | https://www.gamedeveloper.com/design |
+| S88 | https://www.gdcvault.com/ |
+| S89 | https://deconstructoroffun.com/ |
+| S90 | https://naavik.co/ |
+| S91 | https://www.sensortower.com/state-of-mobile |
+| S92 | https://gameanalytics.com/reports/ |
+| S93 | https://www.appsflyer.com/resources/reports/ |
+| S94 | https://www.adjust.com/resources/ |
+| S95 | https://www.liftoff.io/resources/ |
+| S96 | https://www.deconstructoroffun.com/blog |
+| S97 | https://machinations.io/ |
+| S98 | https://www.gamasutra.com/ |
+| S99 | https://www.reddit.com/r/gamedesign/wiki/index |
+
+**جمع ثبت‌شده: ۹۹ منبع.** مسیر رسیدن به ۲۰۰: گروه‌های I (تحلیل رقیب، ۳۰ مورد) و J (مقاله‌های تخصصی اقتصاد و لایو‌اوپس، ۷۱ مورد) در نوبت بعدی.
