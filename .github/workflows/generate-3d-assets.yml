@@ -1,0 +1,115 @@
+name: Generate AI 3D assets
+
+on:
+  push:
+    paths:
+      - 'assets/3d-inputs/**'
+      - 'tools/normalize_triposr_glb.py'
+      - '.github/workflows/generate-3d-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-3d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: TripoSR CPU generation
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out this branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Cache TripoSR weights
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: triposr-stabilityai-v1-${{ runner.os }}
+
+      - name: Fetch pinned TripoSR source
+        run: |
+          git clone --depth 1 https://github.com/VAST-AI-Research/TripoSR.git "$RUNNER_TEMP/TripoSR"
+          test "$(git -C "$RUNNER_TEMP/TripoSR" rev-parse HEAD)" = "107cefdc244c39106fa830359024f6a2f1c78871"
+
+      - name: Install CPU inference dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install numpy==1.26.4
+          python -m pip install torch==2.2.2+cpu torchvision==0.17.2+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r "$RUNNER_TEMP/TripoSR/requirements.txt"
+
+      - name: Generate GLB files on the GitHub runner
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: |
+          set -euo pipefail
+          mkdir -p public/models/generated
+          shopt -s nullglob
+          inputs=(assets/3d-inputs/*.png assets/3d-inputs/*.jpg assets/3d-inputs/*.jpeg assets/3d-inputs/*.webp)
+          if ((${#inputs[@]} == 0)); then
+            echo 'No PNG/JPG/WebP reference images found in assets/3d-inputs.'
+            exit 1
+          fi
+          for input in "${inputs[@]}"; do
+            filename="$(basename "$input")"
+            name="${filename%.*}"
+            output_dir="$RUNNER_TEMP/triposr-output/$name"
+            echo "Generating $name from $input using CPU inference..."
+            python "$RUNNER_TEMP/TripoSR/run.py" "$input" \
+              --device cpu \
+              --chunk-size 2048 \
+              --mc-resolution 192 \
+              --foreground-ratio 0.78 \
+              --model-save-format glb \
+              --output-dir "$output_dir"
+            generated="$output_dir/0/mesh.glb"
+            test -s "$generated"
+            normalized="public/models/generated/$name.glb"
+            python tools/normalize_triposr_glb.py "$generated" "$normalized"
+            python - "$normalized" <<'PY'
+          import json, struct, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          b = p.read_bytes()
+          assert b[:4] == b'glTF', f'{p} is not a GLB file'
+          version, total = struct.unpack_from('<II', b, 4)
+          assert version == 2 and total == len(b), f'invalid GLB header: version={version}, declared={total}, actual={len(b)}'
+          chunk_len, chunk_type = struct.unpack_from('<II', b, 12)
+          assert chunk_type == 0x4E4F534A, 'first GLB chunk is not JSON'
+          doc = json.loads(b[20:20 + chunk_len])
+          assert doc.get('meshes') and doc.get('nodes'), 'GLB contains no mesh/node'
+          assert len(b) < 50 * 1024 * 1024, f'GLB exceeds 50 MB: {len(b)}'
+          print(f'Validated {p}: {len(doc["meshes"])} mesh(es), {len(b):,} bytes')
+          PY
+          done
+
+      - name: Build the GitHub Pages copy
+        run: |
+          npm ci
+          npm run build
+
+      - name: Commit generated models to this branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/models/generated docs/models/generated
+          if git diff --cached --quiet; then
+            echo 'No generated model changes to commit.'
+            exit 0
+          fi
+          git commit -m 'Add TripoSR-generated 3D assets'
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
