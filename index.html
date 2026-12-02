@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <meta name="theme-color" content="#120b22"/>
 <title>SlotBrawl — دوئل اسلات‌ها</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet"/>
 <style>
 :root{
   --bg:#120b22; --bg2:#1d1035;
@@ -17,7 +14,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#2a1a4a 0%,#150d28 45%,#0b0616 100%);
-  font-family:Vazirmatn,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#f3eaff;user-select:none;touch-action:manipulation}
+  font-family:"Vazirmatn Variable",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#f3eaff;user-select:none;touch-action:manipulation}
 #app{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%}
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -169,7 +166,7 @@ canvas{display:block;width:100%;height:100%}
 #bench::-webkit-scrollbar{display:none}
 #actBox{flex:0 0 auto;display:flex;gap:6px;align-items:stretch}
 #spells{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:124px}
-.spell{border:0 solid transparent;border-image:url(./ui/btn_purple.png) 6 fill / 6px stretch;border-width:6px;image-rendering:pixelated;
+.spell{border:0 solid transparent;border-image:url(/ui/btn_purple.png) 6 fill / 6px stretch;border-width:6px;image-rendering:pixelated;
   display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;gap:1px;padding:2px;border-radius:0}
 .spell small{font-size:8px;opacity:.9;white-space:nowrap}
 .spell.off{opacity:.3}
@@ -227,23 +224,23 @@ canvas{display:block;width:100%;height:100%}
 .opt,.xBtn,.invSlot,.chip,.chipCard,.chipCard.sel,#againBtn,#homeBtn{border-style:solid;border-color:transparent;
   image-rendering:pixelated;-webkit-image-rendering:pixelated;background-clip:padding-box}
 
-.card,.panelWrap{border-image:url(./ui/panel_gold.png) 8 fill / 16px stretch;border-width:16px;background:none;border-radius:0}
-.reelFrame{border-image:url(./ui/panel_gold.png) 8 fill / 11px stretch;border-width:11px;background:none;border-radius:0}
-#cab{border-image:url(./ui/panel_cab.png) 8 fill / 14px stretch;border-width:14px;background:none;border-radius:0;
+.card,.panelWrap{border-image:url(/ui/panel_gold.png) 8 fill / 16px stretch;border-width:16px;background:none;border-radius:0}
+.reelFrame{border-image:url(/ui/panel_gold.png) 8 fill / 11px stretch;border-width:11px;background:none;border-radius:0}
+#cab{border-image:url(/ui/panel_cab.png) 8 fill / 14px stretch;border-width:14px;background:none;border-radius:0;
   box-shadow:0 0 0 2px rgba(0,0,0,.5),6px 0 26px rgba(0,0,0,.55)}
-.upCard,.hCard,.track{border-image:url(./ui/panel_purple.png) 8 fill / 13px stretch;border-width:13px;background:none;border-radius:0}
-.navBtn,.opt,.invSlot,.chip{border-image:url(./ui/btn_purple.png) 6 fill / 9px stretch;border-width:9px;background:none;border-radius:0;
+.upCard,.hCard,.track{border-image:url(/ui/panel_purple.png) 8 fill / 13px stretch;border-width:13px;background:none;border-radius:0}
+.navBtn,.opt,.invSlot,.chip{border-image:url(/ui/btn_purple.png) 6 fill / 9px stretch;border-width:9px;background:none;border-radius:0;
   color:#f2e9ff;font-weight:700}
-.xBtn{border-image:url(./ui/btn_red.png) 6 fill / 7px stretch;border-width:7px;background:none;border-radius:0}
-.bigBtn,#againBtn,#readyBtn{border-image:url(./ui/btn_gold.png) 6 fill / 12px stretch;border-width:12px;background:none;
+.xBtn{border-image:url(/ui/btn_red.png) 6 fill / 7px stretch;border-width:7px;background:none;border-radius:0}
+.bigBtn,#againBtn,#readyBtn{border-image:url(/ui/btn_gold.png) 6 fill / 12px stretch;border-width:12px;background:none;
   border-radius:0;box-shadow:none;color:#2a1200;text-shadow:0 1px 0 rgba(255,255,255,.35)}
-#homeBtn{border-image:url(./ui/btn_purple.png) 6 fill / 12px stretch;border-width:12px;background:none;border-radius:0}
-.sBtn{border-image:url(./ui/btn_purple.png) 6 fill / 8px stretch;border-width:8px;background:none;box-shadow:none;border-radius:0;color:#fff}
-.sBtn.alt{border-image-source:url(./ui/btn_teal.png)}
-.sBtn.gold{border-image-source:url(./ui/btn_gold.png);color:#2a1200;text-shadow:0 1px 0 rgba(255,255,255,.3)}
-.upBtn{border-image:url(./ui/btn_teal.png) 6 fill / 8px stretch;border-width:8px;background:none;border-radius:0;color:#04241c;font-weight:800}
-.chipCard{border-image:url(./ui/panel_purple.png) 8 fill / 10px stretch;border-width:10px;background:none;border-radius:0}
-.chipCard.sel{border-image-source:url(./ui/panel_gold.png);transform:translateY(-4px)}
+#homeBtn{border-image:url(/ui/btn_purple.png) 6 fill / 12px stretch;border-width:12px;background:none;border-radius:0}
+.sBtn{border-image:url(/ui/btn_purple.png) 6 fill / 8px stretch;border-width:8px;background:none;box-shadow:none;border-radius:0;color:#fff}
+.sBtn.alt{border-image-source:url(/ui/btn_teal.png)}
+.sBtn.gold{border-image-source:url(/ui/btn_gold.png);color:#2a1200;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.upBtn{border-image:url(/ui/btn_teal.png) 6 fill / 8px stretch;border-width:8px;background:none;border-radius:0;color:#04241c;font-weight:800}
+.chipCard{border-image:url(/ui/panel_purple.png) 8 fill / 10px stretch;border-width:10px;background:none;border-radius:0}
+.chipCard.sel{border-image-source:url(/ui/panel_gold.png);transform:translateY(-4px)}
 .chipCard .st{top:-6px;left:2px;z-index:2;text-shadow:0 1px 2px #000}
 h1,#logo{letter-spacing:-.5px}
 </style>

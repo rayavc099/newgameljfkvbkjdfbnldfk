@@ -1,399 +1,92 @@
-# 🧰 فهرست کامل ابزارهای ساخت بازی SlotBrawl
-### نسخه ۱ — تاریخ به‌روزرسانی: ۱ دسامبر ۲۰۲۶ · همه‌ی نسخه‌ها و ستاره‌ها همان روز چک شده‌اند
-> بازی: **دوئل نوبتی ۱v۱، شانسی (اسلات ۳×۳)، کارتونی، اندروید + وب**
-> این سند فقط «لیست دقیق ابزارها» است — هیچ کدی ساخته نمی‌شود تا شما تأیید کنید.
+# ابزارها و فناوری SlotBrawl — وضعیت مخزن و گزینه‌های آینده
+
+### بازبینی: ۲۰۲۶-۱۲-۰۱
+
+> **مرزبندی:** «موجود» یعنی در همین repo قابل‌ردیابی است؛ «هدف محصول» از brief می‌آید؛ هر ابزار دیگری در این فایل فقط گزینهٔ ارزیابی است، نه انتخاب یا وابستگی پروژه.
+>
+> نسخه‌های دقیق فعلیِ وب از `package-lock.json` خوانده شده‌اند: Three.js `0.187.0` و Vite `8.4.0`، با JavaScript معمولی. نسخه/ستاره، قیمت، مجوز، پشتیبانی پلتفرم، امنیت و رتبه‌بندی ابزارهای دیگر در این بازبینی راستی‌آزمایی نشده‌اند؛ برای آن‌ها `TBD` است تا هنگام انتخاب از منبع رسمی بررسی شوند. این فایل تضمین عملکرد، هزینه یا پذیرش فروشگاه نمی‌دهد. سرور PvP و Android package ساخته نشده‌اند؛ APK/AAB بدون تأیید صریح ساخته نمی‌شود.
 
 ---
 
-## ⚠️ ۰) اول یک نکته‌ی مهم: بازی «نوبتی» شد — این تغییر بزرگی است
+## ۱) آنچه واقعاً در repo هست
 
-با نوبتی شدن، معماری عوض می‌شود. این‌ها را باید بدانیم تا ابزار درست انتخاب شود:
-
-| موضوع | در بازی نوبتی چه می‌شود | ابزار لازم |
+| حوزه | وضعیت قابل‌بررسی | مرز تفسیر |
 |---|---|---|
-| همگام‌سازی | لازم نیست ۲۰ بار در ثانیه سینک شود؛ فقط «نوبت» و «اکشن» سینک می‌شود | WebSocket ساده / HTTP + SSE |
-| تقلب | نتیجه‌ی اسپین باید روی سرور تولید شود (شانس عادلانه) | RNG سمت سرور + seed قابل اثبات |
-| منطق نوبت | ماشین حالت: `انتظار → انتخاب اکشن → قفل → اجرا → انیمیشن → نوبت بعد` | XState یا boardgame.io |
-| انیمیشن | صف انیمیشن (Animation Queue)؛ ورودی کاربر قفل می‌شود | سیستم تِویین (GSAP/Theatre) |
-| قطع اتصال | نوبت ۳۰ ثانیه‌ای، تایمر، جایگزینی با بات | سرور با تایمر و reconnect |
-| حرکت | حرکت آزاد قهرمان حذف/محدود می‌شود؛ به‌جای آن «انتخاب خانه/هدف» | Grid + Pathfinding |
+| Runtime | Three.js `0.187.0` + Vite `8.4.0` + JavaScript؛ نسخه‌ها در `package-lock.json` | وضعیت checkout فعلی است، نه انتخاب فنی تغییرناپذیر برای محصول نهایی |
+| رابط | HTML/CSS در `index.html` و منطق رابط/بازی در `src/main.js` | React، Tailwind و React Three Fiber در manifest فعلی نیستند |
+| مدل‌ها | `GLTFLoader` و ابزارهای Three.js؛ فایل‌های دارایی در `public/models` | پوشه‌های دارایی license file دارند؛ این بررسی جای audit حقوقی/مالکیت فکری هر asset را نمی‌گیرد |
+| state و resolve | state دست‌نویس محلی در `src/main.js`؛ فازهای plan/resolve و بات محلی | XState، boardgame.io، سرور و replay authority نصب/پیاده‌سازی نشده‌اند |
+| RNG | بازی prototype از `Math.random()` استفاده می‌کند؛ `src/slot.js` برای ابزار شبیه‌سازی RNG قابل seed دارد | seed ثابت `4242` فقط برای بازتولید `tools/slotsim.mjs` است؛ provably-fair یا RNG امن سرور وجود ندارد |
+| شبیه‌سازی | `node tools/slotsim.mjs`؛ grid/lineها را نمونه می‌گیرد | پاداش کامل، RISK، duel win-rate، queue یا self-play را مدل نمی‌کند؛ `tools/duelsim` وجود ندارد |
+| Build | `npm run build` با Vite در `docs/` خروجی می‌سازد و `tools/validate-build.js` را اجرا می‌کند | build guard فونت/مجوز و URLهای asset را بررسی می‌کند؛ `npm run test`، browser runner و تست خودکار منطق بازی هنوز تعریف نشده‌اند |
+| آنلاین/موبایل/پایش | backend، account، matchmaking، telemetry و Capacitor project در repo نیستند | هیچ ادعایی دربارهٔ production، Android performance یا retention مجاز نیست |
 
-> **ساختار تأییدشدهٔ بازی:** هستهٔ اسلات/تکامل از Slotbound؛ دوئل آنلاین 1v1 با برنامه‌ریزی هم‌زمان و پنهان → قفل تصمیم‌ها → رونمایی/حل خودکار. این تصمیم دیگر باز نیست و ابزارها باید برای همین حلقه انتخاب شوند.
-
----
-
-## ۱) موتور بازی (Engine) — مهم‌ترین انتخاب
-
-| ابزار | پلتفرم | لایسنس / هزینه | وضعیت دسامبر ۲۰۲۶ | برای ما |
-|---|---|---|---|---|
-| **Three.js** `mrdoob/three.js` | وب + اندروید (Capacitor) | MIT — رایگان | نسخه **0.187.0** · ⭐۱۱۹,۹۸۳ · آپدیت روزانه | ✅ بهترین برای ساخت سریع و اجرای فوری در مرورگر |
-| **Babylon.js** `BabylonJS/Babylon.js` | وب + اندروید | Apache-2.0 — رایگان | **9.38.0** · ⭐۲۶,۵۵۹ | موتور کامل‌تر (فیزیک/GUI/پارتیکل داخل خودش) — گزینه‌ی جدی |
-| **PlayCanvas** `playcanvas/engine` | وب + اندروید | MIT — رایگان | **2.24.3** · ⭐۱۷,۴۱۲ | سبک‌ترین روی موبایل، WebGPU |
-| **Godot** `godotengine/godot` | اندروید/دسکتاپ/وب | MIT — رایگان و متن‌باز کامل | **4.7.2** · ⭐۱۲۱,۲۷۳ | خروجی APK مستقیم، بدون وابستگی به وب |
-| **Unity 6** | اندروید/ iOS/ وب | رایگان تا سقف درآمد، سپس اشتراک | LTS جاری | استاندارد صنعت موبایل، بیشترین پک آماده |
-| **Unreal Engine 5.8** | اندروید/iOS/PC | رایگان زیر ۱M$، بعد ۵٪ رویالتی | **5.8** (ژوئن ۲۰۲۶) · 5.9 در پیش‌نمایش | گرافیک بالا ولی برای این بازی زیادی سنگین است |
-| **Cocos Creator** `cocos/cocos-engine` | اندروید/وب | رایگان | **3.8.8** · ⭐۹,۹۵۵ | محبوب در آسیا، سبک برای موبایل |
-| **Defold** `defold/defold` | اندروید/وب | رایگان (لایسنس اختصاصی) | **1.14.1** · ⭐۶,۵۰۵ | بسیار سبک، ۲بعدی |
-| **Bevy** `bevyengine/bevy` | دسکتاپ/وب | MIT/Apache | **0.20.1** · ⭐۵۰,۱۴۰ | فقط اگر Rust بلد باشیم |
-| **O3DE** `o3de/o3de` | دسکتاپ | Apache-2.0 | **2610.0** · ⭐۹,۹۶۱ | مناسب ما نیست |
-| **Phaser** `phaserjs/phaser` | وب | MIT | **4.2.1** · ⭐۴۰,۸۴۲ | فقط اگر ۲بعدی برویم |
-| **PixiJS** `pixijs/pixijs` | وب | MIT | **8.23.0** · ⭐۴۸,۹۷۰ | رندرر ۲بعدی، نه موتور کامل |
-
-**انتخاب من:**
-- **برای نسخه‌ی قابل‌بازی که من می‌سازم:** `Three.js + Vite + TypeScript` → سریع، در مرورگر شما اجرا می‌شود، با **Capacitor** به APK تبدیل می‌شود.
-- **اگر بعداً خواستیم بازی جدی و چند‌ساله باشد:** `Unity 6 + URP + Unity Toon Shader` یا `Godot 4.7`.
+دارایی‌های مدل فعلی از مجموعه‌های KayKit در license file مخزن نام‌گذاری شده‌اند. برای asset جدید، نسخه و شرایط همان فایل/بسته را جدا ثبت کن؛ مجوز یک مجموعه به assetهای دیگر تعمیم داده نمی‌شود.
 
 ---
 
-## ۲) زبان، فریم‌ورک و ابزار پایه (وب)
+## ۲) خواستهٔ محصول در برابر تصمیم فنی
 
-| ابزار | کاربرد | نسخه ۲۰۲۶ |
-|---|---|---|
-| **TypeScript** | جلوگیری از باگ در منطق نوبتی | 5.x |
-| **Vite** `vitejs/vite` | بیلد فوق‌سریع | **8.4.0** · ⭐۸۴,۲۵۸ |
-| **React** + **react-three-fiber** `pmndrs/react-three-fiber` | UI و اتصال سه‌بعدی به React | R3F **9.8.2** · ⭐۳۴,۰۷۲ |
-| **drei** `pmndrs/drei` | کامپوننت‌های آماده Three.js (دوربین، بارگذاری GLB، محیط) | **10.7.9** · ⭐۱۰,۲۱۹ |
-| **Zustand** `pmndrs/zustand` | state بازی (سکه، نوبت، HP) | **5.1.0** · ⭐۵۹,۱۱۲ |
-| **Zod** | اعتبارسنجی پیام‌های شبکه (ضد تقلب) | 4.x |
-| **ESLint + Prettier** | کیفیت کد | آخرین |
-
----
-
-## ۳) مدل‌سازی سه‌بعدی (نرم‌افزار)
-
-| ابزار | چیست | لایسنس/قیمت | وضعیت ۲۰۲۶ | برای ما |
-|---|---|---|---|---|
-| **Blender** `blender/blender` | مدل، ریگ، انیمیشن، رندر، همه‌کاره | GPL — رایگان | **5.3** (۱۰ نوامبر ۲۰۲۶) · LTS: **5.2** تا ۲۰۲۸ | ✅ ابزار اصلی؛ مدل‌های کارتونی و خروجی glTF |
-| **Blockbench** `JannisX11/blockbench` | مدل کم‌پالی/بلاکی در مرورگر | GPL-3.0 — رایگان | ⭐۶,۲۸۱ | ✅ عالی برای کاراکتر chibi با فیس‌های تخت (مثل Minecraft/Crossy Road) |
-| **MagicaVoxel** | وکسل آرت | رایگان | فعال | برای پروپ‌های وکسل |
-| **Dust3D** `huxingyi/dust3d` | مدل‌سازی خودکار از سایه/اسکچ | MIT | ⭐۳,۶۵۲ | سریع برای پروپ |
-| **Womp** (وب) | مدل‌سازی SDF با اشکال نرم | رایگان/پرمیوم | فعال | کارتونی و گرد — دقیقاً حال‌وهوای ما |
-| **Spline** (وب) | صحنه‌ی سه‌بعدی تعاملی + خروجی وب | رایگان/۱۵$ ماه | فعال | برای منو و صفحه‌ی آپگرید |
-| **Autodesk Maya / 3ds Max** | حرفه‌ای | ۱٬۷۰۰$+/سال | فعال | لازم نیست |
-| **ZBrush** | مجسمه‌سازی | ۳۹۵$ یک‌بار | فعال | لازم نیست |
-| **Houdini** | پروسیجرال/VFX | ۲۶۹$/سال (Indie) | فعال | لازم نیست |
-
----
-
-## ۴) ریگ و انیمیشن
-
-| ابزار | کاربرد | هزینه | وضعیت ۲۰۲۶ | یادداشت |
-|---|---|---|---|---|
-| **Blender Rigify** | ریگ خودکار انسان‌نما | رایگان (داخل Blender) | ✅ | کافی برای chibi |
-| **Auto-Rig Pro** (Blender addon) | ریگ حرفه‌ای + ریتارگت | ~۴۰$ | فعال | بهترین کیفیت دستی |
-| **Mixamo** (Adobe) | ریگ خودکار + کتابخانه‌ی هزاران انیمیشن | رایگان با اکانت Adobe | فعال | ✅ سریع‌ترین راه راه‌رفتن/حمله/مرگ |
-| **ActorCore AccuRig** | ریگ خودکار رایگان + انیمیشن آماده | رایگان/پرمیوم | فعال | جایگزین Mixamo |
-| **Cascadeur** | انیمیشن با کمک فیزیک/AI | رایگان برای ایندای کوچک، سپس اشتراک | فعال | بهترین برای حرکت‌های کارتونی «کشیده» |
-| **DeepMotion** | موکپ از ویدیو (AI) | اشتراک | فعال | ویدیو گوشی → انیمیشن |
-| **Move AI** | موکپ بدون مارکر از ویدیو | اشتراک | فعال | کیفیت بالا |
-| **Plask** | موکپ از ویدیو در مرورگر | اشتراک | فعال | سریع |
-| **Rokoko Video** | موکپ AI | اشتراک | فعال | ارزان‌تر |
-| **VRoid Studio + VRM** `vrm-c/vrm-specification` | آواتار کارتونی | رایگان | ⭐۳۵۰ | اگر سبک انیمه بخواهیم |
-| **Ready Player Me** | آواتار از عکس | رایگان/API | فعال | برای پروفایل بازیکن |
-| **Theatre.js** `theatre-js/theatre` | تدوین انیمیشن صحنه در کد | Apache-2.0 | ⭐۱۳,۲۰۳ (آخرین آپدیت ۲۰۲۴ — نیمه‌راکد) | اختیاری |
-| **Spine** `EsotericSoftware/spine-runtimes` | انیمیشن ۲بعدی استخوانی | پرمیوم | ⭐۵,۳۹۰ | فقط اگر ۲بعدی برویم |
-| **Rive** `rive-app/rive-runtime` | انیمیشن تعاملی UI/کاراکتر | رایگان/پرمیوم | ⭐۱,۲۷۲ · پکیج وب **2.55.1** | ✅ عالی برای منو و افکت |
-| **Lottie** `airbnb/lottie-web` | انیمیشن After Effects در وب | MIT | ⭐۳۲,۷۵۰ | آیکون و لودینگ |
-
-**پایپ‌لاین انیمیشن پیشنهادی:**
-`Blender (ریگ Rigify) → Mixamo (کلیپ‌های پایه) → Cascadeur (پالیش) → خروجی glTF با کلیپ‌های جداگانه (idle / walk / attack / hit / die / win) → AnimationMixer در Three.js`
-
----
-
-## ۵) مدل‌های آماده (Asset Packs) — سریع‌ترین راه رسیدن به کیفیت
-
-### رایگان و قابل استفاده تجاری
-| پک | سبک | لایسنس | لینک |
-|---|---|---|---|
-| **Kenney** | کارتونی، ساده، هزاران آیتم | CC0 | `kenney.nl/assets` |
-| **KayKit** (Kay Lousberg) | **کم‌پالی کارتونی — نزدیک‌ترین به سبک ما** | CC0 | `kaylousberg.itch.io` |
-| **Quaternius** | کاراکتر و پروپ کارتونی | CC0 | `quaternius.com` |
-| **Poly Pizza** | جست‌وجوی مدل‌های CC0/CC-BY | CC0/CC-BY | `poly.pizza` |
-| **Poly Haven** | HDRI، تکسچر، مدل PBR | CC0 | `polyhaven.com` |
-| **ambientCG** | تکسچر PBR | CC0 | `ambientcg.com` |
-| **Khronos glTF Sample Assets** `KhronosGroup/glTF-Sample-Assets` | مدل تست استاندارد | متنوع | ⭐۱,۱۸۷ |
-| **Sketchfab** | میلیون‌ها مدل | CC / پولی | `sketchfab.com` |
-| **Mixamo** | کاراکتر + انیمیشن | رایگان | `mixamo.com` |
-
-### پولی ولی «حاضر و حرفه‌ای»
-| پک | چرا |
+| نیاز محصول از brief | آنچه هنوز تصمیم/پیاده‌سازی نشده |
 |---|---|
-| **Synty POLYGON / Toon** | استاندارد بازی‌های کارتونی؛ کاراکتر + محیط + UI یک‌دست (۴۰–۱۰۰$) |
-| **Fab (Epic)** | بازار جدید جایگزین Quixel و UE Marketplace |
-| **Meshy / Tripo (خروجی)** | تولید اختصاصی مدل‌های خودمان |
+| دوئل آنلاین 1v1 با برنامه‌ریزی هم‌زمان و پنهان، سپس resolve | پروتکل، مدل اتاق، مرجع state، reconnect، timeout و ترتیب eventها `TBD` |
+| Level matchmaking و bot fallback شفاف | مدل rating، queue policy، جمعیت region، زمان fallback و برچسب bot `TBD`؛ matchmaking واقعی وجود ندارد |
+| Android | وب prototype موجود است؛ PWA، Capacitor/TWA یا موتور native هنوز انتخاب نشده و build/device test انجام نشده |
+| شانس قابل‌حسابرسی | generator فعلی محلی است؛ ruleset/versioning، server RNG، commitment/reveal و threat model نیازمند طراحی و تست امنیتی‌اند |
+| اجرای خوانا و قابل‌بازتولید | resolver فعلی به چرخهٔ render وابسته است؛ جداسازی simulation tick، replay و invariantها پیش از online باید ارزیابی شوند |
 
-> **پیشنهاد من:** کاراکترهای اصلی را با **KayKit / Synty** برداریم و ۸ قهرمان را با تغییر رنگ/کلاه/سلاح یکدست کنیم؛ پروپ‌ها از **Kenney**.
-
----
-
-## ۶) تولید مدل با هوش مصنوعی (۲۰۲۶)
-
-| سرویس | نوع | هزینه‌ی ورودی | کیفیت | نکته‌ی حقوقی |
-|---|---|---|---|---|
-| **Meshy 6** | متن/عکس → مدل + تکسچر + ریگ | ۱۰$ ماه (۲۵۰ کردیت) · ~۰.۲۰$ هر مدل | بسیار خوب برای بازی | پلن رایگان CC-BY؛ خروجی تجاری نیاز به پلن پولی |
-| **Tripo (H2.5)** | متن/عکس → مدل، سریع‌ترین | ۲۰$ ماه (۳۰۰۰ کردیت) · ~۰.۱۰$ هر مدل | خوب برای پروتوتایپ | مدل رایگان عمومی است |
-| **Rodin Gen-2.5 (Hyper3D)** | کیفیت هندسی بالا | از ۳۰$ | بالاترین جزئیات | API برای استودیو |
-| **TRELLIS.2** `microsoft/TRELLIS` | مدل متن‌باز، خودمیزبان | رایگان (GPU خودتان) | خیلی خوب | **MIT** — ⭐۱۴,۴۳۸ |
-| **Hunyuan3D 2.1** `Tencent-Hunyuan/Hunyuan3D-2` | خودمیزبان | رایگان (GPU) | خوب | لایسنس محدودregional — ⭐۱۵,۶۳۳ |
-| **TripoSR** `VAST-AI-Research/TripoSR` | عکس → مدل، سریع | رایگان | متوسط | MIT · ⭐۷,۵۳۵ |
-| **Sloyd** | پروپ پارامتریک تمیز | اشتراک | تمیزترین توپولوژی | برای پروپ‌های بازی |
-| **Kaedim** | تولید با نظارت انسان | گران | آماده‌ی تولید | برای تیم |
-
-**قاعده:** AI برای **پروپ و محیط** عالی است؛ برای **قهرمان‌های اصلی** هنوز باید دستی در Blender تمیزکاری شود.
+«نوبتی» در این brief یعنی فازهای راندی با تصمیم‌گیری هم‌زمان/پنهان؛ از آن به‌تنهایی نرخ sync یا انتخاب framework نتیجه نمی‌شود.
 
 ---
 
-## ۷) تکسچر و متریال
+## ۳) فهرست کوتاه گزینه‌ها — انتخاب نشده‌اند
 
-| ابزار | کاربرد | هزینه |
-|---|---|---|
-| **Blender (نقاشی مستقیم)** | تکسچر دستی روی مدل | رایگان |
-| **Material Maker** | ساخت متریال پروسیجرال | رایگان (متن‌باز) |
-| **Substance 3D Painter** | استاندارد صنعت | ۲۰$/ماه |
-| **ArmorPaint** | نقاشی PBR | ۲۰$ یک‌بار |
-| **Krita / GIMP** | دستی | رایگان |
-| **Scenario / Poly** | تکسچر با AI | اشتراک |
+تمام موارد زیر **نامزد** هستند. در این فایل هیچ‌کدام را به‌عنوان بهترین/ارزان‌ترین/سریع‌ترین برای محصول رتبه‌بندی نمی‌کنیم.
 
-برای سبک **Toon** معمولاً به تکسچر نیاز نیست: رنگ تخت + نوار سایه (gradient map) کافی است.
+### Runtime و رندر
+- **Three.js + Vite** — stack فعلی prototype وب.
+- **Babylon.js، PlayCanvas** — گزینه‌های دیگر برای وب؛ نیاز به vertical slice و مقایسه روی device واقعی.
+- **Godot، Unity، Cocos، Defold** — گزینه‌های موتور/بسته‌بندی دیگر؛ مهاجرت فقط پس از اثبات نیاز و برآورد هزینه.
+- **Phaser / PixiJS** — فقط اگر محدودیت/بازطراحی دوبعدی توجیه شود.
 
----
+### منطق، state و RNG
+- state دست‌نویس فعلی در برابر **XState** یا framework نوبتی مانند **boardgame.io**؛ انتخاب بر اساس replay، آزمون‌پذیری و سازگاری با ruleset، نه شمار ستاره‌ها.
+- **pure-rand** یا **seedrandom** فقط نامزد RNG قابل‌بازتولیدند؛ کتابخانه به‌تنهایی عدالت، امنیت یا provably-fair بودن را تضمین نمی‌کند.
+- منطق resolve باید pure/deterministic و جدا از rendering شود؛ این نیاز مهندسی است، نه توصیه به package مشخص.
 
-## ۸) رندر کارتونی (Toon / NPR) — قلب ظاهر بازی
+### مدل، انیمیشن و دارایی
+- **Blender، Blockbench** و ابزارهای rig/animation مانند **Rigify، Mixamo، AccuRig، Cascadeur** نامزد pipeline هستند؛ نصب، سازگاری فایل، مجوز asset و هزینهٔ سرویس باید هنگام انتخاب بررسی شود.
+- **KayKit، Kenney، Quaternius، Poly Haven، Synty** و بازارهای دارایی فقط منابع احتمالی‌اند؛ مجوز هر pack، نسخه و شروط تجاری مستقل بررسی شود.
+- ابزارهای فشرده‌سازی/پردازش مانند **glTF-Transform، Draco، Meshopt، KTX2** را فقط پس از profile و تست خروجی انتخاب کن؛ کاهش حجم/کیفیت از پیش تضمین‌شده نیست.
+- سرویس‌های مولد مدل با AI (از جمله Meshy/Tripo و مدل‌های self-hosted) نیازمند بررسی مجوز مدل، خروجی، privacy و هزینه‌اند؛ هیچ‌کدام در pipeline فعلی استفاده نشده‌اند.
 
-| تکنیک/ابزار | توضیح | کجا |
-|---|---|---|
-| `MeshToonMaterial` + **gradientMap** | ۲–۳ پله سایه‌ی تخت | Three.js ✅ |
-| **Inverted Hull Outline** | دورگیری مشکی معروف کارتونی | Three.js ✅ (پیاده‌سازی ساده) |
-| `OutlineEffect` (examples/jsm) | دورگیری آماده | Three.js |
-| **Unity Toon Shader (UTS)** `Unity-Technologies/com.unity.toonshader` | شیدر رسمی کارتونی یونیتی | Unity · ⭐۱,۶۳۰ |
-| **Babylon PBR-NPR / Node Material** | نودهای اختصاصی | Babylon |
-| **Posterize + Bloom + Vignette** | حس جذابیت تصویر | همه |
-| **three-nebula** `creativelifeform/three-nebula` | پارتیکل (جکپات، انفجار) | ⭐۱,۲۵۶ |
-| **troika-three-text** `protectwise/troika` | متن سه‌بعدی تمیز (اعداد دمیج) | ⭐۲,۰۰۹ |
-| **three-mesh-bvh** `gkjohnson/three-mesh-bvh` | کلیک/هدف‌گیری دقیق روی مدل | ⭐۳,۶۰۴ |
-| **Spector.js** `BabylonJS/Spector.js` | دیباگ فریم‌های WebGL | ⭐۱,۶۴۰ |
-| **glTF-Transform** `donmccurdy/glTF-Transform` | فشرده‌سازی/بهینه‌سازی مدل (نسخه **4.5.1**) | ⭐۲,۱۱۳ |
+### شبکه، backend و account
+- **Colyseus، Nakama، Socket.IO، `ws`** گزینه‌های بررسی برای session/room/network هستند؛ انتخاب نیازمند prototype کوچک، بررسی deployment/operations، replay و server-authority است.
+- **Supabase، Firebase، Appwrite، PocketBase** نامزدهای backend/account/storage هستند؛ نیازهای داده، منطقهٔ میزبانی، privacy، هزینه و امنیت باید با نیاز واقعی مقایسه شوند.
+- استفادهٔ هم‌زمان از چند سرویس (مثلاً room server + account backend) تصمیم پیش‌فرض نیست؛ پیچیدگی و مرز اعتماد باید روشن شود.
 
-پالت رنگ تأییدشده: `#FF5A8A` `#FFD93D` `#4ECDC4` `#A78BFA` `#87CEEB`
+### UI، صدا و Android
+- UI فعلی HTML/CSS است. **React، Tailwind، Framer Motion، Rive، Lottie** گزینه‌اند، نه وابستگی فعلی.
+- صدا در prototype از دارایی‌های محلی/کد فعلی پخش می‌شود؛ **Howler، Tone.js، FMOD/Wwise** فقط گزینه‌های آینده‌اند.
+- **PWA، Capacitor، Bubblewrap/TWA، Android Studio** مسیرهای قابل‌بررسی برای Android هستند؛ package، signing، permission، store policy و device compatibility هنوز تعیین/تست نشده‌اند.
 
----
-
-## ۹) حرکت، فیزیک، ناوبری و هوش دشمن
-
-| ابزار | کاربرد | لایسنس | وضعیت |
-|---|---|---|---|
-| **Rapier** `dimforge/rapier` | فیزیک سریع (WASM) | Apache-2.0 | **0.21.0** · ⭐۶,۱۵۸ |
-| **cannon-es** `pmndrs/cannon-es` | فیزیک سبک JS | MIT | **0.20.0** · ⭐۲,۰۹۵ (آخرین آپدیت ۲۰۲۴ — کم‌تحرک) |
-| **Jolt** `jrouwe/JoltPhysics` | فیزیک صنعتی | MIT | ⭐۱۲,۶۳۰ |
-| **Yuka** `Mugen87/yuka` | **AI بازی: steering، FSM، ناوبری، حس‌گر** | MIT | **0.7.8** · ⭐۱,۴۶۸ ✅ |
-| **recast-navigation-js** `isaac-mason/recast-navigation-js` | ناومش در وب (پورت WASM) | MIT | ⭐۴۴۴ |
-| **Recast & Detour** `recastnavigation/recastnavigation` | استاندارد ناومش | Zlib | ⭐۸,۳۴۳ |
-| **PathFinding.js** (`qiao/PathFinding.js`) | A*، Dijkstra، JPS برای گرید | MIT | ✅ برای بازی نوبتی/گرید |
-| **GSAP** `greensock/GSAP` | تِویین حرکت، جهش، squash & stretch | رایگان (فقط برخی پلاگین‌ها پولی) | **3.15.1** · ⭐۳۱,۶۲۸ |
-| **anime.js** `juliangarnier/anime` | سبک و ساده | MIT | **5.0.0** · ⭐۷۵,۳۱۸ |
-
-**حرکت قهرمان در بازی نوبتی:** به‌جای حرکت آزاد، «انتخاب خانه با کلیک/تپ + پیش‌نمایش مسیر با A*» — یکدست، خوانا و بدون باگ فیزیکی.
+### تست، profile و telemetry
+- موجود: `node tools/slotsim.mjs` برای audit محدود grid/line.
+- نامزد: **Vitest/Node test runner** برای منطق قطعی، **Playwright** برای browser smoke/regression، و profile روی دستگاه Android واقعی پس از تأیید scope.
+- **Sentry، PostHog، GameAnalytics، Firebase Crashlytics** فقط گزینه‌های telemetry/crash هستند؛ SDK در پروژه نصب نیست. رویدادها، رضایت/حریم خصوصی، نگه‌داری داده و retention KPI باید قبل از جمع‌آوری طراحی شوند.
 
 ---
 
-## ۱۰) مکانیک نوبتی و منطق بازی
+## ۴) معیارهای پذیرش پیش از انتخاب ابزار
 
-| ابزار | کاربرد | وضعیت |
-|---|---|---|
-| **boardgame.io** `boardgameio/boardgame.io` | **فریم‌ورک مخصوص بازی نوبتی**: نوبت‌ها، فازها، حرکت‌ها، سینک، replay | **0.50.2** · ⭐۱۲,۵۰۴ ✅ |
-| **XState** `statelyai/xstate` | ماشین حالت برای `spin → lock → resolve → animate` | **5.33.4** · ⭐۳۰,۵۹۵ ✅ |
-| **Zustand** | state سبک سمت کلاینت | **5.1.0** · ⭐۵۹,۱۱۲ |
-| **pure-rand** `dubzzz/pure-rand` | RNG قطعی با seed (برای عادلانه بودن شانس) | ⭐۱۲۳ ✅ |
-| **seedrandom** `davidbau/seedrandom` | RNG قابل بازتولید | ⭐۲,۱۳۲ (۲۰۲۴) |
-| **Immer** | تغییرات امن state | 10.x |
-| **Event Sourcing دستی** | لاگ کامل مسابقه برای replay و ضد‌تقلب | — |
+1. **منبع رسمی:** release فعلی، compatibility، license، price/usage limits و maintenance را در صفحهٔ رسمی ثبت کن؛ اطلاعات قدیمی GitHub stars معیار انتخاب نیست.
+2. **نمونهٔ قابل‌آزمایش:** برای runtime، Android و networking یک vertical slice بساز و روی دستگاه/شبکهٔ هدف profile بگیر؛ عدد FPS، حجم یا latency قبل از اندازه‌گیری `TBD` است.
+3. **قابلیت تست:** ruleset باید با seed/replay قابل‌بازتولید باشد؛ resolver نباید از FPS یا انیمیشن نتیجه بگیرد.
+4. **امنیت و عدالت:** سرور باید ورودی‌ها و state را اعتبارسنجی کند؛ commitment/reveal تنها بخشی از threat model است و به‌تنهایی تقلب را ناممکن نمی‌کند.
+5. **هزینه و privacy:** هزینهٔ میزبانی، analytics، خرید، منطقهٔ داده و الزامات بازارهای هدف را جدا بررسی کن؛ این فایل advice حقوقی یا تضمین Store نیست.
 
-**طرح ضد‌تقلب شانس:** سرور یک `seedHash` قبل از مسابقه می‌فرستد، در پایان `seed` را افشا می‌کند → بازیکن می‌تواند صحت اسپین‌ها را بازبینی کند (مدل Provably Fair). اعتماد می‌سازد و در بازی شانسی حیاتی است.
+## ۵) تصمیم نهایی
 
----
-
-## ۱۱) شبکه و سرور بازی
-
-| ابزار | کاربرد | لایسنس | وضعیت ۲۰۲۶ |
-|---|---|---|---|
-| **Colyseus** `colyseus/colyseus` | فریم‌ورک اتاق/سینک state (Node) | MIT | **0.16.22** · ⭐۷,۶۱۱ ✅ **انتخاب اول** |
-| **Socket.IO** `socketio/socket.io` | WebSocket با reconnect و room | MIT | **4.8.4** · ⭐۶۳,۲۶۴ |
-| **ws** `websockets/ws` | سبک‌ترین WebSocket | MIT | ⭐۲۲,۸۴۰ |
-| **uWebSockets.js** `uNetworking/uWebSockets` | پرسرعت‌ترین | Apache-2.0 | ⭐۱۹,۰۳۶ |
-| **Nakama** `heroiclabs/nakama` | بک‌اند کامل بازی: مچ‌میکینگ، لیدربورد، نوبتی، چت | Apache-2.0 | ⭐۱۳,۷۹۸ ✅ (خودمیزبان) |
-| **PocketBase** `pocketbase/pocketbase` | بک‌اند یک‌فایلی + realtime + auth | MIT | ⭐۶۱,۶۱۵ ✅ سبک و سریع |
-| **Supabase** `supabase/supabase` | Postgres + realtime + auth | Apache-2.0 | ⭐۱۱۵,۷۲۳ |
-| **Appwrite** `appwrite/appwrite` | جایگزین Firebase | BSD-3 | ⭐۵۸,۷۱۷ |
-| **Firebase** (Google) | realtime DB، auth، FCM | رایگان تا سقف | فعال |
-| **Photon Realtime / Quantum** | سرویس ابری نوبتی/قطعی | پولی | فعال |
-| **geckos.io** `geckosio/geckos.io` | UDP روی WebRTC (اگر بازی real-time شد) | BSD-3 | ⭐۱,۴۸۹ |
-| **Agones** `agones-dev/agones` | مقیاس‌دهی سرور اختصاصی روی Kubernetes | Apache-2.0 | ⭐۷,۱۰۷ |
-
-**انتخاب من:** `Colyseus` برای اتاق‌های نوبتی + `PocketBase/Supabase` برای پروفایل، لول، آپگرید و لیدربورد.
-
----
-
-## ۱۲) احراز هویت، ذخیره‌سازی و اقتصاد
-
-| ابزار | کاربرد |
-|---|---|
-| **Supabase Auth / PocketBase Auth / Firebase Auth** | ورود مهمان، گوگل، اپل |
-| **Google Play Games Services** | ورود + لیدربورد اندروید |
-| **RevenueCat** `RevenueCat/purchases-js` | مدیریت خرید درون‌برنامه‌ای (IAP) |
-| **Google Play Billing** + پلاگین **Capacitor** | خرید روی اندروید |
-| **AdMob / Unity Ads** | تبلیغ اختیاری (فقط بین مسابقات) |
-
-> ⚠️ قانون خودمان: **هیچ لوت‌باکس پولی و هیچ پول واقعی روی شانس**. جکپات فقط درون‌بازی. (هم اخلاقی، هم لازمه‌ی پذیرش در Google Play.)
-
----
-
-## ۱۳) رابط کاربری و انیمیشن UI
-
-| ابزار | کاربرد | وضعیت |
-|---|---|---|
-| **React + Tailwind CSS** | ساخت سریع منو/آپگرید | فعال |
-| **Framer Motion** (`motion`) | انیمیشن UI | فعال |
-| **Rive** `rive-app/rive-runtime` | کاراکتر/دکمه‌ی تعاملی | **2.55.1** |
-| **Lottie** `airbnb/lottie-web` | آیکون متحرک | ⭐۳۲,۷۵۰ |
-| **Theatre.js** | زمان‌بندی صحنه | ⭐۱۳,۲۰۳ |
-| **Fonts** | Vazirmatn (فارسی) + Fredoka (لاتین، کارتونی) | رایگان (Google Fonts) |
-
----
-
-## ۱۴) صدا و موسیقی
-
-| ابزار | کاربرد | لایسنس |
-|---|---|---|
-| **Howler.js** `goldfire/howler.js` | پخش صدا در وب/موبایل | MIT · ⭐۲۵,۴۷۶ |
-| **Tone.js** `Tonejs/Tone.js` | موسیقی تعاملی | MIT · ⭐۱۵,۰۰۴ |
-| **jsfxr / ChipTone** | ساخت افکت ۸بیتی/کارتونی در مرورگر | رایگان |
-| **FMOD / Wwise** | صدای حرفه‌ای نیتیو | رایگان برای ایندای |
-| **Kenney Audio** | پک افکت CC0 | رایگان |
-| **Freesound / Pixabay Audio** | افکت | CC0/CC-BY |
-
----
-
-## ۱۵) اندروید و انتشار
-
-| ابزار | کاربرد | وضعیت |
-|---|---|---|
-| **Capacitor** `ionic-team/capacitor` | بسته‌بندی وب → APK/AAB (همان کد، بدون بازنویسی) | **9.0.0** · ⭐۱۷,۱۸۷ ✅ **انتخاب اول** |
-| **Bubblewrap** `GoogleChromeLabs/bubblewrap` | PWA → TWA روی گوگل‌پلی | ⭐۳,۱۸۴ |
-| **Expo / EAS** `expo/expo` | بیلد ابری اندروید/iOS | ⭐۵۳,۹۱۱ |
-| **Android Studio** | امضای APK، تست روی امولاتور | رایگان |
-| **Godot Export / Unity Build** | اگر موتور نیتیو رفتیم | — |
-| **Google Play Console** | انتشار، تست بسته، درآمد | ۲۵$ یک‌بار |
-| **Codemagic / GitHub Actions** | بیلد خودکار APK | فعال |
-
-**حجم هدف:** < ۸۰MB · **حداقل اندروید:** 8.0 (API 26) · **هدف:** ۶۰fps روی گوشی میان‌رده
-
----
-
-## ۱۶) بهینه‌سازی و پروفایل
-
-| ابزار | کاربرد |
-|---|---|
-| **Draco** `google/draco` | فشرده‌سازی مش (⭐۷,۵۷۲) |
-| **meshoptimizer** `zeux/meshoptimizer` | بهینه‌سازی و LOD (⭐۹,۰۰۸) |
-| **Basis Universal** `BinomialLLC/basis_universal` | فشرده‌سازی تکسچر (⭐۳,۱۵۸) |
-| **KTX-Software** `KhronosGroup/KTX-Software` | تکسچر KTX2 (⭐۱,۴۱۹) |
-| **glTF-Transform** | یکجا: Draco + KTX2 + حذف داده‌ی اضافه |
-| **Chrome DevTools / Spector.js** | پروفایل GPU |
-| **Lighthouse** | سرعت بارگذاری PWA |
-
----
-
-## ۱۷) تست، کیفیت و پایش
-
-| ابزار | کاربرد | وضعیت |
-|---|---|---|
-| **Playwright** `microsoft/playwright` | تست خودکار مرورگر و موبایل | ⭐۱۰۱,۵۰۳ |
-| **Vitest** `vitest-dev/vitest` | تست منطق نوبت و اسپین | **5.1.2** · ⭐۱۷,۵۷۶ |
-| **Sentry** `getsentry/sentry-javascript` | ردیابی خطا | ⭐۸,۷۹۱ |
-| **PostHog** `PostHog/posthog` | آنالیتیکس + سشن‌ریپلی + A/B | ⭐۴۱,۲۷۶ |
-| **GameAnalytics** | آنالیتیکس مخصوص بازی | رایگان |
-| **Firebase Crashlytics** | کرش اندروید | رایگان |
-| **BrowserStack / Firebase Test Lab** | تست روی گوشی واقعی | پولی/رایگان محدود |
-
-**متریک‌های حیاتی بازی شانسی:** نرخ برد در برابر کیفیت اسپین (باید ≥۴۰٪ برای ماهر)، نرخ ترک در ۳۰ ثانیه‌ی اول، طول مسابقه.
-
----
-
-## ۱۸) ورژن‌کنترل (مخصوص مدل و تکسچر)
-
-| ابزار | کاربرد |
-|---|---|
-| **Git + GitHub** | کد |
-| **Git LFS** `git-lfs/git-lfs` | فایل‌های سنگین (⭐۱۴,۶۳۵) |
-| **DVC** `treeverse/dvc` | نسخه‌بندی دیتاست و asset (⭐۱۶,۰۱۷) |
-| **Perforce Helix Core** | استاندارد استودیوهای بزرگ (رایگان تا ۵ کاربر) |
-| **Figma** | طراحی UI و جریان صفحات |
-
----
-
-## ۱۹) 🎯 استک پیشنهادی نهایی (سه مسیر)
-
-### مسیر A — «سریع و قابل اجرا همین حالا» (پیشنهاد من برای فاز اول) ✅
-```
-HTML/CSS/TS  +  Three.js 0.187  +  Vite 8
-   ├─ رندر: MeshToonMaterial + outline + Rapier (فیزیک سبک)
-   ├─ انیمیشن: AnimationMixer + GSAP 3.15
-   ├─ مدل: KayKit/Kenney (CC0) + Blender 5.3 برای تغییرات
-   ├─ منطق نوبتی: XState 5 + Zustand
-   ├─ سرور: Node + Colyseus 0.16 (اتاق ۱v۱) + PocketBase
-   ├─ RNG: pure-rand با seed سمت سرور (provably fair)
-   └─ اندروید: Capacitor 9 → AAB
-```
-مزیت: در مرورگر شما همین حالا اجرا می‌شود، بعد یک‌بار بسته‌بندی می‌شود. هزینه: صفر.
-
-### مسیر B — «بازی موبایلی جدی و بلندمدت»
-```
-Unity 6 (URP) + Unity Toon Shader + Synty POLYGON
-   ├─ انیمیشن: Mixamo → Cascadeur → Animator
-   ├─ شبکه: Nakama (خودمیزبان) یا Photon
-   ├─ ذخیره: PlayFab / GameSaving
-   └─ خروجی: AAB از Unity
-```
-مزیت: بالاترین کیفیت بصری و بهترین ابزار موبایل. هزینه: زمان بیشتر + لایسنس پک‌ها.
-
-### مسیر C — «کاملاً متن‌باز و بدون هزینه»
-```
-Godot 4.7.2 + Blender 5.3 + KayKit + Nakama + self-host
-```
-مزیت: مالکیت کامل، بدون هزینه. هزینه: یادگیری موتور جدید و ابزار کمتر برای تیم.
-
----
-
-## ۲۰) جدول جمع‌بندی: چه چیزی برای چه بخشی
-
-| بخش بازی | ابزار انتخابی |
-|---|---|
-| مدل قهرمان | Blender 5.3 + KayKit/Synty (+ Mixamo برای ریگ) |
-| انیمیشن حرکت | Mixamo → Cascadeur → glTF clips |
-| ظاهر کارتونی | Three.js Toon + Inverted Hull Outline |
-| محیط عرصه | KayKit/Kenney + Blender |
-| مکانیک نوبت | XState 5 (ماشین حالت) |
-| اسلات و شانس | pure-rand + seed سمت سرور |
-| حرکت روی گرید | PathFinding.js (A*) |
-| دشمن/بات | Yuka 0.7.8 (FSM + steering) |
-| شبکه | Colyseus 0.16 + ws |
-| پروفایل و لول | PocketBase / Supabase |
-| UI | React + Tailwind + Framer Motion + Rive |
-| صدا | Howler.js + Kenney Audio |
-| افکت | three-nebula + GSAP |
-| بهینه‌سازی | glTF-Transform + Draco + KTX2 |
-| اندروید | Capacitor 9 + Android Studio |
-| تست | Vitest + Playwright |
-| پایش | Sentry + PostHog |
-
----
-
-## ۲۱) تصمیم‌هایی که باید شما بگیرید (قبل از ساخت)
-
-1. **موتور:** مسیر A (وب/Three.js — سریع، همین حالا اجرا) یا B (Unity — حرفه‌ای‌تر، کندتر) یا C (Godot)؟
-2. **نوبتی چطور؟** تصمیم قفل‌شده است: برنامه‌ریزی هم‌زمان و پنهان، سپس رونمایی و حل خودکار؛ این مورد برای بازتصمیم‌گیری باز نیست.
-3. **سبک مدل:** KayKit کم‌پالی (رایگان، سریع) یا Synty (پولی، حرفه‌ای‌تر) یا ساخت اختصاصی با AI+Blender؟
-4. **اندروید:** از همان اول AAB بگیریم یا اول وب را کامل کنیم؟
-5. **سرور:** من سرور داخلی راه می‌دهم (رایگان، فقط برای تست) یا از اول PocketBase/Nakama؟
-
-> بعد از تأیید این لیست و تصمیم‌ها، فاز ساخت را شروع می‌کنم. تا آن موقع هیچ فایلی از بازی ساخته نمی‌شود.
+- **قطعی در repo:** ادامهٔ prototype فعلی با Three.js/Vite/JavaScript تا وقتی شواهد فنی نیاز به تغییر نشان دهد.
+- **باز:** معماری online، engine نهایی، Android wrapper/native path، analytics، toolchain هنر و هزینهٔ سرویس‌ها.
+- ادامهٔ audit پژوهش/وب prototype به انتخاب framework یا ساخت APK/AAB وابسته نیست؛ پیش از اجرای این کارهای جدید scope و تأیید لازم جدا گرفته شود.

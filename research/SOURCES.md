@@ -1,7 +1,7 @@
 # SOURCES — فهرست منابع شماره‌دار
 
-> هر ادعای عددی در این پوشه به یکی از این شماره‌ها ارجاع می‌دهد.
-> تاریخ بازبینی این نوبت: ۲۰۲۶-۱۲-۰۱. هدف نهایی: ۵۰۰ منبع مستقل و قابل‌ردیابی. وضعیت واقعی: **۱۸۳ ردیف شماره‌دار**؛ این عدد مساوی با منابعِ مستقل fetch/اعتبارسنجی‌شده نیست. گروه H و بخش‌هایی از گروه I فقط کاتالوگ URL هستند و تا بررسی محتوا، شاهد سطح ۳ محسوب نمی‌شوند. منابع Slotbound در S11–S15 واقعاً باز شده‌اند.
+> ادعاهای عددیِ بیرونی باید به شناسه‌های منبع ارجاع دهند؛ اندازه‌گیری‌های کد/محاسبات محلی باید روش و artifact خود را مشخص کنند (مانند `[M#]`).
+> تاریخ ثبت بازبینی: ۲۰۲۶-۱۲-۰۱. هدف قدیمی: ۵۰۰ منبع مستقل و قابل‌ردیابی (هدف آرشیوی، نه معیار کیفیت/قبولی؛ بدون پرکردن مصنوعی). وضعیت واقعی: **۲۰۷ ردیف شماره‌دار**؛ این عدد مساوی با منابع مستقل fetch/اعتبارسنجی‌شده نیست. گروه H و بخش‌هایی از گروه I فقط کاتالوگ URL هستند و تا بررسی محتوا، شاهد سطح ۳ محسوب نمی‌شوند. S11–S15 و S201–S219 و S221–S224 بر پایهٔ واکشی‌های ثبت‌شده در دورهای پیشین‌اند؛ در ثبت این بازبینی S220 (صفحهٔ Steam بازی Balatro) مستقیماً واکشی شد. خود Slotbound و patch notes آن چند URL از یک ناشر/توسعه‌دهنده‌اند، پس منابع مستقلِ جداگانه محسوب نمی‌شوند.
 
 ---
 
@@ -10,6 +10,17 @@
 | شناسه | مشاهده | محل ثبت |
 |---|---|---|
 | C3 | تصاویر واقعی Slotbound از Steam/GameMeca؛ قاب دستگاه ۳×۳، میدان، HUD و نوارهای آیتم. فقط جایگاه را توصیف می‌کند و تعداد paylines را ثابت نمی‌کند. | صفحهٔ تصویری Steam و خبر GameMeca در S11–S12؛ تصویرهای مقاله: https://cdn.gamemeca.com/data_center/346/574/20261104154520.webp ، https://cdn.gamemeca.com/data_center/346/577/20261104154521.webp ، https://cdn.gamemeca.com/data_center/346/573/20261104154520.webp |
+
+---
+
+## اندازه‌گیری‌های محلی (`M#`)
+
+| شناسه | روش و مشاهده | محدودیت |
+|---|---|---|
+| M1 | ۲۰۲۶-۱۲-۰۱: پس از `npm run build` با Vite `8.4.0`، `docs/` در یک Node static HTTP harness زیر `/newgameljfkvbkjdfbnldfk/` سرو شد. Headless Chromium `158.0.8127.0` (`@sparticuz/chromium@158.0.0`, Puppeteer Core `25.19.0`, SwiftShader, viewport `1280×720`) در Home/WebGL/plan یک spin را انجام داد. نمونهٔ «سلام SlotBrawl 123 Ā» برای Vazirmatn Variable، `document.fonts.check` و computed family را تأیید کرد؛ هر سه WOFF2، هر هفت UI PNG و `fonts/LICENSE.txt` status 200 داشتند. درخواست HTTP(S) به میزبان بیرونی، uncaught JavaScript pageerror، خطای HTTP یا شکست محلی ثبت نشد؛ canvas buffer/box برابر `1048×720` بود. | harness محلی، نه deploy واقعی GitHub Pages؛ smoke آزمون بصری فونت، compatibility/browser-device matrix یا benchmark نیست و اجرای روی دستگاه واقعی/قطع شبکه را اثبات نمی‌کند. جزئیات در `research/06-toolchain.md`. |
+| M2 | ۲۰۲۶-۱۲-۰۱: نصب پاک با `npm ci` طبق lockfile؛ سپس `npm run build` شامل `tools/validate-build.js` و `node tools/slotsim.mjs`. npm گزارش کرد ۱۹ بسته اضافه/۲۰ بسته audit‌شده و ۰ vulnerability؛ build و guard موفق، خروجی simulator طبق `06-toolchain.md`. | وضعیت آسیب‌پذیری فقط خروجی npm audit در همان اجراست، نه تضمین امنیتی دائمی؛ `slotsim` هنوز شبیه‌ساز کامل duel/economy نیست. |
+| M3 | ۲۰۲۶-۱۲-۰۱: تکرار اندازه‌گیری‌شده با headless Chromium `158.0.8127.0` / SwiftShader در static `docs/` subpath harness، viewport `640×360` و `deviceScaleFactor=0.5`. پس از ورود به plan، `ready` بلافاصله زده شد، بدون spin یا چیدن unit؛ stopwatch از Ready تا نتیجه `44.578s` را ثبت کرد. combat طبیعی به `phase=over` رسید چون HP کریستال بازیکن صفر شد؛ HP حریف ۱۳۰ ماند، `combatTime≈1.55` بود و Result UI دیده شد. خطای pageerror، HTTP یا درخواست محلی ناموفق دیده نشد. | این نمونه فقط یک knockout در viewport کوچک/رزولوشن پایین را پوشش می‌دهد؛ پایان timer، سه‌راند کامل، player unit placement، refresh-rate behavior یا performance واقعی دستگاه را نمی‌سنجد. جزئیات در `research/06-toolchain.md`. |
+| M4 | ۲۰۲۶-۱۲-۰۱: دو screenshot موقت از Home و plan در همان static subpath harness/headless Chromium `158.0.8127.0`, SwiftShader, `1280×720`; `document.fonts.check` true و computed family Vazirmatn Variable. بازرسی دیداری نشان داد متن فارسی/لاتین در این capture خواناست؛ چند emoji/icon در Home به شکل مربعِ glyph ناموجود دیده شدند. فایل‌های موقت `shot-font-home.png` و `shot-font-plan.png` در نشست ساخته و دیده شدند، نه به‌عنوان asset محصول. | این فقط visual spot-check هدلس است؛ علت مربع‌های emoji/fallback، rendering در OS/browserهای واقعی، چیدمان روی موبایل یا accessibility بررسی نشده است. نبود emoji glyph را به Vazirmatn نسبت نده؛ پوشش فونت سیستم/emoji این محیط آزموده نشده. |
 
 ---
 
@@ -28,7 +39,7 @@
 | # | منبع | نوع | نکته |
 |---|---|---|---|
 | S6 | https://business.mistplay.com/resources/user-acquisition-cost | گزارش | CPI به تفکیک پلتفرم/منطقه/ژانر |
-| S7 | https://games.gg/news/mobile-game-marketing-costs-2027/ | گزارش | CPI جهانی Adjust $۰٫۵۶، slips $۴٫۴۷ |
+| S7 | https://games.gg/news/mobile-game-marketing-costs-2027/ | URL کاتالوگی؛ در تاریخ audit ۲۰۲۶-۱۲-۰۱ برای استفادهٔ عددی معتبر نیست | مسیر URL به ۲۰۲۷ اشاره می‌کند؛ وجود/زمان انتشار و اعداد CPI باید مستقیم بررسی شوند؛ اعداد قبلی از این شناسه پس گرفته شدند |
 | S8 | https://admiral.media/mobile-game-marketing-benchmarks/ | گزارش | بازهٔ CPI به تفکیک کانال |
 | S9 | https://gamedevreports.substack.com/p/adjust-gaming-app-insights-report | خلاصهٔ Adjust 2026 | نسبت پرداختی/ارگانیک، IPM، CPC |
 | S10 | https://liftoff.ai/2025-casual-gaming-apps-report/ | گزارش | ROAS روز ۳۰، CPI کازینو |
@@ -53,7 +64,7 @@
 | S23 | https://github.com/dimitrijemiladinovic/fruit-master-slot-math | مخزن مرجع | نمونهٔ RTP ۹۵٫۹۸۷۵٪، نرخ برد ۲۲٫۶۱٪ |
 | S24 | https://scienceinsights.org/how-slot-machine-payouts-are-actually-programmed/ | تحلیل | ریل مجازی، همگرایی RTP با تعداد چرخ |
 
-## گروه E — استانداردها و مراجع فنی (تأییدشده، بدون نیاز به استناد عددی)
+## گروه E — استانداردها و مراجع فنی (برای ادعای دقیق، نسخهٔ جاری را بررسی کن)
 
 | # | منبع | نوع |
 |---|---|---|
@@ -99,7 +110,7 @@
 
 ---
 
-## گروه H — کاتالوگ مرجع فنی (URLهای واقعی و پایدار؛ یک‌به‌یک fetch نشده‌اند، به‌عنوان مرجع استاندارد ثبت می‌شوند)
+## گروه H — کاتالوگ نامزدهای فنی (یک‌به‌یک fetch نشده‌اند؛ وضعیت/محتوا باید پیش از استفاده بررسی شود)
 
 | # | منبع |
 |---|---|
@@ -266,4 +277,44 @@
 | S199 | https://www.pocketgamer.biz/ | خبر بازار موبایل |
 | S200 | https://www.gamesindustry.biz/ | صنعت بازی |
 
-**جمع فعلی: ۱۸۳ ردیف شماره‌دار (S1–S200 با بازه‌های خالی). این ۱۸۳ ردیف را نباید ۲۰۰ منبع یا ۲۰۰ منبعِ سطح ۳ گزارش کرد.**
+**جمع فعلی: ۲۰۷ ردیف شماره‌دار (شناسه‌ها تا S224، با بازه‌های خالی). این ۲۰۷ ردیف را نباید ۲۲۴ منبع مستقل یا ۲۰۷ منبعِ سطح ۳ گزارش کرد.**
+
+---
+
+## گروه J — Slotbound، صفحات رسمی و مقایسه‌های محدود (ثبت‌شده در auditهای مورخ ۲۰۲۶-۱۲-۰۱)
+
+> صفحات S201–S219 بر اساس مرورهای ثبت‌شدهٔ پیشین‌اند و در این بازبینی دوباره واکشی نشدند؛ صفحهٔ Balatro یعنی S220 در ثبت audit مورخ ۲۰۲۶-۱۲-۰۱ مستقیم باز شد. صفحات خبری و محصول برای ویژگی/اعلام سازنده منبع مستقیم‌اند، نه ارزیابی مستقل. شاخص‌های review، فروشگاه و تعداد کاربر پویا هستند و بدون تاریخ دسترسی نباید به‌عنوان عدد دائمی نقل شوند.
+
+| # | منبع | نوع | نکتهٔ استفاده‌شده |
+|---|---|---|---|
+| S201 | https://store.steampowered.com/app/4906570/Slotbound_Demo/ | صفحهٔ رسمی Steam Demo | توضیح رسمی ۳×۳، احضار/جذب، Items/Cores و ویژگی‌های Demo؛ صفحه آن را Single-player معرفی می‌کند و برچسب‌های کنترل/دسترس‌پذیری دارد. وزن کامل نمادها در صفحه نیست. |
+| S202 | https://steamcommunity.com/achievements/4459590 | دستاوردهای رسمی Steam Community | نمونهٔ دستاوردها: ۴+ line برنده در یک نوبت، ۳+ line با یک Shift/Nudge، جذب، ۳ ستاره و summonهای چندتایی. ترجمهٔ صفحه هنگام واکشی فرانسوی بود؛ درصدهای دستاورد پویا هستند. |
+| S203 | https://store.steampowered.com/news/app/4459590 | News Hub رسمی Steam | نمایهٔ updateها و تاریخ‌ها؛ برای جزئیات هر تغییر به patch note مستقل همان نسخه رجوع شود. |
+| S204 | https://store.steampowered.com/news/app/4459590/view/649241729050871367 | یادداشت رسمی Slotbound v1.0.1 | نشانگر تعداد wave تا refresh فروشگاه؛ میانبرهای Fate Stone/Reroll/Nudge و تنظیم‌پذیری Controls؛ پیمایش صفحهٔ تنظیمات. |
+| S205 | https://store.steampowered.com/news/app/4459590/view/683019270749159972 | یادداشت رسمی Slotbound v1.0.2 | بهبود کارایی Endless و اصلاح mismatch tooltip آمادگی/نبرد؛ متن Odds Book شرط jackpot یکسان‌بودن هر ۹ خانه با شمارش Joker را روشن می‌کند. |
+| S206 | https://store.steampowered.com/news/app/4459590/view/683019270749160268 | یادداشت رسمی Slotbound v1.0.3 | پنجرهٔ Damage Taken منبع shield/جان ازدست‌رفته را شرح می‌دهد؛ Collection از tab میدان باز و بر اساس faction فیلتر می‌شود؛ Give Up نتیجه/پاداش را روشن می‌کند. |
+| S207 | https://store.steampowered.com/news/app/4459590/view/683019904491716727 | یادداشت رسمی Slotbound v1.0.4 (1) | باگ attack speed وابسته به FPS پایین و triggerهای چندهدفه؛ نیز ناوبری back و اشکال لبه/متن در نمایش. |
+| S208 | https://store.steampowered.com/news/app/4459590/view/683019904491718498 | یادداشت رسمی Slotbound v1.0.4 (2) | اصلاح الگوی تکرارشوندهٔ reels در Hammer of Fate، دامنهٔ Overlord و فرمول Chain damage؛ patch note دربارهٔ قاعدهٔ update است، نه odds کل بازی. |
+| S209 | https://teamfighttactics.leagueoflegends.com/en-us/ | صفحهٔ رسمی TFT | مرجع ثانویه برای معرفی محصول و پلتفرم؛ نه قالب بازی ما. |
+| S210 | https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/ | یادداشت رسمی TFT 19.1 | اطلاعات فروشگاه، احتمالات/استخر واحدهای مشترک و واحدهای unlockable؛ فقط برای مطالعهٔ شفاف‌سازی قواعد و UI اقتصاد. |
+| S211 | https://marvelsnap.com/ | سایت رسمی Marvel Snap | معرفی رسمی بازی/ریتم و سیستم کارت؛ اطلاعات شمارشی صفحه ممکن است تغییر کند. |
+| S212 | https://marvelsnap.com/patch-notes-november-17-2026/ | یادداشت رسمی Marvel Snap، ۲۰۲۶-۱۱-۱۷ | تغییرات UI فروشگاه/Alliance، رویدادهای هم‌زمان و اصلاح triggerها؛ برای live-ops و توضیح قانون، نه رقابت اسلات. |
+| S213 | https://hearthstone.blizzard.com/en-us/battlegrounds | صفحهٔ رسمی Hearthstone Battlegrounds | مرجع ثانویهٔ mode و معرفی؛ جزئیات مکانیک فقط از patch/متن مرتبط نتیجه شود. |
+| S214 | https://hearthstone.blizzard.com/en-us/news/24315645/patch-372-is-now-live-battlegrounds-season-15-new-event-and-more | یادداشت رسمی Hearthstone patch 37.2 | فصل ۱۵، قابلیت‌های Tavern و مسیر پاداش؛ برای cadence و ارائهٔ محتوا، نه اقتباس ساختار مسابقه. |
+| S215 | https://store.steampowered.com/app/2427700/Backpack_Battles/ | صفحهٔ رسمی Steam Backpack Battles | بازی PvP auto-battler مبتنی بر چیدمان آیتم؛ Steam Online PvP و controller support را فهرست می‌کند. |
+| S216 | https://store.steampowered.com/app/1714040/Super_Auto_Pets/ | صفحهٔ رسمی Steam Super Auto Pets | صفحه حالت‌های Arena و Versus را معرفی می‌کند؛ مقایسهٔ دو قالب asynchronous و real-time، نه الگوی متای محصول ما. |
+| S217 | https://teamwoodgames.com/ | سایت رسمی سازندهٔ Super Auto Pets | پیوند به عرضهٔ Browser، Steam، Android و iOS؛ برای بررسی توزیع چندپلتفرمی. |
+| S218 | https://supercell.com/brawlstars/en/ | صفحهٔ رسمی Brawl Stars | Duel یک‌به‌یک در کنار چند mode/character؛ counts تبلیغاتی صفحه در زمان دسترسی‌اند و تغییرپذیر. |
+| S219 | https://store.steampowered.com/app/1404850/Luck_be_a_Landlord/ | صفحهٔ رسمی Steam Luck be a Landlord | roguelike deckbuilder تک‌نفره پیرامون ماشین اسلات؛ توضیح صفحه می‌گوید شامل قمار با پول واقعی یا microtransaction نیست. شناسهٔ صحیح 1404850 است؛ URL قدیمی 1568400 نامرتبط بود. |
+| S220 | https://store.steampowered.com/app/2379780/Balatro/ | صفحهٔ رسمی Steam Balatro | پوکر/دک‌بیلدر roguelike تک‌نفره؛ فقط برای تحلیل ترکیب‌های قابل‌فهم و Joker synergy، نه فرمول/قالب محصول ما. |
+
+## گروه K — منابع فنی اولیه برای RNG و ریتینگ (بر پایهٔ ثبت مرورهای قبلی؛ این بازبینی دوباره واکشی نشد)
+
+| # | منبع | نوع | نکتهٔ استفاده‌شده |
+|---|---|---|---|
+| S221 | https://csrc.nist.gov/pubs/sp/800/90/a/r1/final | NIST SP 800-90A Rev. 1 | توصیهٔ رسمی برای تولید random bits با DRBGهای مبتنی بر hash/block cipher؛ مرجع فنی، نه ادعای گواهی بازی. |
+| S222 | https://www.rfc-editor.org/rfc/rfc4086.html | RFC 4086, Best Current Practice | خطاهای entropy و pseudo-randomness قابل‌حدس در سامانه‌های امنیتی؛ منبع عمومی برای threat model RNG. |
+| S223 | https://www.microsoft.com/en-us/research/publication/trueskilltm-a-bayesian-skill-rating-system/ | مقالهٔ Microsoft Research/NeurIPS | TrueSkill عدم‌قطعیت skill را نگه می‌دارد و draw، چند شرکت‌کننده و نتیجهٔ team را مدل می‌کند؛ جایگزین پژوهشی Elo برای مقایسه. |
+| S224 | https://www.glicko.net/glicko/glicko2.pdf | راهنمای رسمی نویسندهٔ Glicko-2 | rating، deviation و volatility؛ توصیه می‌کند روش با دادهٔ کاربرد واقعی آزموده شود و دورهٔ ریتینگ معمولاً حجم نسبتاً زیادی بازی داشته باشد. |
+
+**شفافیت شمارش:** ۲۰۷ شناسه در فایل ثبت است؛ S201–S224 برابر ۲۴ ردیف منبع است، نه ۲۴ صفحه‌ای که در این نوبت باز شده باشد. در ثبت audit مورخ ۲۰۲۶-۱۲-۰۱ فقط S220 به‌عنوان واکشی مستقیم این بازبینی ثبت شده؛ S201–S219 و S221–S224 به ثبت مرورهای قبلی متکی‌اند و در این بازبینی دوباره بررسی نشدند. چند URL نیز صفحه/patch از همان بازی یا ناشرند، پس تعداد ردیف‌ها را نباید تعداد مطالعات مستقل شمرد. گروه‌های H و I عمدتاً کاتالوگ‌اند و به‌عنوان شواهد Level 3 شمرده نمی‌شوند.

@@ -1,7 +1,8 @@
 /* =========================================================
-   SlotBrawl v0.3 — turn-based 1v1 slot duel
-   Landscape arena · 5×3 slot · hero meta (upgrade + customise)
+   SlotBrawl browser prototype — local round-based duel vs bot
+   Landscape arena · 3×3 slot · hero meta (upgrade + customise)
    ========================================================= */
+import '@fontsource-variable/vazirmatn/wght.css'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js'
@@ -1210,6 +1211,8 @@ function startMatch() {
   $('eAva').textContent = '👹'
   $('eName').textContent = 'حریف'
   startPlanning()
+  // The battle container was hidden at boot, so resize the renderer after revealing it.
+  onResize()
 }
 
 function startPlanning() {
