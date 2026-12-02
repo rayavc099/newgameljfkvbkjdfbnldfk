@@ -65,11 +65,15 @@ jobs:
             transformers==4.35.0 \
             trimesh==4.0.5 \
             rembg \
+            onnxruntime==1.17.1 \
             'huggingface-hub<1.0' \
             imageio \
             xatlas==0.0.9 \
             moderngl==5.10.0 \
             scikit-image==0.22.0
+
+      - name: Verify runtime imports
+        run: python -c "import rembg, onnxruntime, torch; print('rembg and onnxruntime', onnxruntime.__version__, 'torch', torch.__version__)"
 
       - name: Download the public model checkpoint
         env:
