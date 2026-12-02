@@ -121,7 +121,7 @@ canvas{display:block;width:100%;height:100%}
   background:linear-gradient(150deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.02) 38%,transparent 60%);mix-blend-mode:screen}
 
 #lever{position:relative;flex:0 0 auto;width:30px;cursor:pointer;z-index:3}
-#lever .track{position:absolute;left:11px;top:20px;bottom:4px;width:8px;border-radius:4px;background:linear-gradient(180deg,#4a3a5e,#241636);
+#lever .lvtrack{position:absolute;left:11px;top:20px;bottom:4px;width:8px;border-radius:4px;background:linear-gradient(180deg,#4a3a5e,#241636);
   box-shadow:inset 0 0 6px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
 #lever .knob{position:absolute;left:1px;top:4px;width:28px;height:28px;border-radius:50%;
   background:radial-gradient(circle at 34% 28%,#ff8a8a,#d92b4b 60%,#8c0f27);
@@ -137,8 +137,8 @@ canvas{display:block;width:100%;height:100%}
 .sBtn.alt{background:linear-gradient(180deg,#38d9a9,#0ca678)}
 .sBtn.gold{background:linear-gradient(180deg,#ffb703,#f08c00);color:#2a1a05}
 .sBtn:disabled{opacity:.38;filter:grayscale(.5);box-shadow:none}
-.cabInv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.cabArt{flex:1;display:flex;align-items:center;justify-content:center;font-size:44px;opacity:.16;filter:grayscale(.4)}
+.cabInv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:auto}
+.cabArt{flex:1;display:flex;align-items:center;justify-content:center;opacity:.13}
 .invSlot{border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
   border:1px solid rgba(255,255,255,.13);display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 2px;font-size:13px;line-height:1.1}
 .invSlot b{font-size:10px;font-weight:700;color:#e9dcff}
@@ -166,12 +166,12 @@ canvas{display:block;width:100%;height:100%}
 #bench{flex:1;min-width:0;display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px}
 #bench::-webkit-scrollbar{display:none}
 #actBox{flex:0 0 auto;display:flex;gap:6px;align-items:stretch}
-#spells{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:112px}
-.spell{border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);display:flex;flex-direction:column;
-  align-items:center;justify-content:center;font-size:16px;gap:1px;padding:2px}
-.spell small{font-size:8.5px;opacity:.8}
+#spells{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:124px}
+.spell{border:0 solid transparent;border-image:url(./ui/btn_purple.png) 6 fill / 6px stretch;border-width:6px;image-rendering:pixelated;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;gap:1px;padding:2px;border-radius:0}
+.spell small{font-size:8px;opacity:.9;white-space:nowrap}
 .spell.off{opacity:.3}
-#readyBtn{width:84px;border-radius:13px;font-size:13px;font-weight:800;color:#2a1a05;
+#readyBtn{width:78px;border-radius:13px;font-size:13px;font-weight:800;color:#2a1a05;
   background:linear-gradient(180deg,#ffe680,#ffc400 60%,#f59f00);box-shadow:0 6px 16px rgba(255,170,0,.4),inset 0 2px 0 rgba(255,255,255,.6);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #readyBtn small{font-size:9px;font-weight:600;opacity:.8}
@@ -205,6 +205,45 @@ canvas{display:block;width:100%;height:100%}
   .cabBtns{flex:0 0 108px;flex-direction:column}
   #stage{flex:1}
 }
+
+
+/* ---------------- rotate hint ---------------- */
+#rotate{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(120% 120% at 50% 30%,#341f5c,#0d0719);text-align:center;padding:24px}
+#rotate.on{display:flex}
+#rotate .ph{width:86px;height:140px;border-radius:16px;border:3px solid rgba(255,217,61,.85);position:relative;animation:tilt 2.2s ease-in-out infinite}
+#rotate .ph::after{content:"";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:26px;height:4px;border-radius:2px;background:rgba(255,217,61,.7)}
+@keyframes tilt{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+#rotate b{font-size:19px}
+#rotate span{font-size:12px;color:#c6b3ea;max-width:280px;line-height:1.7}
+#rotate button{margin-top:6px;padding:9px 18px;border-radius:11px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-size:12px}
+
+/* ================= CHUNKY 9-SLICE SKIN =================
+   Art: Kenney "UI Pack - Adventure" (CC0) via github.com/shorepine/kenney,
+   recoloured to the SlotBrawl palette.                                  */
+.card,.panelWrap,.reelFrame,#cab,.upCard,.hCard,.track,.navBtn,.bigBtn,#readyBtn,.sBtn,.upBtn,
+.opt,.xBtn,.invSlot,.chip,.chipCard,.chipCard.sel,#againBtn,#homeBtn{border-style:solid;border-color:transparent;
+  image-rendering:pixelated;-webkit-image-rendering:pixelated;background-clip:padding-box}
+
+.card,.panelWrap{border-image:url(./ui/panel_gold.png) 8 fill / 16px stretch;border-width:16px;background:none;border-radius:0}
+.reelFrame{border-image:url(./ui/panel_gold.png) 8 fill / 11px stretch;border-width:11px;background:none;border-radius:0}
+#cab{border-image:url(./ui/panel_cab.png) 8 fill / 14px stretch;border-width:14px;background:none;border-radius:0;
+  box-shadow:0 0 0 2px rgba(0,0,0,.5),6px 0 26px rgba(0,0,0,.55)}
+.upCard,.hCard,.track{border-image:url(./ui/panel_purple.png) 8 fill / 13px stretch;border-width:13px;background:none;border-radius:0}
+.navBtn,.opt,.invSlot,.chip{border-image:url(./ui/btn_purple.png) 6 fill / 9px stretch;border-width:9px;background:none;border-radius:0;
+  color:#f2e9ff;font-weight:700}
+.xBtn{border-image:url(./ui/btn_red.png) 6 fill / 7px stretch;border-width:7px;background:none;border-radius:0}
+.bigBtn,#againBtn,#readyBtn{border-image:url(./ui/btn_gold.png) 6 fill / 12px stretch;border-width:12px;background:none;
+  border-radius:0;box-shadow:none;color:#2a1200;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+#homeBtn{border-image:url(./ui/btn_purple.png) 6 fill / 12px stretch;border-width:12px;background:none;border-radius:0}
+.sBtn{border-image:url(./ui/btn_purple.png) 6 fill / 8px stretch;border-width:8px;background:none;box-shadow:none;border-radius:0;color:#fff}
+.sBtn.alt{border-image-source:url(./ui/btn_teal.png)}
+.sBtn.gold{border-image-source:url(./ui/btn_gold.png);color:#2a1200;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.upBtn{border-image:url(./ui/btn_teal.png) 6 fill / 8px stretch;border-width:8px;background:none;border-radius:0;color:#04241c;font-weight:800}
+.chipCard{border-image:url(./ui/panel_purple.png) 8 fill / 10px stretch;border-width:10px;background:none;border-radius:0}
+.chipCard.sel{border-image-source:url(./ui/panel_gold.png);transform:translateY(-4px)}
+.chipCard .st{top:-6px;left:2px;z-index:2;text-shadow:0 1px 2px #000}
+h1,#logo{letter-spacing:-.5px}
 </style>
 </head>
 <body>
@@ -222,14 +261,13 @@ canvas{display:block;width:100%;height:100%}
         <div id="reels"></div>
         <div class="glass"></div>
       </div>
-      <div id="lever" title="اهرم"><div class="track"></div><div class="knob"></div></div>
+      <div id="lever" title="اهرم"><div class="lvtrack"></div><div class="knob"></div></div>
     </div>
     <div class="cabBtns">
       <button class="sBtn" id="spinBtn">SPIN<small id="spinCnt">۳</small></button>
       <button class="sBtn alt" id="nudgeBtn">NUDGE<small id="nudgeCnt">۲</small></button>
       <button class="sBtn gold" id="riskBtn">RISK<small id="riskCnt">x2</small></button>
     </div>
-    <div class="cabArt">💀</div>
     <div class="cabInv">
       <div class="invSlot">🪙<b id="coinsChip">۰</b></div>
       <div class="invSlot">⚡<b id="spinsChip">۴</b></div>
