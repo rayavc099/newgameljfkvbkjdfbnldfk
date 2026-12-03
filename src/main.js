@@ -49,17 +49,53 @@ const UNIT = {
 }
 
 const HERO = {
-  blaze: { emoji: '🔥', name: 'Blaze',  desc: 'دمیج بالا',      hp: 155, dmg: 27, spd: 1.90, range: 1.15, atk: 0.85, color: 0xff6b6b, hair: 0xffa94d },
-  volt:  { emoji: '⚡', name: 'Volt',   desc: 'سرعت و شوک',     hp: 125, dmg: 19, spd: 2.55, range: 1.10, atk: 0.70, color: 0x4dabf7, hair: 0xffd43b },
-  bruno: { emoji: '🛡️', name: 'Bruno',  hp: 235, dmg: 17, spd: 1.35, range: 1.10, atk: 1.15, color: 0x51cf66, hair: 0x8b5e3c, desc: 'جان بالا' }
+  blaze: { name: 'Blaze',  desc: 'دمیج بالا',      hp: 155, dmg: 27, spd: 1.90, range: 1.15, atk: 0.85, color: 0xff6b6b, hair: 0xffa94d },
+  volt:  { name: 'Volt',   desc: 'سرعت و شوک',     hp: 125, dmg: 19, spd: 2.55, range: 1.10, atk: 0.70, color: 0x4dabf7, hair: 0xffd43b },
+  bruno: { name: 'Bruno',  desc: 'جان بالا',       hp: 235, dmg: 17, spd: 1.35, range: 1.10, atk: 1.15, color: 0x51cf66, hair: 0x8b5e3c }
 }
+
+// Role labels summarize real base stats; they do not imply unimplemented abilities.
+const HERO_ROSTER_PROFILE = Object.freeze({
+  blaze: { filter: 'assault', role: 'مهاجم', focus: 'بیشترین دمیج پایه', accent: '#f3ae72', icon: 'sword' },
+  volt: { filter: 'speed', role: 'پیشتاز', focus: 'بیشترین سرعت حرکت پایه', accent: '#73d7e8', icon: 'bolt' },
+  bruno: { filter: 'defense', role: 'نگهبان', focus: 'بیشترین جان پایه', accent: '#96d99b', icon: 'shield' }
+})
+
+// Original inline SVG paths keep interface iconography consistent and independent of emoji fonts.
+const UI_ICON_PATHS = Object.freeze({
+  heart: '<path d="M20.6 9.1c0 5-8.6 10.2-8.6 10.2S3.4 14.1 3.4 9.1A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.6 2.3Z" fill="currentColor" stroke="none"/>',
+  sword: '<path d="m5 4 15 15m-6-15 6 6m-3-4 3-3M4 20l5-5m-4-3 7 7"/>',
+  bolt: '<path d="m13.2 2.5-8 10.2h5.9l-.5 8.8 8.2-12h-6.1z" fill="currentColor" stroke="none"/>',
+  gem: '<path d="m5 4 14 0 3 5-10 12L2 9zM2 9h20M9 4 7 9m8-5 2 5m-8 0 3 12 3-12"/>',
+  wind: '<path d="M3 7h11a2.5 2.5 0 1 0-2.5-2.5M3 12h16a2.5 2.5 0 1 0-2.5 2.5M3 17h9"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3m10 7h-3M12 22v-3M2 12h3"/>',
+  shield: '<path d="M12 2.5 20 5v6.3c0 4.5-3.3 8.3-8 10.2-4.7-1.9-8-5.7-8-10.2V5z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>',
+  crown: '<path d="m3 7 4.5 4 4.5-6 4.5 6L21 7l-2 11H5zM6 21h12"/>',
+  horns: '<path d="M5 14C3.5 9 4 5 2 3c4.5.2 7.3 2.4 8.3 6M19 14c1.5-5 1-9 3-11-4.5.2-7.3 2.4-8.3 6M5 14c1.2 4 3.7 6.5 7 6.5s5.8-2.5 7-6.5"/>',
+  band: '<path d="M3 8.5c6 2 12 2 18 0v6c-6-2-12-2-18 0zM5 9 4 6m15 3 1-3"/>',
+  hat: '<path d="M4 18h16M6 17l2-9h8l2 9M8 8l4-5 4 5"/>',
+  remove: '<circle cx="12" cy="12" r="9"/><path d="m6 18 12-12"/>',
+  check: '<path d="m4.5 12.5 5 5L20 7"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.9-1.2-3.5-1.2-1.9 0-3.2.9-3.2 2.2s1.2 2 3.2 2.4 3.2 1.1 3.2 2.5-1.3 2.4-3.2 2.4c-1.6 0-2.9-.5-3.8-1.5M12 5.5v13"/>',
+  card: '<rect x="4" y="3" width="14" height="18" rx="2" transform="rotate(-7 4 3)"/><path d="m14 9 2 2 2-2m-4 5h4"/>',
+  wound: '<path d="M12 2.5S5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/><path d="m12 10-2 3h3l-1 4 3-5h-3z"/>',
+  spell: '<path d="M4 5.5c3.2-1.3 5.9-.8 8 1v14c-2.1-1.8-4.8-2.3-8-1zM20 5.5c-3.2-1.3-5.9-.8-8 1v14c2.1-1.8 4.8-2.3 8-1z"/><path d="M7 9h2m-2 3h2m6-3h2m-2 3h2"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v4m-4 3h8m-7-3h6"/>',
+  tie: '<path d="M7 5h10v4a5 5 0 0 1-10 0zM9 13l-2 7h10l-2-7m-6 0 3 4 3-4"/>',
+  skull: '<path d="M12 3a8 8 0 0 0-5 14.2V20h10v-2.8A8 8 0 0 0 12 3Z"/><circle cx="9" cy="11" r="1.7"/><circle cx="15" cy="11" r="1.7"/><path d="M10 17v3m4-3v3"/>',
+  search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>',
+  arrow: '<path d="M19 12H5m6 6-6-6 6-6"/>',
+  spark: '<path d="m12 2 2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"/>'
+})
+const uiIcon = (name, className = '') => `<svg class="uiIcon ${className}" viewBox="0 0 24 24" focusable="false" aria-hidden="true">${UI_ICON_PATHS[name] || UI_ICON_PATHS.spark}</svg>`
 
 const UPGRADE_MAX = 6
 const TRACKS = [
-  { key: 'hp',   ic: '❤️', name: 'جان',    per: '+۸٪ جان' },
-  { key: 'dmg',  ic: '⚔️', name: 'دمیج',   per: '+۷٪ دمیج' },
-  { key: 'spd',  ic: '💨', name: 'سرعت',   per: '+۳٪ سرعت' },
-  { key: 'luck', ic: '🍀', name: 'شانس',   per: '+۲٪ بحرانی' }
+  { key: 'hp',   icon: 'heart', name: 'جان',    per: '+۸٪ جان' },
+  { key: 'dmg',  icon: 'sword', name: 'دمیج',   per: '+۷٪ دمیج' },
+  { key: 'spd',  icon: 'wind', name: 'سرعت',   per: '+۳٪ سرعت' },
+  { key: 'luck', icon: 'target', name: 'شانس',   per: '+۲٪ بحرانی' }
 ]
 const upCost = (lvl) => Math.round(55 * Math.pow(1.55, lvl))
 
@@ -73,8 +109,9 @@ const COIN_PACKS = Object.freeze([
 const BODY_COLORS = [0xff6b6b, 0x4dabf7, 0x51cf66, 0xffd43b, 0xb197fc, 0xff8fab, 0x63e6be, 0xff922b]
 const HAIR_COLORS = [0x2b2140, 0x8a5a3b, 0xffa94d, 0xffd43b, 0xe64980, 0x63e6be, 0xffffff, 0x6b2242]
 const ACCESSORIES = [
-  { key: 'crown', ic: '👑' }, { key: 'horns', ic: '😈' }, { key: 'band', ic: '🎽' },
-  { key: 'hat', ic: '🎩' }, { key: 'none', ic: '🚫' }
+  { key: 'crown', icon: 'crown', label: 'تاج' }, { key: 'horns', icon: 'horns', label: 'شاخ' },
+  { key: 'band', icon: 'band', label: 'سربند' }, { key: 'hat', icon: 'hat', label: 'کلاه' },
+  { key: 'none', icon: 'remove', label: 'بدون' }
 ]
 
 /* ---------- SVG hero portrait (no emoji dependency) ---------- */
@@ -1388,7 +1425,7 @@ const G = {
   pCrystal: CRYSTAL_HP, eCrystal: CRYSTAL_HP,
   bench: [], placed: [], enemyPlaced: [],
   spins: 4, nudges: 2, spells: { heal: 1, thunder: 1, freeze: 1 },
-  coins: 0, dmgBuff: 1, eDmgBuff: 1,
+  coins: 0, dmgBuff: 1, eDmgBuff: 1, crystalDmg: 1, extraSpin: false,
   timer: 0, combatTime: 0, playerHero: 'blaze', enemyHero: 'volt',
   selected: -1, result: null, riskOpen: false
 }
@@ -1466,7 +1503,8 @@ function updateHUD() {
   $('nudgeBtn').disabled = G.phase !== 'plan' || spinning || G.nudges <= 0
   $('riskBtn').disabled = G.phase !== 'plan' || spinning || !G.riskOpen
   const hero = HERO[G.playerHero]
-  $('pAva').textContent = hero.emoji
+  $('pAva').innerHTML = portrait(G.playerHero, 34)
+  $('eAva').innerHTML = portrait(G.enemyHero, 34)
   $('pName').textContent = hero.name
   for (const k of Object.keys(G.spells)) {
     const el = document.querySelector(`[data-spell="${k}"]`)
@@ -1502,7 +1540,7 @@ function renderBench() {
     const u = UNIT[b.type]
     const icon = Object.values(SYMBOLS).find((s) => s.unit === b.type && s.kind === 'unit')
     return `<div class="chipCard ${G.selected === i ? 'sel' : ''}" data-bench="${i}">
-      ${b.star > 1 ? `<span class="st">${'★'.repeat(b.star)}</span>` : ''}
+      ${b.star > 1 ? `<span class="st" title="رتبه ${fa(b.star)}">${fa(b.star)}</span>` : ''}
       ${icon ? iconSvg(icon.icon) : ''}
       <span style="font-size:8px;line-height:1;opacity:.85">${u.name}</span>
     </div>`
@@ -1520,6 +1558,7 @@ function doSpin() {
   else { G.coins -= 40; }
   spinning = true
   G.riskOpen = false
+  G.lastGain = null
   paidWin = new Set()
   sfx.spin()
   updateHUD()
@@ -1539,53 +1578,89 @@ function doSpin() {
   }, 55)
 }
 
+function snapshotSpinState() {
+  return {
+    bench: G.bench.map((item) => ({ ...item })),
+    coins: G.coins,
+    dmgBuff: G.dmgBuff,
+    spins: G.spins
+  }
+}
+
+function applySpinReward(reward, multiplier = 1) {
+  if (reward.kind === 'unit') {
+    let added = false
+    for (let i = 0; i < multiplier && G.bench.length < MAX_BENCH; i++) {
+      G.bench.push({ type: reward.unitType, star: reward.star })
+      added = true
+    }
+    return added
+  }
+  if (reward.kind === 'coins') G.coins += reward.amount * multiplier
+  else if (reward.kind === 'damage') G.dmgBuff += reward.amount * multiplier
+  else if (reward.kind === 'spins') G.spins += reward.amount * multiplier
+  return true
+}
+
 function settle() {
   const { wins, pairs, winCells, scatter } = evalGrid(grid)
   renderReels(winCells)
-  if (!wins.length) { banner('بدون خط', 'شانس بعدی', 900); updateHUD(); return }
-  sfx.land()
-
-  const before = G.bench.length
-  const gained = []
+  const snapshot = snapshotSpinState()
+  const rewards = []
   const unitCount = {}
-  for (const w of wins) {
-    const def = SYMBOLS[w.sym]
-    if (w.sym === 'joker' || def.kind === 'unit') {
-      const type = w.sym === 'joker' ? 'prism' : def.unit
+
+  for (const win of wins) {
+    const def = SYMBOLS[win.sym]
+    if (win.sym === 'joker' || def.kind === 'unit') {
+      const type = win.sym === 'joker' ? 'prism' : def.unit
       unitCount[type] = (unitCount[type] || 0) + 1
     } else if (def.kind === 'coin') {
-      G.coins += 18; gained.push({ coin: 18 })
+      rewards.push({ kind: 'coins', amount: 18 })
     } else if (def.kind === 'buff') {
-      G.dmgBuff += 0.06; gained.push({ text: 'دمیج +' })
+      rewards.push({ kind: 'damage', amount: 0.06 })
     } else if (def.kind === 'energy') {
-      G.spins += 1; gained.push({ text: '+اسپین' })
+      rewards.push({ kind: 'spins', amount: 1 })
     }
   }
-  for (const type of Object.keys(unitCount)) {
-    const n = unitCount[type]
-    const star = Math.min(3, n)
-    if (G.bench.length < MAX_BENCH) { G.bench.push({ type, star }); gained.push({ type, star }) }
+  for (const [unitType, count] of Object.entries(unitCount)) {
+    rewards.push({ kind: 'unit', unitType, star: Math.min(3, count) })
   }
-  if (pairs.length) { const c = pairs.length * 4; G.coins += c; gained.push({ coin: c }) }
-  if (scatter.coinBonus) { G.coins += scatter.coinBonus; gained.push({ coin: scatter.coinBonus }) }
+  if (pairs.length) rewards.push({ kind: 'coins', amount: pairs.length * 4 })
+  if (scatter.coinBonus) rewards.push({ kind: 'coins', amount: scatter.coinBonus })
+  if (scatter.jackpot) rewards.push({ kind: 'unit', unitType: 'prism', star: 3 })
+
+  const accepted = rewards.filter((reward) => applySpinReward(reward))
+  if (accepted.length) sfx.land()
+
+  const coinTotal = accepted.filter((reward) => reward.kind === 'coins').reduce((sum, reward) => sum + reward.amount, 0)
+  const unitNames = [...new Set(accepted.filter((reward) => reward.kind === 'unit').map((reward) => UNIT[reward.unitType].name))]
+  const rewardSummary = [
+    ...unitNames,
+    coinTotal ? `+${fa(coinTotal)} سکه` : '',
+    accepted.some((reward) => reward.kind === 'damage') ? 'دمیج بیشتر' : '',
+    accepted.some((reward) => reward.kind === 'spins') ? 'اسپین اضافه' : ''
+  ].filter(Boolean).join(' · ')
+
   if (scatter.jackpot) {
-    if (G.bench.length < MAX_BENCH) G.bench.push({ type: 'prism', star: 3 })
-    banner('JACKPOT!', '۴ جوکر — پریزم ★۳', 1900)
+    banner('JACKPOT!', accepted.some((reward) => reward.kind === 'unit' && reward.unitType === 'prism') ? '۴ جوکر — پریزم رتبه ۳' : '۴ جوکر — صف نیروها پر است', 1900)
     sfx.jackpot(); addShake(0.3, 0.5)
   } else if (wins.length >= 3) {
     banner('خط بزرگ!', fa(wins.length) + ' خط برد', 1300); sfx.jackpot()
+  } else if (accepted.length) {
+    banner(wins.length ? 'خط!' : 'پاداش پراکنده', rewardSummary || 'پاداش گرفتی', 1200)
   } else {
-    const names = [...new Set(gained.filter((g) => g.type).map((g) => UNIT[g.type].name))].join(' + ')
-    const coin = gained.reduce((a, g) => a + (g.coin || 0), 0)
-    banner('خط!', names || (coin ? '+' + fa(coin) + ' سکه' : 'پاداش گرفتی'), 1200)
+    banner('بدون پاداش', G.bench.length >= MAX_BENCH ? 'صف نیروها پر است' : 'شانس بعدی', 1000)
   }
-  G.lastGain = { from: before, items: gained }
-  G.riskOpen = true
+
+  G.lastGain = accepted.length ? { snapshot, rewards: accepted } : null
+  G.riskOpen = Boolean(G.lastGain)
   renderBench(); updateHUD()
 }
 
 function nudge() {
   if (G.phase !== 'plan' || G.nudges <= 0 || spinning) return
+  G.riskOpen = false
+  G.lastGain = null
   const col = selectedCol == null ? Math.floor(Math.random() * 3) : selectedCol
   const a = grid[col * 3], b = grid[col * 3 + 1], c = grid[col * 3 + 2]
   grid[col * 3] = c; grid[col * 3 + 1] = a; grid[col * 3 + 2] = b
@@ -1595,11 +1670,9 @@ function nudge() {
   renderReels()
   sfx.land()
   setTimeout(() => {
-    const { wins, winCells, scatter } = evalGrid(grid)
+    const { winCells } = evalGrid(grid)
     renderReels(winCells)
-    if (wins.length) settle()
-    else { updateHUD(); banner('بدون خط', '', 700) }
-    void scatter
+    settle()
   }, 200)
   updateHUD()
 }
@@ -1607,24 +1680,22 @@ function nudge() {
 function risk() {
   if (!G.riskOpen || spinning) return
   G.riskOpen = false
-  const g = G.lastGain
-  if (!g) { updateHUD(); return }
-  const win = Math.random() < 0.55
-  if (win) {
-    for (const it of g.items) {
-      if (it.type && G.bench.length < MAX_BENCH) G.bench.push({ ...it })
-      if (it.coin) G.coins += it.coin
-    }
+  const pending = G.lastGain
+  G.lastGain = null
+  if (!pending) { updateHUD(); return }
+  const won = Math.random() < 0.55
+  if (won) {
+    for (const reward of pending.rewards) applySpinReward(reward)
     banner('RISK برنده!', 'جایزه دو برابر شد', 1400)
     sfx.jackpot(); addShake(0.16, 0.25)
   } else {
-    G.bench.length = Math.min(G.bench.length, g.from)
-    for (const it of g.items) if (it.coin) G.coins -= it.coin
-    G.bench.length = Math.max(0, G.bench.length)
-    banner('RISK باخت', 'جایزه سوخت!', 1200)
+    G.bench = pending.snapshot.bench.map((item) => ({ ...item }))
+    G.coins = pending.snapshot.coins
+    G.dmgBuff = pending.snapshot.dmgBuff
+    G.spins = pending.snapshot.spins
+    banner('RISK باخت', 'پاداش اسپین از دست رفت', 1200)
     beep(150, 0.25, 'sawtooth', 0.05)
   }
-  G.lastGain = null
   renderBench(); updateHUD()
 }
 
@@ -1692,7 +1763,7 @@ function castSpell(kind) {
     }
     banner('صاعقه', 'به همه‌ی دشمنان ۲۶ آسیب', 1100)
   } else if (kind === 'freeze') {
-    for (const u of units) if (u.team === 1 && u.alive) { u.slowT = 6; popText(u.mesh.position, '❄', '#74c0fc', 0.8) }
+    for (const u of units) if (u.team === 1 && u.alive) { u.slowT = 6; popText(u.mesh.position, 'کند', '#74c0fc', 0.8) }
     banner('انجماد', 'دشمنان کند شدند', 1100)
   }
   sfx.spell()
@@ -1739,13 +1810,15 @@ function enterBattleScene() {
 
 function startMatch() {
   G.round = 1; G.pCrystal = CRYSTAL_HP; G.eCrystal = CRYSTAL_HP
-  G.coins = 0; G.dmgBuff = 1; G.eDmgBuff = 1
+  G.coins = 0; G.dmgBuff = 1; G.eDmgBuff = 1; G.crystalDmg = 1
+  G.extraSpin = false
+  G.riskOpen = false; G.lastGain = null
   G.spells = { heal: 1, thunder: 1, freeze: 1 }
   G.playerHero = SAVE.heroId
   G.enemyHero = pick(Object.keys(HERO).filter((k) => k !== G.playerHero))
   enterBattleScene()
   $('battle').classList.add('on')
-  $('eAva').textContent = '👹'
+  $('eAva').innerHTML = portrait(G.enemyHero, 34)
   $('eName').textContent = 'حریف'
   startPlanning()
   // The battle container was hidden at boot, so resize the renderer after revealing it.
@@ -1755,7 +1828,7 @@ function startMatch() {
 function startPlanning() {
   G.phase = 'plan'
   G.timer = PLAN_TIME
-  G.spins = 4; G.nudges = 2
+  G.spins = 4 + (G.extraSpin ? 1 : 0); G.nudges = 2
   G.bench = []; G.selected = -1; G.riskOpen = false; G.lastGain = null
   G.placed = G.placed.filter((p) => p.team === 1)
   for (const u of [...units]) if (u.team === 0) removeUnit(u)
@@ -1846,20 +1919,20 @@ function endRound() {
 }
 
 const MID_UPGRADES = [
-  { ic: '⚡', name: 'اسپین اضافه', desc: 'هر راند ۴ اسپین', apply: () => { G.spins += 1; G.extraSpin = true } },
-  { ic: '⚔️', name: 'تیزی سلاح', desc: 'همه‌ی سربازها +۱۵٪ دمیج', apply: () => { G.dmgBuff += 0.15 } },
-  { ic: '💎', name: 'کریستال مقاوم', desc: 'کریستال تو +۳۵ جان', apply: () => { G.pCrystal = Math.min(CRYSTAL_HP + 60, G.pCrystal + 35) } },
-  { ic: '🃏', name: 'شانس بیشتر', desc: '+۲ ناج', apply: () => { G.nudges += 2 } },
-  { ic: '🪙', name: 'کیسه سکه', desc: '+۶۰ سکه', apply: () => { G.coins += 60 } },
-  { ic: '🩸', name: 'زخم کاری', desc: 'آسیب به کریستال +۲۰٪', apply: () => { G.crystalDmg = (G.crystalDmg || 1) * 1.2 } },
-  { ic: '🔮', name: 'طلسم تازه', desc: 'همه‌ی طلسم‌ها پر می‌شوند', apply: () => { G.spells = { heal: 1, thunder: 1, freeze: 1 } } }
+  { icon: 'bolt', name: 'اسپین اضافه', desc: 'از راند بعد، ۱ اسپین بیشتر', apply: () => { G.extraSpin = true } },
+  { icon: 'sword', name: 'تیزی سلاح', desc: 'همه‌ی سربازها +۱۵٪ دمیج', apply: () => { G.dmgBuff += 0.15 } },
+  { icon: 'gem', name: 'کریستال مقاوم', desc: 'کریستال تو +۳۵ جان', apply: () => { G.pCrystal = Math.min(CRYSTAL_HP + 60, G.pCrystal + 35) } },
+  { icon: 'card', name: 'شانس بیشتر', desc: '+۲ نَج', apply: () => { G.nudges += 2 } },
+  { icon: 'coin', name: 'کیسه سکه', desc: '+۶۰ سکه', apply: () => { G.coins += 60 } },
+  { icon: 'wound', name: 'زخم کاری', desc: 'آسیب به کریستال +۲۰٪', apply: () => { G.crystalDmg = (G.crystalDmg || 1) * 1.2 } },
+  { icon: 'spell', name: 'طلسم تازه', desc: 'همه‌ی طلسم‌ها پر می‌شوند', apply: () => { G.spells = { heal: 1, thunder: 1, freeze: 1 } } }
 ]
 
 function showUpgrades() {
   const cards = [...MID_UPGRADES].sort(() => Math.random() - 0.5).slice(0, 3)
   $('upSub').textContent = 'راند ' + fa(G.round) + ' — یک کارت انتخاب کن'
   $('upCards').innerHTML = cards.map((c, i) =>
-    `<div class="upCard" data-up="${i}"><div class="ic2">${c.ic}</div><b>${c.name}</b><span>${c.desc}</span></div>`).join('')
+    `<div class="upCard" data-up="${i}"><div class="ic2">${uiIcon(c.icon)}</div><b>${c.name}</b><span>${c.desc}</span></div>`).join('')
   $('upCards').querySelectorAll('.upCard').forEach((el) => {
     el.onclick = () => {
       cards[Number(el.dataset.up)].apply()
@@ -1872,7 +1945,7 @@ function showUpgrades() {
 
 function finishMatch() {
   G.phase = 'over'
-  const draw = G.pCrystal === G.eCrystal
+  const draw = Math.abs(G.pCrystal - G.eCrystal) < 0.001
   const win = !draw && (G.eCrystal <= 0 || G.pCrystal > G.eCrystal)
   const rp = draw ? 6 : win ? 25 + Math.min(10, Math.round(Math.abs(G.pCrystal - G.eCrystal) / 25)) : -12
   const coins = win ? 60 : draw ? 30 : 18
@@ -1884,14 +1957,14 @@ function finishMatch() {
   while (SAVE.xp >= SAVE.level * 100) { SAVE.xp -= SAVE.level * 100; SAVE.level++ }
   saveGame()
   $('battle').classList.remove('on')
-  $('resEmoji').textContent = draw ? '🤝' : win ? '🏆' : '💀'
+  $('resultMark').innerHTML = uiIcon(draw ? 'tie' : win ? 'trophy' : 'skull', 'resultIcon')
   $('resTitle').textContent = draw ? 'مساوی' : win ? 'پیروزی!' : 'شکست'
-  $('resSub').textContent = `${win ? '+' : ''}${fa(rp)} RP · 🪙 ${fa(coins)} سکه · کریستال تو ${fa(Math.round(G.pCrystal))} از ${fa(Math.round(G.eCrystal))}`
+  $('resSub').innerHTML = `${win ? '+' : ''}${fa(rp)} RP <span class="resultRewardIcon">${uiIcon('coin')}</span> ${fa(coins)} سکه · کریستال تو ${fa(Math.round(G.pCrystal))} از ${fa(Math.round(G.eCrystal))}`
   $('resList').innerHTML = `
-    <div class="resRow ${win ? 'win' : ''}"><span>${HERO[G.playerHero].emoji} ${HERO[G.playerHero].name}</span><span>${fa(Math.round(G.pCrystal))} از ${fa(CRYSTAL_HP)}</span></div>
-    <div class="resRow"><span>👹 حریف</span><span>${fa(Math.round(G.eCrystal))} از ${fa(CRYSTAL_HP)}</span></div>
-    <div class="resRow"><span>⭐ لول</span><span>${fa(SAVE.level)}</span></div>
-    <div class="resRow"><span>🏅 RP</span><span>${fa(SAVE.rp)}</span></div>`
+    <div class="resRow ${win ? 'win' : ''}"><span class="resultFighter"><span class="resultHeroPortrait">${portrait(G.playerHero, 24)}</span>${HERO[G.playerHero].name}</span><span>${fa(Math.round(G.pCrystal))} از ${fa(CRYSTAL_HP)}</span></div>
+    <div class="resRow"><span class="resultFighter"><span class="resultHeroPortrait">${portrait(G.enemyHero, 24)}</span>حریف</span><span>${fa(Math.round(G.eCrystal))} از ${fa(CRYSTAL_HP)}</span></div>
+    <div class="resRow"><span class="resultLabel">${uiIcon('trophy')} لول</span><span>${fa(SAVE.level)}</span></div>
+    <div class="resRow"><span class="resultLabel">${uiIcon('spark')} RP</span><span>${fa(SAVE.rp)}</span></div>`
   $('resultScreen').classList.add('on')
   if (win) { sfx.win(); confetti() } else beep(160, 0.3, 'sawtooth', 0.05)
   renderHome()
@@ -2193,7 +2266,7 @@ function renderHome() {
     <button class="hCard ${SAVE.heroId === id ? 'sel' : ''}" data-hero="${id}" type="button" aria-pressed="${SAVE.heroId === id}" aria-label="انتخاب ${h.name}">
       <span class="av" aria-hidden="true">${portrait(id, 42)}</span>
       <span class="heroCardCopy"><span class="nm">${h.name}</span><span class="lv">${h.desc}</span></span>
-      <span class="heroCardCheck" aria-hidden="true">${SAVE.heroId === id ? '✓' : ''}</span>
+      <span class="heroCardCheck" aria-hidden="true">${SAVE.heroId === id ? uiIcon('check') : ''}</span>
     </button>`).join('')
   const h = HERO[SAVE.heroId]
   $('hpEmoji').innerHTML = portrait(SAVE.heroId, 42)
@@ -2243,7 +2316,7 @@ function renderStore() {
     return `<article class="coinPack ${pack.featured ? 'recommended' : ''}">
       <span class="packBadge">${pack.badge}</span>
       <div class="packTitle">${pack.title}</div>
-      <div class="packCoins"><span class="coinEmblem" aria-hidden="true">✦</span><b>${fa(pack.coins)}</b></div>
+      <div class="packCoins"><span class="coinEmblem" aria-hidden="true">${uiIcon('coin')}</span><b>${fa(pack.coins)}</b></div>
       <div class="packTotal">${fa(total)} سکه در مجموع</div>
       <div class="packBonus">${pack.bonus ? `+ ${fa(pack.bonus)} سکهٔ هدیه` : 'بستهٔ پایه'}</div>
       <div class="packPrice">قیمت پس از اتصال درگاه</div>
@@ -2375,48 +2448,140 @@ async function joinOnlineRoom() {
   }
 }
 
-function heroCard(id, withStats = true) {
-  const h = HERO[id], st = heroStats(id)
-  const sel = SAVE.heroId === id
-  return `<div class="card" style="padding:12px;min-width:190px;flex:1;${sel ? 'border-color:var(--gold)' : ''}">
-    <div style="display:flex;align-items:center;gap:8px"><div style="font-size:30px">${h.emoji}</div>
-      <div><div style="font-weight:800">${h.name}</div><div style="font-size:11px;color:#c6b3ea">${h.desc}</div></div></div>
-    ${withStats ? `<div style="margin-top:8px;font-size:11.5px;line-height:1.9;color:#d8cbf2">
-      ❤️ جان <b>${fa(st.hp)}</b> · ⚔️ دمیج <b>${fa(st.dmg)}</b><br/>
-      💨 سرعت <b>${fa(st.spd.toFixed(1))}</b> · 🎯 برد <b>${fa(st.range.toFixed(1))}</b><br/>
-      🍀 بحرانی <b>${fa(Math.round(st.crit * 100))}٪</b></div>` : ''}
-    <button class="navBtn" style="margin-top:8px;${sel ? 'background:rgba(255,217,61,.25);border-color:var(--gold)' : ''}" data-pickhero="${id}">
-      ${sel ? '✓ انتخاب‌شده' : 'انتخاب'}</button>
-  </div>`
+let heroPreviewId = SAVE.heroId
+let heroRoleFilter = 'all'
+let heroSearchQuery = ''
+
+function renderHeroDetail() {
+  const id = HERO[heroPreviewId] ? heroPreviewId : SAVE.heroId
+  const hero = HERO[id]
+  const profile = HERO_ROSTER_PROFILE[id]
+  const stats = heroStats(id)
+  const isActive = id === SAVE.heroId
+  const heroIndex = Object.keys(HERO).indexOf(id) + 1
+  const statRows = [
+    { key: 'hp', icon: 'heart', label: 'جان', value: stats.hp, max: 360, text: fa(stats.hp) },
+    { key: 'dmg', icon: 'sword', label: 'دمیج', value: stats.dmg, max: 42, text: fa(stats.dmg) },
+    { key: 'spd', icon: 'wind', label: 'سرعت حرکت', value: stats.spd, max: 3.3, text: fa(stats.spd.toFixed(1)) },
+    { key: 'crit', icon: 'target', label: 'بحرانی', value: stats.crit * 100, max: 22, text: fa(Math.round(stats.crit * 100)) + '٪' }
+  ]
+
+  $('heroDetailAvatar').innerHTML = portrait(id, 176)
+  $('heroDetailRole').textContent = profile.role
+  $('heroDetailName').textContent = hero.name
+  $('heroDetailDesc').textContent = hero.desc
+  $('heroDetailFocus').textContent = profile.focus
+  $('heroDetailNumber').innerHTML = `${fa(String(heroIndex).padStart(2, '0'))}<span>/${fa(String(Object.keys(HERO).length).padStart(2, '0'))}</span>`
+  $('heroInfoPanel').style.setProperty('--hero-accent', profile.accent)
+  $('heroActivePill').classList.toggle('isPreview', !isActive)
+  $('heroActivePill').innerHTML = `<i></i>${isActive ? 'قهرمان فعال' : 'پیش‌نمایش'}`
+  $('heroConfirmBtn').disabled = isActive
+  $('heroConfirmLabel').textContent = isActive ? 'قهرمان فعال' : 'انتخاب برای نبرد'
+  $('heroConfirmHint').textContent = isActive ? 'برای نبرد بعدی آماده است' : 'این قهرمان را فعال کن'
+  $('heroSelectionNote').textContent = isActive ? 'آمار با ارتقاهای ذخیره‌شده محاسبه شده است.' : 'پس از انتخاب، قهرمان در لابی و نبرد بعدی عوض می‌شود.'
+  $('heroCombatStats').innerHTML = statRows.map((stat) => `
+    <div class="heroStatItem" data-stat="${stat.key}">
+      <span class="heroStatIcon" aria-hidden="true">${uiIcon(stat.icon)}</span>
+      <span class="heroStatCopy"><b>${stat.label}</b><small>${stat.text}</small></span>
+      <span class="heroStatBar" aria-hidden="true"><i style="width:${Math.round(clamp(stat.value / stat.max, 0, 1) * 100)}%"></i></span>
+    </div>`).join('')
+}
+
+function renderHeroGrid() {
+  const query = heroSearchQuery.trim().toLocaleLowerCase()
+  const visibleHeroes = Object.keys(HERO).filter((id) => {
+    const hero = HERO[id]
+    const profile = HERO_ROSTER_PROFILE[id]
+    const matchesRole = heroRoleFilter === 'all' || profile.filter === heroRoleFilter
+    const searchText = `${hero.name} ${hero.desc} ${profile.role} ${profile.focus}`.toLocaleLowerCase()
+    return matchesRole && (!query || searchText.includes(query))
+  })
+  $('heroVisibleCount').textContent = fa(String(visibleHeroes.length).padStart(2, '0'))
+  $('heroRosterCount').textContent = fa(String(Object.keys(HERO).length).padStart(2, '0'))
+  $('heroList').innerHTML = visibleHeroes.length ? visibleHeroes.map((id) => {
+    const hero = HERO[id]
+    const profile = HERO_ROSTER_PROFILE[id]
+    const stats = heroStats(id)
+    const preview = heroPreviewId === id
+    const active = SAVE.heroId === id
+    return `<button class="heroRosterCard ${preview ? 'isPreview' : ''} ${active ? 'isActive' : ''}" type="button"
+      data-pickhero="${id}" aria-pressed="${preview}" style="--hero-accent:${profile.accent}">
+      <span class="heroCardMeta"><span class="heroCardRole"><i>${uiIcon(profile.icon)}</i>${profile.role}</span><span class="heroCardActive">${active ? 'فعال' : ''}</span></span>
+      <span class="heroCardPortrait"><span class="heroCardPortraitHalo"></span><span class="heroCardPortraitFace">${portrait(id, 112)}</span><i class="heroCardCorner heroCardCornerTl"></i><i class="heroCardCorner heroCardCornerBr"></i></span>
+      <span class="heroCardInfo"><span class="heroCardName">${hero.name}</span><span class="heroCardDesc">${hero.desc}</span></span>
+      <span class="heroCardStatline"><span>${uiIcon('heart')} ${fa(stats.hp)}</span><i></i><span>${uiIcon('sword')} ${fa(stats.dmg)}</span></span>
+      <span class="heroCardSelectMark" aria-hidden="true">${uiIcon('check')}</span>
+    </button>`
+  }).join('') : `<div class="heroRosterEmpty"><span aria-hidden="true">${uiIcon('search')}</span><b>قهرمانی پیدا نشد</b><small>عبارت جست‌وجو یا فیلتر را تغییر بده.</small></div>`
 }
 
 function renderHeroes() {
-  $('heroList').innerHTML = Object.keys(HERO).map((id) => heroCard(id)).join('')
-  $('heroList').querySelectorAll('[data-pickhero]').forEach((el) => {
-    el.onclick = () => { SAVE.heroId = el.dataset.pickhero; saveGame(); renderHeroes(); renderHome() }
+  heroPreviewId = SAVE.heroId
+  heroRoleFilter = 'all'
+  heroSearchQuery = ''
+  $('heroSearch').value = ''
+  $('heroRoleFilters').querySelectorAll('[data-role-filter]').forEach((button) => {
+    const active = button.dataset.roleFilter === 'all'
+    button.classList.toggle('isActive', active)
+    button.setAttribute('aria-pressed', String(active))
   })
+  renderHeroDetail()
+  renderHeroGrid()
+}
+
+function updateHeroPreview(id) {
+  if (!HERO[id] || heroPreviewId === id) return
+  heroPreviewId = id
+  renderHeroDetail()
+  $('heroList').querySelectorAll('[data-pickhero]').forEach((button) => {
+    const active = button.dataset.pickhero === id
+    button.classList.toggle('isPreview', active)
+    button.setAttribute('aria-pressed', String(active))
+  })
+  refreshLobbyShowcase(id)
+  sfx.click()
+}
+
+function restoreHeroPreview() {
+  heroPreviewId = SAVE.heroId
+  renderHeroDetail()
+  $('heroList').querySelectorAll('[data-pickhero]').forEach((button) => {
+    const active = button.dataset.pickhero === heroPreviewId
+    button.classList.toggle('isPreview', active)
+    button.setAttribute('aria-pressed', String(active))
+  })
+  refreshLobbyShowcase(SAVE.heroId)
+}
+
+function confirmHeroPreview() {
+  if (!HERO[heroPreviewId] || heroPreviewId === SAVE.heroId) return
+  SAVE.heroId = heroPreviewId
+  saveGame()
+  renderHome()
+  $('heroScreen').classList.remove('on')
+  sfx.click()
 }
 
 function renderUpgrade() {
   $('upCoins').textContent = fa(SAVE.coins)
   $('upgHeroPick').innerHTML = Object.entries(HERO).map(([id, h]) =>
-    `<button class="opt ${SAVE.heroId === id ? 'sel' : ''}" data-uphero="${id}">${h.emoji} ${h.name}</button>`).join('')
+    `<button class="opt ${SAVE.heroId === id ? 'sel' : ''}" data-uphero="${id}"><span class="optPortrait">${portrait(id, 24)}</span>${h.name}</button>`).join('')
   $('upgHeroPick').querySelectorAll('[data-uphero]').forEach((el) => {
     el.onclick = () => { SAVE.heroId = el.dataset.uphero; saveGame(); renderUpgrade() }
   })
   const up = SAVE.heroes[SAVE.heroId].up
   const st = heroStats(SAVE.heroId)
   const sum = $('upgSum')
-  if (sum) sum.innerHTML = `<span>❤️ ${fa(st.hp)}</span><span>⚔️ ${fa(st.dmg)}</span><span>💨 ${fa(st.spd.toFixed(1))}</span><span>🍀 ${fa(Math.round(st.crit * 100))}٪</span>`
+  if (sum) sum.innerHTML = `<span>${uiIcon('heart')} ${fa(st.hp)}</span><span>${uiIcon('sword')} ${fa(st.dmg)}</span><span>${uiIcon('wind')} ${fa(st.spd.toFixed(1))}</span><span>${uiIcon('target')} ${fa(Math.round(st.crit * 100))}٪</span>`
   $('tracks').innerHTML = TRACKS.map((t) => {
     const lvl = up[t.key]
     const cost = upCost(lvl)
     const maxed = lvl >= UPGRADE_MAX
     return `<div class="track">
-      <div class="tt"><span>${t.ic} ${t.name} <small style="color:#c6b3ea">Lv ${fa(lvl)}</small></span><span style="color:#c6b3ea;font-size:11px">${t.per}</span></div>
+      <div class="tt"><span class="trackName">${uiIcon(t.icon)} ${t.name} <small style="color:#c6b3ea">Lv ${fa(lvl)}</small></span><span style="color:#c6b3ea;font-size:11px">${t.per}</span></div>
       <div class="pips">${Array.from({ length: UPGRADE_MAX }, (_, i) => `<div class="pip ${i < lvl ? 'on' : ''}"></div>`).join('')}</div>
       <button class="upBtn" ${maxed || SAVE.coins < cost ? 'disabled' : ''} data-up="${t.key}">
-        ${maxed ? 'حداکثر' : `ارتقا · 🪙 ${fa(cost)}`}</button>
+        ${maxed ? 'حداکثر' : `ارتقا · ${uiIcon('coin')} ${fa(cost)}`}</button>
     </div>`
   }).join('')
   $('tracks').querySelectorAll('[data-up]').forEach((el) => {
@@ -2434,7 +2599,7 @@ function renderUpgrade() {
 
 function renderCustom() {
   $('custHeroPick').innerHTML = Object.entries(HERO).map(([id, h]) =>
-    `<button class="opt ${SAVE.heroId === id ? 'sel' : ''}" data-custhero="${id}">${h.emoji} ${h.name}</button>`).join('')
+    `<button class="opt ${SAVE.heroId === id ? 'sel' : ''}" data-custhero="${id}"><span class="optPortrait">${portrait(id, 24)}</span>${h.name}</button>`).join('')
   $('custHeroPick').querySelectorAll('[data-custhero]').forEach((el) => {
     el.onclick = () => { SAVE.heroId = el.dataset.custhero; saveGame(); renderCustom(); renderHome() }
   })
@@ -2445,7 +2610,7 @@ function renderCustom() {
   $('swHair').innerHTML = HAIR_COLORS.map((c) =>
     `<button class="sw ${skin.hair === c ? 'sel' : ''}" style="background:${hex(c)}" data-hair="${c}"></button>`).join('')
   $('swAcc').innerHTML = ACCESSORIES.map((a) =>
-    `<button class="opt ${skin.acc === a.key ? 'sel' : ''}" data-acc="${a.key}">${a.ic}</button>`).join('')
+    `<button class="opt accessoryOpt ${skin.acc === a.key ? 'sel' : ''}" type="button" data-acc="${a.key}" aria-label="${a.label}" title="${a.label}">${uiIcon(a.icon, 'accessoryGlyph')}<span>${a.label}</span></button>`).join('')
   $('swBody').querySelectorAll('[data-body]').forEach((el) => {
     el.onclick = () => { skin.body = Number(el.dataset.body); saveGame(); renderCustom() }
   })
@@ -2521,13 +2686,38 @@ $('roomCode').addEventListener('input', (event) => {
   input.value = input.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12)
   input.setSelectionRange(start, start)
 })
+$('heroList').addEventListener('click', (event) => {
+  const card = event.target.closest('[data-pickhero]')
+  if (card) updateHeroPreview(card.dataset.pickhero)
+})
+$('heroRoleFilters').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-role-filter]')
+  if (!button || button.classList.contains('isActive')) return
+  heroRoleFilter = button.dataset.roleFilter
+  $('heroRoleFilters').querySelectorAll('[data-role-filter]').forEach((item) => {
+    const active = item === button
+    item.classList.toggle('isActive', active)
+    item.setAttribute('aria-pressed', String(active))
+  })
+  renderHeroGrid()
+  sfx.click()
+})
+$('heroSearch').addEventListener('input', (event) => {
+  heroSearchQuery = event.target.value
+  renderHeroGrid()
+})
+$('heroConfirmBtn').onclick = confirmHeroPreview
 $('navHeroes').onclick = () => { renderHeroes(); $('heroScreen').classList.add('on') }
 $('navUpg').onclick = () => { renderUpgrade(); $('upgScreen').classList.add('on') }
 $('navStore').onclick = () => { renderStore(); $('storeScreen').classList.add('on') }
 $('navCustom').onclick = () => { renderCustom(); $('customScreen').classList.add('on') }
 $('navHow').onclick = () => $('howScreen').classList.add('on')
 document.querySelectorAll('[data-close]').forEach((el) => {
-  el.onclick = (e) => e.target.closest('.screen').classList.remove('on')
+  el.onclick = (event) => {
+    const screen = event.target.closest('.screen')
+    if (screen?.id === 'heroScreen') restoreHeroPreview()
+    screen?.classList.remove('on')
+  }
 })
 $('againBtn').onclick = () => { $('resultScreen').classList.remove('on'); startMatch() }
 $('homeBtn').onclick = () => {
@@ -2551,12 +2741,13 @@ function resetToMenu() {
 
 addEventListener('keydown', (e) => {
   const target = e.target
-  if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return
   if (e.code === 'Escape') {
     const openScreen = [...document.querySelectorAll('.screen.on')].find((screen) => screen.id !== 'homeScreen')
+    if (openScreen?.id === 'heroScreen') restoreHeroPreview()
     if (openScreen) openScreen.classList.remove('on')
     return
   }
+  if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return
   if (G.phase === 'menu' || document.querySelector('.screen.on:not(#homeScreen)')) return
   if (e.code === 'Space') { e.preventDefault(); doSpin() }
   if (e.code === 'Enter') ready()

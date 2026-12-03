@@ -393,7 +393,7 @@ h1,#logo{letter-spacing:-.5px}
   <aside id="cab" aria-label="پنل اسلات و کنترل نبرد">
     <div class="cabTop cabHead">
       <div class="brandLockup">
-        <div class="gem" aria-hidden="true">✦</div>
+        <div class="gem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 4 14 0 3 5-10 12L2 9zM2 9h20M9 4 7 9m8-5 2 5m-8 0 3 12 3-12"/></svg></div>
         <div class="brandText"><div class="cabEyebrow">TACTICAL ARENA</div><div class="cabTitle">SlotBrawl</div></div>
       </div>
       <div class="cabMeta">
@@ -445,7 +445,7 @@ h1,#logo{letter-spacing:-.5px}
     <div id="app"></div>
     <div id="hud" aria-label="وضعیت نبرد">
       <div class="side me">
-        <div class="ava" id="pAva">🙂</div>
+        <div class="ava" id="pAva" aria-label="قهرمان بازیکن"></div>
         <div style="flex:1;min-width:0">
           <div class="row"><span id="pName">Blaze</span><span id="pCry">۱۰۰٪</span></div>
           <div class="cbar"><i id="pBar"></i></div>
@@ -453,7 +453,7 @@ h1,#logo{letter-spacing:-.5px}
       </div>
       <div id="timerWrap" aria-label="زمان باقی‌مانده"><span id="timerLabel">۰:۳۵</span><i id="timerFill"></i></div>
       <div class="side foe">
-        <div class="ava" id="eAva">👹</div>
+        <div class="ava" id="eAva" aria-label="قهرمان حریف"></div>
         <div style="flex:1;min-width:0">
           <div class="row"><span id="eName">حریف</span><span id="eCry">۱۰۰٪</span></div>
           <div class="cbar"><i id="eBar"></i></div>
@@ -563,12 +563,12 @@ h1,#logo{letter-spacing:-.5px}
   <section class="gameModal storeModal" aria-label="فروشگاه سکه">
     <header class="gameModalHead">
       <div><span class="modalEyebrow">THE COIN VAULT / SHOP</span><h2>فروشگاه</h2><p>بسته‌های سکه آماده‌اند؛ خرید واقعی تا اتصال درگاه غیرفعال است.</p></div>
-      <div class="storeWallet"><span class="coinEmblem" aria-hidden="true">✦</span><span><small>موجودی تو</small><b id="storeCoinBalance">۰</b></span></div>
-      <button class="xBtn" type="button" data-close aria-label="بستن">✕</button>
+      <div class="storeWallet"><span class="coinEmblem" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.9-1.2-3.5-1.2-1.9 0-3.2.9-3.2 2.2s1.2 2 3.2 2.4 3.2 1.1 3.2 2.5-1.3 2.4-3.2 2.4c-1.6 0-2.9-.5-3.8-1.5M12 5.5v13"/></svg></span><span><small>موجودی تو</small><b id="storeCoinBalance">۰</b></span></div>
+      <button class="xBtn" type="button" data-close aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
-    <div class="storeFeature"><span class="storeFeatureGlyph" aria-hidden="true">◈</span><span><small>UPGRADE CURRENCY</small><b>سکهٔ آرنا</b><em>برای ارتقاها و اسپین‌های بیشتر</em></span><span class="storeProviderState" id="storeProviderState"><i></i> درگاه وصل نیست</span></div>
+    <div class="storeFeature"><span class="storeFeatureGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 4 14 0 3 5-10 12L2 9zM2 9h20M9 4 7 9m8-5 2 5m-8 0 3 12 3-12"/></svg></span><span><small>UPGRADE CURRENCY</small><b>سکهٔ آرنا</b><em>برای ارتقاها و اسپین‌های بیشتر</em></span><span class="storeProviderState" id="storeProviderState"><i></i> درگاه وصل نیست</span></div>
     <div class="storePacks" id="storePacks"></div>
-    <footer class="gameModalFoot"><span class="secureMark" aria-hidden="true">◆</span><span>این نسخه هیچ پرداختی انجام نمی‌دهد. اتصال درگاه و تأیید خرید باید از سرور انجام شود.</span></footer>
+    <footer class="gameModalFoot"><span class="secureMark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 5v6.3c0 4.5-3.3 8.3-8 10.2-4.7-1.9-8-5.7-8-10.2V5z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span>این نسخه هیچ پرداختی انجام نمی‌دهد. اتصال درگاه و تأیید خرید باید از سرور انجام شود.</span></footer>
   </section>
 </div>
 
@@ -578,12 +578,12 @@ h1,#logo{letter-spacing:-.5px}
     <header class="gameModalHead">
       <div><span class="modalEyebrow">ARENA NETWORK / PVP</span><h2>نبرد آنلاین</h2><p>با دوستت اتاق بساز یا برای حریف جست‌وجو کن.</p></div>
       <div class="onlineStatus" id="onlineStatus"><i></i><span id="onlineStatusText">سرور آنلاین وصل نشده</span></div>
-      <button class="xBtn" type="button" data-close aria-label="بستن">✕</button>
+      <button class="xBtn" type="button" data-close aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
     <div class="onlineContent">
       <button class="onlineModeCard quickMode" id="quickMatchBtn" type="button">
         <span class="modeGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg></span>
-        <span><small>QUICK MATCH</small><b id="quickMatchLabel">جست‌وجوی حریف</b><em id="quickMatchHint">ورود به صف بازی آنلاین</em></span><span class="modeArrow" aria-hidden="true">←</span>
+        <span><small>QUICK MATCH</small><b id="quickMatchLabel">جست‌وجوی حریف</b><em id="quickMatchHint">ورود به صف بازی آنلاین</em></span><span class="modeArrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></svg></span>
       </button>
       <div class="privateRoomCard">
         <span class="modeGlyph privateGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 9h8M8 13h4M15 15h1"/></svg></span>
@@ -591,24 +591,87 @@ h1,#logo{letter-spacing:-.5px}
         <div class="roomControls"><input id="roomCode" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="کد اتاق" aria-label="کد اتاق"><button id="joinRoomBtn" type="button">پیوستن</button><button id="createRoomBtn" type="button">ساخت اتاق</button></div>
       </div>
     </div>
-    <footer class="gameModalFoot"><span class="secureMark" aria-hidden="true">◇</span><span>برای بازی زنده باید سرور WebSocket در تنظیمات پروژه وصل شود؛ Pages فقط رابط بازی را میزبانی می‌کند.</span></footer>
+    <footer class="gameModalFoot"><span class="secureMark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 5v6.3c0 4.5-3.3 8.3-8 10.2-4.7-1.9-8-5.7-8-10.2V5z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span>برای بازی زنده باید سرور WebSocket در تنظیمات پروژه وصل شود؛ Pages فقط رابط بازی را میزبانی می‌کند.</span></footer>
   </section>
 </div>
 
-<!-- ============ HEROES ============ -->
-<div class="screen" id="heroScreen">
-  <div class="panelWrap card">
-    <div class="pHead"><div><div class="pTitle">قهرمان‌ها</div><div class="pSub">یکی را برای دوئل انتخاب کن</div></div>
-      <button class="xBtn" data-close>✕</button></div>
-    <div class="pBody"><div id="heroList" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
-  </div>
+<!-- ============ HERO ROSTER ============ -->
+<div class="screen" id="heroScreen" role="dialog" aria-modal="true" aria-labelledby="heroScreenTitle">
+  <section class="heroRosterShell">
+    <header class="heroRosterHeader">
+      <button class="heroRosterBack" type="button" data-close aria-label="بازگشت به لابی">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg><span>لابی</span>
+      </button>
+      <div class="heroRosterHeading">
+        <span class="heroRosterEyebrow"><i></i> WAR ROOM <b>/</b> FIGHTER DATABASE</span>
+        <h2 id="heroScreenTitle">فهرست قهرمان‌ها</h2>
+        <p>جنگجوی خود را بررسی کن و برای نبرد بعدی آماده‌اش کن.</p>
+      </div>
+      <div class="heroRosterCount" aria-label="تعداد قهرمانان در دسترس">
+        <span class="rosterCountGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.2a5.5 5.5 0 0 1 11 0V20zM17 7a2.5 2.5 0 0 1 0 5m1 2a4 4 0 0 1 2.5 3.7V20"/></svg></span>
+        <span><small>آمادهٔ نبرد</small><b id="heroRosterCount">۰۳</b></span>
+      </div>
+    </header>
+
+    <div class="heroRosterContent">
+      <section class="heroInfoPanel" id="heroInfoPanel" aria-label="جزئیات قهرمان انتخاب‌شده">
+        <div class="heroInfoTopline"><span class="heroInfoEyebrow">FIGHTER PROFILE <i></i> 01</span><span class="heroInfoActive" id="heroActivePill"><i></i> قهرمان فعال</span></div>
+        <div class="heroFigureStage" aria-hidden="true">
+          <span class="heroFigureOrbit heroOrbitOuter"></span><span class="heroFigureOrbit heroOrbitInner"></span>
+          <span class="heroFigureFloor"></span><span class="heroFigureAvatar" id="heroDetailAvatar"></span>
+          <span class="heroFigureCorner heroCornerTl"></span><span class="heroFigureCorner heroCornerBr"></span>
+          <span class="heroFigureSignature">SB <i>/</i> 01</span>
+        </div>
+        <div class="heroInfoIdentity">
+          <div class="heroInfoNameBlock"><span class="heroRoleBadge" id="heroDetailRole">مهاجم</span><h3 id="heroDetailName">Blaze</h3><p id="heroDetailDesc">دمیج بالا</p><span class="heroFocusLine" id="heroDetailFocus">بیشترین دمیج پایه</span></div>
+          <span class="heroInfoHeroNumber" id="heroDetailNumber">01<span>/03</span></span>
+        </div>
+        <div class="heroStatGrid" id="heroCombatStats" aria-label="آمار نبرد"></div>
+        <div class="heroInfoActionRow">
+          <button class="heroConfirmBtn" id="heroConfirmBtn" type="button">
+            <span class="heroConfirmIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/></svg></span>
+            <span class="heroConfirmCopy"><b id="heroConfirmLabel">انتخاب برای نبرد</b><small id="heroConfirmHint">برای نبرد بعدی فعالش کن</small></span>
+            <svg class="heroConfirmArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+          </button>
+          <span class="heroRosterNote" id="heroSelectionNote">انتخابت فقط برای نبرد بعدی ذخیره می‌شود.</span>
+        </div>
+      </section>
+
+      <section class="heroCollectionPanel" aria-label="فهرست قابل انتخاب قهرمان‌ها">
+        <div class="heroCollectionHeader">
+          <div><span class="heroCollectionEyebrow">AVAILABLE FIGHTERS</span><h3>جنگجویان آرنا</h3><p>با توجه به سبک نبردت یک قهرمان بردار.</p></div>
+          <span class="heroCollectionAvailability"><i></i><b id="heroVisibleCount">۰۳</b><small>در دسترس</small></span>
+        </div>
+        <div class="heroRosterTools">
+          <div class="heroRoleFilters" id="heroRoleFilters" role="group" aria-label="فیلتر نقش قهرمان">
+            <button type="button" class="isActive" data-role-filter="all" aria-pressed="true">همه <i>۰۳</i></button>
+            <button type="button" data-role-filter="assault" aria-pressed="false">هجومی</button>
+            <button type="button" data-role-filter="speed" aria-pressed="false">پیشتاز</button>
+            <button type="button" data-role-filter="defense" aria-pressed="false">نگهبان</button>
+          </div>
+          <label class="heroSearchBox">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="heroSearch" type="search" placeholder="جست‌وجوی قهرمان" autocomplete="off" aria-label="جست‌وجوی قهرمان">
+          </label>
+        </div>
+        <div id="heroList" class="heroRosterGrid" role="group" aria-label="قهرمان‌ها"></div>
+        <div class="heroCollectionFooter"><span><i></i> LOCAL FIGHTER ROSTER</span><span>آمار با ارتقاهای ذخیره‌شده به‌روز می‌شود.</span></div>
+      </section>
+    </div>
+
+    <footer class="heroRosterFooter">
+      <span class="heroRosterFooterSignal"><i></i> پروفایل محلی <b>آماده</b></span>
+      <span class="heroRosterFooterNote">هیچ قهرمان قفل‌شده‌ای در این نسخه نمایش داده نمی‌شود.</span>
+      <span class="heroRosterFooterKey"><kbd>ESC</kbd> بازگشت به آرنا</span>
+    </footer>
+  </section>
 </div>
 
 <!-- ============ UPGRADE ============ -->
 <div class="screen" id="upgScreen">
   <div class="panelWrap card">
     <div class="pHead"><div><div class="pTitle">ارتقای قهرمان</div><div class="pSub">با سکه آمار قهرمان را بالا ببر</div></div>
-      <div style="display:flex;gap:8px;align-items:center"><div class="chip">🪙 <b id="upCoins">۰</b></div><button class="xBtn" data-close>✕</button></div></div>
+      <div style="display:flex;gap:8px;align-items:center"><div class="chip"><svg class="inlineCurrencyIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.9-1.2-3.5-1.2-1.9 0-3.2.9-3.2 2.2s1.2 2 3.2 2.4 3.2 1.1 3.2 2.5-1.3 2.4-3.2 2.4c-1.6 0-2.9-.5-3.8-1.5M12 5.5v13"/></svg><b id="upCoins">۰</b></div><button class="xBtn" type="button" data-close aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
     <div class="pBody"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div id="upgHeroPick" style="display:flex;gap:8px"></div><div id="upgSum" style="display:flex;gap:12px;font-size:12px;color:#d8cbf2;margin-inline-start:auto"></div></div><div class="tracks" id="tracks"></div></div>
   </div>
 </div>
@@ -616,8 +679,8 @@ h1,#logo{letter-spacing:-.5px}
 <!-- ============ CUSTOMIZATION ============ -->
 <div class="screen" id="customScreen">
   <div class="panelWrap card">
-    <div class="pHead"><div><div class="pTitle">شخصی‌سازی</div><div class="pSub">رنگ بدن، مو و تاج قهرمان</div></div>
-      <button class="xBtn" data-close>✕</button></div>
+    <div class="pHead"><div><div class="pTitle">شخصی‌سازی</div><div class="pSub">رنگ بدن، مو و پوشش سر قهرمان</div></div>
+      <button class="xBtn" type="button" data-close aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <div class="pBody"><div id="custHeroPick" style="display:flex;gap:8px"></div>
       <div class="secTitle">رنگ بدن</div><div class="swatches" id="swBody"></div>
       <div class="secTitle">رنگ مو</div><div class="swatches" id="swHair"></div>
@@ -629,16 +692,16 @@ h1,#logo{letter-spacing:-.5px}
 <!-- ============ HOW ============ -->
 <div class="screen" id="howScreen">
   <div class="panelWrap card" style="max-width:640px">
-    <div class="pHead"><div class="pTitle">راهنمای بازی</div><button class="xBtn" data-close>✕</button></div>
-    <div class="pBody" style="font-size:12.5px;line-height:2;color:#ded2f5">
-      <div>🎰 هر راند ۳ اسپین داری. ۵ قرقره × ۳ ردیف، ۱۴ خط برد.</div>
-      <div>✨ ۳ تا ۵ نماد هم‌شکل در خط = سرباز؛ ۴تا = ★۲ و ۵تا = ★۳ (قوی‌تر).</div>
-      <div>🃏 جوکر هر نمادی را جایگزین می‌کند. ۳ جوکر پراکنده = JACKPOT (پریزم ★۳).</div>
-      <div>🪙 ۳ سکه پراکنده = ۶۰ سکه. ⭐ ستاره = +دمیج، 🧪 معجون = انرژی.</div>
-      <div>🎲 دکمه‌ی RISK: شانس ۵۵٪ برای دو برابر کردن جایزه — یا از دست دادنش!</div>
-      <div>👆 کارت سرباز را بزن، بعد روی خانه‌ی تخته بزن. کارت چیده‌شده را بزن تا برگردد.</div>
-      <div>🔮 سه طلسم داری: درمان، صاعقه، انجماد — یک‌بار در هر نبرد.</div>
-      <div>⚔️ با «آماده» نبرد شروع می‌شود؛ کریستال حریف را بشکن یا سالم‌تر بمان.</div>
+    <div class="pHead"><div class="pTitle">راهنمای بازی</div><button class="xBtn" type="button" data-close aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="pBody howGuideList">
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m6-16v16M3 9h18m-18 6h18"/></svg></span><span>هر راند ۴ اسپین داری. شبکهٔ اسلات ۳×۳ با ۸ خط پرداخت است.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><path d="m5 4 15 15m-6-15 6 6m-3-4 3-3M4 20l5-5m-4-3 7 7"/></svg></span><span>سه نماد هم‌شکل در یک خط، نیرو می‌دهد؛ چند خط هم‌نوع، رتبهٔ نیروی تازه را بالاتر می‌برد. جفت‌ها سکه می‌دهند.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="14" height="18" rx="2" transform="rotate(-7 4 3)"/><path d="m14 9 2 2 2-2m-4 5h4"/></svg></span><span>جوکر جای هر نمادی را می‌گیرد. چهار جوکر در شبکه جایزهٔ ویژهٔ پریزم رتبهٔ ۳ می‌دهد.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.9-1.2-3.5-1.2-1.9 0-3.2.9-3.2 2.2s1.2 2 3.2 2.4 3.2 1.1 3.2 2.5-1.3 2.4-3.2 2.4c-1.6 0-2.9-.5-3.8-1.5M12 5.5v13"/></svg></span><span>سه یا چند سکهٔ پراکنده پاداش سکه می‌دهد؛ نماد نیرو ستاره‌ای دمیج را زیاد می‌کند و معجون اسپین می‌دهد.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 2v3m10 7h-3M12 22v-3M2 12h3"/><circle cx="12" cy="12" r="3"/></svg></span><span>ریسک پس از پاداش اسپین، با شانس ۵۵٪ آن را دوبرابر می‌کند؛ در غیر این صورت همان پاداش را از دست می‌دهی.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"/></svg></span><span>یک کارت نیرو را انتخاب کن و خانه‌ای از زمین را بزن. برای برداشتن نیروی چیده‌شده، خانه‌اش را دوباره انتخاب کن.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><path d="M4 10h3l4-4v12l-4-4H4zM15 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/></svg></span><span>سه طلسم درمان، صاعقه و انجماد داری؛ هرکدام یک‌بار در هر نبرد قابل استفاده است.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 5v6.3c0 4.5-3.3 8.3-8 10.2-4.7-1.9-8-5.7-8-10.2V5z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span>با «آماده» نیروها می‌جنگند؛ کریستال حریف را بشکن یا در پایان زمان، کریستالت را سالم‌تر نگه دار.</span></div>
     </div>
   </div>
 </div>
@@ -655,11 +718,11 @@ h1,#logo{letter-spacing:-.5px}
 <!-- ============ RESULT ============ -->
 <div class="screen" id="resultScreen">
   <div class="card" id="resCard">
-    <div id="resEmoji">🏆</div>
+    <div id="resultMark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v4m-4 3h8m-7-3h6"/></svg></div>
     <div id="resTitle">پیروزی!</div>
     <div id="resSub"></div>
     <div class="resList" id="resList"></div>
-    <div class="resBtns"><button id="againBtn">🔄 بعدی</button><button id="homeBtn">خانه</button></div>
+    <div class="resBtns"><button id="againBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m9-2a7 7 0 0 0-12-2L4 9m16 6-2 1a7 7 0 0 1-12-2"/></svg><span>نبرد بعدی</span></button><button id="homeBtn">خانه</button></div>
   </div>
 </div>
 
