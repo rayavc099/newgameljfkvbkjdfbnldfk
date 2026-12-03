@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize a TripoSR GLB for SlotBrawl's Y-up arena scale."""
+"""Normalize a TripoSR GLB to a standing, Y-up SlotBrawl character."""
 from __future__ import annotations
 
 import argparse
@@ -28,6 +28,9 @@ def main() -> None:
     # Match the orientation used by TripoSR's official Gradio demo.
     mesh.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
     mesh.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
+    # For TripoSR's inferred chibi pose, the head-to-foot axis lies along Z
+    # after the demo conversion; this quarter-turn makes it Y-up in the game.
+    mesh.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
     mesh.remove_unreferenced_vertices()
 
     extents = mesh.bounds[1] - mesh.bounds[0]

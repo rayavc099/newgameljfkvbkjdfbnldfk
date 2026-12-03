@@ -136,7 +136,7 @@ jobs:
               --device cpu \
               --no-remove-bg \
               --chunk-size 2048 \
-              --mc-resolution 192 \
+              --mc-resolution 256 \
               --model-save-format glb \
               --output-dir "$output_dir" >"$log" 2>&1; then
               cat "$log"

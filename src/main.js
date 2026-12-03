@@ -344,9 +344,10 @@ function buildCrystal(team) {
 }
 
 /* =========================================================
-   REAL CHARACTER MODELS — KayKit Adventurers (CC0, github.com/KayKit-Game-Assets)
+   REAL CHARACTER MODELS — KayKit Adventurers + generated TripoSR Blaze
    ========================================================= */
 const MODEL_FILES = {
+  blaze: './models/generated/blaze-reference.glb',
   knight: './models/Knight.glb',
   barbarian: './models/Barbarian.glb',
   mage: './models/Mage.glb',
@@ -391,9 +392,12 @@ function instantiateModel(key, team, tintStrength = 0.3) {
       }
     }
   })
-  const mixer = new THREE.AnimationMixer(root)
+  const animations = src.animations || []
+  const mixer = animations.length ? new THREE.AnimationMixer(root) : null
   const actions = {}
-  for (const clip of src.animations) actions[clip.name] = mixer.clipAction(clip)
+  if (mixer) {
+    for (const clip of animations) actions[clip.name] = mixer.clipAction(clip)
+  }
   return { root, mixer, actions, current: null }
 }
 
@@ -502,7 +506,8 @@ const UNIT_MODEL = {
   prism:  { key: 'barbarian', walk: 'Walking_A', idle: '2H_Melee_Idle', attack: '2H_Melee_Attack_Chop' }
 }
 const HERO_MODEL = {
-  blaze:  { key: 'barbarian', walk: 'Running_A', idle: '2H_Melee_Idle', attack: '2H_Melee_Attack_Spin' },
+  // TripoSR Blaze is unrigged, so it uses the unit's positional motion only.
+  blaze:  { key: 'blaze', scale: 0.90, walk: '', idle: '', attack: '' },
   volt:   { key: 'rogue',     walk: 'Running_A', idle: 'Idle', attack: 'Dualwield_Melee_Attack_Slash' },
   bruno:  { key: 'knight',    walk: 'Walking_A', idle: 'Blocking', attack: 'Block_Attack' }
 }
@@ -657,21 +662,23 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   const inst = instantiateModel(cfg.key, team)
   let mesh
   let mixer = null, anim = null
+  let deathScale = 1
   if (inst) {
     mesh = new THREE.Group()
     mesh.userData = { phase: Math.random() * Math.PI * 2 }
-    const s = isHero ? 0.62 : (def.big ? 0.56 : 0.50)
+    const s = isHero ? (cfg.scale ?? 0.62) : (def.big ? 0.56 : 0.50)
     inst.root.scale.setScalar(s)
     mesh.add(inst.root)
     mixer = inst.mixer
     anim = inst
     playClip(inst, cfg.idle || 'Idle', 0)
   } else {
+    deathScale = isHero ? 1.52 : (def.big ? 1.30 : 1.02)
     mesh = makeChibi({
       bodyColor,
       hair: isHero ? skin.hair : (team === 0 ? 0x8a5a3b : 0x6b2242),
       acc: isHero ? skin.acc : (type === 'mage' ? 'hat' : 'none'),
-      scale: isHero ? 1.52 : (def.big ? 1.30 : 1.02),
+      scale: deathScale,
       weapon: WEAPON_OF[type] || 'sword',
       team, hero: isHero
     })
@@ -685,7 +692,7 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   }
   const unit = {
     team, type: isHero ? 'hero' : type, isHero, heroKey,
-    mesh, star, mixer, anim, cfg, animState: 'idle', atkAnimT: 0,
+    mesh, star, mixer, anim, cfg, deathScale, animState: 'idle', atkAnimT: 0,
     maxHp: Math.round(hp * starMul), hp: Math.round(hp * starMul),
     dmg: Math.round(dmg * starMul), spd, range, atk, crit,
     armor: (def.armor || 0) + (star - 1) * 2,
@@ -1591,7 +1598,7 @@ function updateEffects(dt) {
       if (!u.mixer && u.deathT != null && u.deathT < 0.4) {
         u.deathT += dt
         const k = 1 - u.deathT / 0.4
-        u.mesh.scale.setScalar(Math.max(0.01, k) * (u.isHero ? 1.52 : 1.02))
+        u.mesh.scale.setScalar(Math.max(0.01, k) * u.deathScale)
         u.mesh.rotation.z = (1 - k) * 1.2
         if (u.deathT >= 0.4) u.mesh.visible = false
       }
@@ -1898,6 +1905,14 @@ window.__game = {
   renderHeroes, renderUpgrade, renderCustom, resetToMenu,
   giveUnits: (n = 6) => { const t = ['sword','shield','archer','mage','bomber','prism']; for (let i = 0; i < n; i++) G.bench.push({ type: t[i % t.length], star: 1 + (i % 2) }); renderBench() },
   box: () => { const u = units.find(x => x.mixer); if (!u) return 'no model unit'; const b = new THREE.Box3().setFromObject(u.mesh); const sz = b.getSize(new THREE.Vector3()); return { size: [sz.x.toFixed(2), sz.y.toFixed(2), sz.z.toFixed(2)], minY: b.min.y.toFixed(2), pos: [u.mesh.position.x.toFixed(2), u.mesh.position.y.toFixed(2), u.mesh.position.z.toFixed(2)], visible: u.mesh.visible } },
-  toggleAudio, unitsDump: () => units.map((u) => ({ t: u.team, ty: u.type, x: +u.mesh.position.x.toFixed(2), z: +u.mesh.position.z.toFixed(2), hp: Math.round(u.hp), al: u.alive, vis: u.mesh.visible, ln: u.cell && u.cell.l })),
+  modelStatus: (key) => ({ loaded: !!MODELS[key], animations: MODELS[key]?.animations?.length || 0 }),
+  modelBounds: (heroKey) => {
+    const u = units.find((x) => x.isHero && x.heroKey === heroKey && x.anim)
+    if (!u) return null
+    const bounds = new THREE.Box3().setFromObject(u.mesh)
+    const size = bounds.getSize(new THREE.Vector3())
+    return { modelKey: u.cfg.key, animated: !!u.mixer, size: [size.x, size.y, size.z].map((n) => Number(n.toFixed(2))), minY: Number(bounds.min.y.toFixed(2)), maxY: Number(bounds.max.y.toFixed(2)) }
+  },
+  toggleAudio, unitsDump: () => units.map((u) => ({ t: u.team, ty: u.type, heroKey: u.isHero ? u.heroKey : null, modelKey: u.cfg.key, modelLoaded: !!u.anim, animated: !!u.mixer, x: +u.mesh.position.x.toFixed(2), z: +u.mesh.position.z.toFixed(2), hp: Math.round(u.hp), al: u.alive, vis: u.mesh.visible, ln: u.cell && u.cell.l })),
   fast: (sec) => { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) stepSim(1 / 60) }, setHero: (id) => { SAVE.heroId = id; saveGame(); renderHome() }
 }
