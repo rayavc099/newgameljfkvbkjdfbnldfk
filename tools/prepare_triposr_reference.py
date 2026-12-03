@@ -31,8 +31,10 @@ def main() -> None:
         ],
         axis=0,
     )
-    background = np.median(corners, axis=0).astype(np.uint8)
-    distance = np.linalg.norm(pixels.astype(np.float32) - background.astype(np.float32), axis=2)
+    source_background = np.median(corners, axis=0).astype(np.uint8)
+    distance = np.linalg.norm(pixels.astype(np.float32) - source_background.astype(np.float32), axis=2)
+    # TripoSR's --no-remove-bg path composites onto 0.5 gray (127 after uint8 conversion).
+    background = np.full(3, 127, dtype=np.uint8)
     ys, xs = np.where(distance > 48)
     if len(xs) == 0:
         raise SystemExit(f"No foreground found in {args.source}")

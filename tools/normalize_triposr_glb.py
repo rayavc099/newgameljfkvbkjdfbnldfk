@@ -31,6 +31,8 @@ def main() -> None:
     # For TripoSR's inferred chibi pose, the head-to-foot axis lies along Z
     # after the demo conversion; this quarter-turn makes it Y-up in the game.
     mesh.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+    # Marching cubes can emit zero-area triangles; remove them before export.
+    mesh.update_faces(mesh.nondegenerate_faces())
     mesh.remove_unreferenced_vertices()
 
     extents = mesh.bounds[1] - mesh.bounds[0]
