@@ -18,9 +18,22 @@
 این صفحه نسخهٔ مرورگریِ پروتوتایپ است؛ خودش matchmaking یا PvP آنلاین فراهم نمی‌کند. آدرس پس از فعال‌سازی Pages:
 `https://rayavc099.github.io/newgameljfkvbkjdfbnldfk/`
 
-> در این مخزن `npm run build` خروجی را در `docs/` می‌سازد. برای انتشار شاخه‌ای، در Settings → Pages، گزینهٔ **Deploy from a branch** را انتخاب کن و `main` / `/docs` را تنظیم کن؛ برای به‌روزرسانی نسخهٔ وب، build را اجرا و تغییرات `docs/` را همراه source push کن.
+> در این مخزن `npm run build` خروجی را در `docs/` می‌سازد. Pages فعلاً از شاخهٔ `arena/6e8c0003-newgameljfkvbkjdfbnldfk` و پوشهٔ `/docs` منتشر می‌شود؛ برای به‌روزرسانی نسخهٔ وب، build را اجرا و تغییرات `docs/` را همراه source روی همین شاخه push کن.
 >
 > `.github/workflows/pages.yml` هم یک مسیر جایگزینِ **دستی** است: اگر Source را روی **GitHub Actions** گذاشتی، workflow را از Actions اجرا کن. این workflow فقط `workflow_dispatch` دارد و روی هر push خودکار اجرا نمی‌شود.
+
+## پوسته‌های Store و آنلاین
+
+- Store چهار بستهٔ نمونهٔ سکه را نمایش می‌دهد، اما قیمت/پرداخت واقعی ندارد و هیچ سکه‌ای از فرانت‌اند صادر نمی‌شود. برای اتصال درگاه، رابط `window.SlotBrawlStore` و رویداد cancelable زیر در دسترس است:
+  ```js
+  window.addEventListener('slotbrawl:checkout-request', (event) => {
+    event.preventDefault() // آداپتر پرداخت درخواست را تحویل می‌گیرد؛ این به‌تنهایی خرید را تأیید نمی‌کند.
+    const { packId, totalCoins } = event.detail
+    // از سرور خودتان checkout بسازید؛ اعتبار سکه فقط بعد از تأیید سرور به کیف پول برگردد.
+  })
+  ```
+- لابی آنلاین از `VITE_ONLINE_ENDPOINT=wss://...` هنگام build یا `window.SLOTBRAWL_ONLINE_ENDPOINT` پیش از بارگذاری `src/main.js` استفاده می‌کند. بدون این متغیر، رابط عمداً وضعیت «سرور پیکربندی نشده» نشان می‌دهد.
+- `src/online-client.js` پیام‌های transport برای `queue:join`, `queue:leave`, `room:create`, `room:join` و `match:action` دارد. این فقط نقطهٔ اتصال کلاینت است؛ سرور، matchmaking، تأیید room، state همگام PvP و شروع نبرد آنلاین هنوز پیاده‌سازی نشده‌اند.
 
 ## اجرا
 

@@ -10,6 +10,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js'
 import { createBlazeRig, poseBlaze } from './blaze-rig.js'
 import { SYMBOLS, LINES, genGrid, evalGrid } from './slot.js'
+import { OnlineClient } from './online-client.js'
 
 /* ---------- helpers ---------- */
 const $ = (id) => document.getElementById(id)
@@ -61,6 +62,13 @@ const TRACKS = [
   { key: 'luck', ic: '🍀', name: 'شانس',   per: '+۲٪ بحرانی' }
 ]
 const upCost = (lvl) => Math.round(55 * Math.pow(1.55, lvl))
+
+const COIN_PACKS = Object.freeze([
+  { id: 'coin-pouch', title: 'کیسهٔ کوچک', badge: 'شروع ماجراجویی', coins: 300, bonus: 0 },
+  { id: 'coin-crate', title: 'صندوق جنگی', badge: 'انتخاب محبوب', coins: 850, bonus: 100 },
+  { id: 'coin-vault', title: 'خزانهٔ آرنا', badge: 'بستهٔ پیشنهادی', coins: 1900, bonus: 350, featured: true },
+  { id: 'coin-royal', title: 'گنجینهٔ قهرمان', badge: 'برای نبردهای بیشتر', coins: 4200, bonus: 900 }
+])
 
 const BODY_COLORS = [0xff6b6b, 0x4dabf7, 0x51cf66, 0xffd43b, 0xb197fc, 0xff8fab, 0x63e6be, 0xff922b]
 const HAIR_COLORS = [0x2b2140, 0x8a5a3b, 0xffa94d, 0xffd43b, 0xe64980, 0x63e6be, 0xffffff, 0x6b2242]
@@ -117,6 +125,11 @@ try {
   }
 } catch (e) { /* ignore */ }
 const saveGame = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)) } catch (e) {} }
+
+// Set VITE_ONLINE_ENDPOINT at build time or window.SLOTBRAWL_ONLINE_ENDPOINT before main.js.
+// No server URL is bundled in the public GitHub Pages build by default.
+const ONLINE_ENDPOINT = String(import.meta.env.VITE_ONLINE_ENDPOINT || window.SLOTBRAWL_ONLINE_ENDPOINT || '').trim()
+const onlineClient = new OnlineClient(ONLINE_ENDPOINT)
 
 function heroStats(id) {
   const h = HERO[id], s = SAVE.heroes[id]
@@ -2073,9 +2086,167 @@ function renderHome() {
   $('hpXpBar').style.width = Math.round((SAVE.xp / (SAVE.level * 100)) * 100) + '%'
   $('hRp').textContent = fa(SAVE.rp)
   $('hCoins').textContent = fa(SAVE.coins)
+  if ($('storeCoinBalance')) $('storeCoinBalance').textContent = fa(SAVE.coins)
   $('heroStrip').querySelectorAll('[data-hero]').forEach((el) => {
     el.onclick = () => { SAVE.heroId = el.dataset.hero; saveGame(); renderHome() }
   })
+}
+
+function requestCoinPurchase(packId) {
+  const pack = COIN_PACKS.find((item) => item.id === packId)
+  if (!pack) return false
+  const detail = Object.freeze({
+    packId: pack.id,
+    baseCoins: pack.coins,
+    bonusCoins: pack.bonus,
+    totalCoins: pack.coins + pack.bonus,
+    currency: 'ARENA_COIN'
+  })
+  // Integration hook: a payment adapter may listen for this event and call its own backend.
+  // The client never grants coins; the server must verify a purchase before updating the wallet.
+  const event = new CustomEvent('slotbrawl:checkout-request', { detail, cancelable: true })
+  const unhandled = window.dispatchEvent(event)
+  if (unhandled) banner('درگاه پرداخت وصل نیست', 'این بسته فقط پیش‌نمایش است؛ خریدی انجام نشد و سکه‌ای اضافه نشد.', 2200)
+  return !unhandled
+}
+
+function renderStore() {
+  $('storeCoinBalance').textContent = fa(SAVE.coins)
+  $('storePacks').innerHTML = COIN_PACKS.map((pack) => {
+    const total = pack.coins + pack.bonus
+    return `<article class="coinPack ${pack.featured ? 'recommended' : ''}">
+      <span class="packBadge">${pack.badge}</span>
+      <div class="packTitle">${pack.title}</div>
+      <div class="packCoins"><span class="coinEmblem" aria-hidden="true">✦</span><b>${fa(pack.coins)}</b></div>
+      <div class="packTotal">${fa(total)} سکه در مجموع</div>
+      <div class="packBonus">${pack.bonus ? `+ ${fa(pack.bonus)} سکهٔ هدیه` : 'بستهٔ پایه'}</div>
+      <div class="packPrice">قیمت پس از اتصال درگاه</div>
+      <button class="buyPackBtn" type="button" data-buy-pack="${pack.id}">خرید سکه</button>
+    </article>`
+  }).join('')
+  $('storePacks').querySelectorAll('[data-buy-pack]').forEach((button) => {
+    button.onclick = () => requestCoinPurchase(button.dataset.buyPack)
+  })
+}
+
+// Public bridge for a future payment adapter. Checkout requests are notifications only;
+// this API intentionally does not modify SAVE.coins or claim a transaction succeeded.
+window.SlotBrawlStore = Object.freeze({
+  getPackages: () => COIN_PACKS.map((pack) => ({ ...pack, totalCoins: pack.coins + pack.bonus })),
+  requestCheckout: requestCoinPurchase
+})
+
+let quickMatchActive = false
+
+function setOnlineStatus(status, message = '') {
+  const statusNode = $('onlineStatus')
+  const label = $('onlineStatusText')
+  const launchState = $('onlineLaunchState')
+  if (!statusNode || !label) return
+  const labels = {
+    offline: ONLINE_ENDPOINT ? 'آمادهٔ اتصال به سرور' : 'سرور آنلاین پیکربندی نشده',
+    ready: 'آمادهٔ اتصال به سرور',
+    connecting: 'در حال اتصال به سرور…',
+    connected: 'به سرور متصل شد',
+    error: 'اتصال به سرور برقرار نشد'
+  }
+  statusNode.classList.remove('isReady', 'isConnecting', 'isError')
+  if (status === 'ready' || status === 'connected') statusNode.classList.add('isReady')
+  if (status === 'connecting') statusNode.classList.add('isConnecting')
+  if (status === 'error') statusNode.classList.add('isError')
+  label.textContent = message || labels[status] || labels.offline
+  if (launchState) {
+    const configured = Boolean(ONLINE_ENDPOINT)
+    const connected = status === 'connected'
+    launchState.classList.toggle('isReady', connected || status === 'ready')
+    const launchLabel = !configured ? 'سرور لازم است' : connected ? 'متصل' : status === 'connecting' ? 'در حال اتصال' : status === 'error' ? 'خطای اتصال' : 'آمادهٔ اتصال'
+    launchState.innerHTML = `<i></i> ${launchLabel}`
+  }
+}
+
+function setQuickMatchActive(active) {
+  quickMatchActive = active
+  const button = $('quickMatchBtn')
+  if (!button) return
+  button.classList.toggle('searching', active)
+  $('quickMatchLabel').textContent = active ? 'لغو جست‌وجو' : 'جست‌وجوی حریف'
+  $('quickMatchHint').textContent = active ? 'برای خروج از صف ضربه بزن' : 'ورود به صف بازی آنلاین'
+}
+
+onlineClient.addEventListener('status', (event) => {
+  setOnlineStatus(event.detail.status, event.detail.message)
+})
+onlineClient.addEventListener('message', (event) => {
+  const message = event.detail || {}
+  if (message.type === 'queue:waiting') {
+    setQuickMatchActive(true)
+    banner('در صف جست‌وجو', 'منتظر پاسخ سرور هستیم', 1500)
+  } else if (message.type === 'queue:cancelled') {
+    setQuickMatchActive(false)
+    banner('جست‌وجو متوقف شد', '', 1100)
+  } else if (message.type === 'queue:matched' || message.type === 'match:found') {
+    setQuickMatchActive(false)
+    banner('حریف پیدا شد', 'اتصال نبرد آنلاین هنوز به صحنهٔ بازی متصل نشده است.', 2600)
+  } else if (message.type === 'room:created' || message.type === 'room:joined') {
+    const code = String(message.roomCode || message.code || '').toUpperCase()
+    if (code) $('roomCode').value = code
+    banner(message.type === 'room:created' ? 'اتاق ساخته شد' : 'به اتاق پیوستی', code ? `کد اتاق: ${code}` : 'پاسخ اتاق از سرور دریافت شد', 2400)
+  } else if (message.type === 'room:error' || message.type === 'queue:error' || message.type === 'error') {
+    setQuickMatchActive(false)
+    banner('درخواست آنلاین ناموفق بود', String(message.message || 'پاسخ خطا از سرور دریافت شد'), 2200)
+  }
+})
+onlineClient.setEndpoint(ONLINE_ENDPOINT)
+
+async function connectOnline() {
+  if (!ONLINE_ENDPOINT) {
+    setOnlineStatus('offline')
+    banner('سرور آنلاین تنظیم نشده', 'برای اتصال، VITE_ONLINE_ENDPOINT را به آدرس WebSocket سرور تنظیم کن.', 2400)
+    return false
+  }
+  try {
+    await onlineClient.connect()
+    return true
+  } catch (error) {
+    setOnlineStatus('error', 'اتصال ناموفق است؛ آدرس و وضعیت سرور را بررسی کن')
+    banner('اتصال آنلاین ناموفق', 'سرور پاسخ نداد یا آدرس WebSocket معتبر نیست.', 2200)
+    return false
+  }
+}
+
+async function quickMatch() {
+  if (quickMatchActive) {
+    if (onlineClient.cancelMatchmaking()) {
+      setQuickMatchActive(false)
+      banner('از صف خارج شدی', 'جست‌وجوی حریف لغو شد', 1300)
+    }
+    return
+  }
+  if (!await connectOnline()) return
+  if (onlineClient.quickMatch(SAVE.heroId)) {
+    setQuickMatchActive(true)
+    banner('درخواست صف ارسال شد', 'منتظر پاسخ سرور آنلاین هستیم', 1600)
+  }
+}
+
+async function createOnlineRoom() {
+  if (!await connectOnline()) return
+  if (onlineClient.createRoom(SAVE.heroId)) banner('درخواست ساخت اتاق ارسال شد', 'کد اتاق پس از پاسخ سرور نمایش داده می‌شود.', 1800)
+}
+
+async function joinOnlineRoom() {
+  const code = $('roomCode').value.trim().toUpperCase()
+  if (!/^[A-Z0-9-]{4,12}$/.test(code)) {
+    $('roomCode').focus()
+    banner('کد اتاق معتبر نیست', 'کد باید ۴ تا ۱۲ حرف یا عدد باشد.', 1800)
+    return
+  }
+  if (!await connectOnline()) return
+  try {
+    if (onlineClient.joinRoom(code, SAVE.heroId)) banner('درخواست پیوستن ارسال شد', `در انتظار تأیید اتاق ${code}`, 1700)
+  } catch (error) {
+    banner('کد اتاق معتبر نیست', 'کد باید ۴ تا ۱۲ حرف یا عدد باشد.', 1800)
+  }
 }
 
 function heroCard(id, withStats = true) {
@@ -2211,8 +2382,22 @@ $('playBtn').onclick = async () => {
   checkOrientation()
   startMatch()
 }
+$('onlineBtn').onclick = () => {
+  setOnlineStatus(onlineClient.status)
+  $('onlineScreen').classList.add('on')
+}
+$('quickMatchBtn').onclick = quickMatch
+$('createRoomBtn').onclick = createOnlineRoom
+$('joinRoomBtn').onclick = joinOnlineRoom
+$('roomCode').addEventListener('input', (event) => {
+  const input = event.target
+  const start = input.selectionStart
+  input.value = input.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12)
+  input.setSelectionRange(start, start)
+})
 $('navHeroes').onclick = () => { renderHeroes(); $('heroScreen').classList.add('on') }
 $('navUpg').onclick = () => { renderUpgrade(); $('upgScreen').classList.add('on') }
+$('navStore').onclick = () => { renderStore(); $('storeScreen').classList.add('on') }
 $('navCustom').onclick = () => { renderCustom(); $('customScreen').classList.add('on') }
 $('navHow').onclick = () => $('howScreen').classList.add('on')
 document.querySelectorAll('[data-close]').forEach((el) => {
@@ -2236,6 +2421,14 @@ function resetToMenu() {
 }
 
 addEventListener('keydown', (e) => {
+  const target = e.target
+  if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return
+  if (e.code === 'Escape') {
+    const openScreen = [...document.querySelectorAll('.screen.on')].find((screen) => screen.id !== 'homeScreen')
+    if (openScreen) openScreen.classList.remove('on')
+    return
+  }
+  if (G.phase === 'menu' || document.querySelector('.screen.on:not(#homeScreen)')) return
   if (e.code === 'Space') { e.preventDefault(); doSpin() }
   if (e.code === 'Enter') ready()
   if (e.code === 'KeyN') nudge()
