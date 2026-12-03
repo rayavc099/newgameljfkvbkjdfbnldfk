@@ -3,9 +3,12 @@
    Landscape arena · 3×3 slot · hero meta (upgrade + customise)
    ========================================================= */
 import '@fontsource-variable/vazirmatn/wght.css'
+import './game-ui.css'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js'
+import { createBlazeRig, poseBlaze } from './blaze-rig.js'
 import { SYMBOLS, LINES, genGrid, evalGrid } from './slot.js'
 
 /* ---------- helpers ---------- */
@@ -14,6 +17,7 @@ const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
 const rand = (a, b) => a + Math.random() * (b - a)
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+const smooth = (v) => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t) }
 
 /* ---------- arena config (landscape: X = advance axis) ---------- */
 const COLS = 4
@@ -193,12 +197,12 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap
 $('app').appendChild(renderer.domElement)
 
 const scene = new THREE.Scene()
-scene.background = new THREE.Color(0x241546)
-scene.fog = new THREE.Fog(0x2a1a4e, 32, 70)
+scene.background = new THREE.Color(0x090b18)
+scene.fog = new THREE.Fog(0x15152b, 38, 82)
 
 const camera = new THREE.PerspectiveCamera(Number(new URLSearchParams(location.search).get('fov') || 36), 16 / 9, 0.1, 300)
 
-const key = new THREE.DirectionalLight(0xfff0d0, 3.1)
+const key = new THREE.DirectionalLight(0xffedda, 2.9)
 key.position.set(-6, 16, 9)
 key.castShadow = true
 key.shadow.mapSize.set(1024, 1024)
@@ -207,9 +211,9 @@ key.shadow.camera.top = 12; key.shadow.camera.bottom = -12
 key.shadow.camera.far = 46
 key.shadow.bias = -0.0012
 scene.add(key)
-const rim = new THREE.DirectionalLight(0xb197fc, 1.15)
+const rim = new THREE.DirectionalLight(0x9174ff, 1.18)
 rim.position.set(7, 8, -12); scene.add(rim)
-scene.add(new THREE.HemisphereLight(0xffe9c9, 0x3b2a5c, 1.35))
+scene.add(new THREE.HemisphereLight(0xe3ddff, 0x171224, 1.18))
 
 /* ---------- toon material ---------- */
 const gradTex = (() => {
@@ -234,109 +238,218 @@ const boardGroup = new THREE.Group()
 scene.add(boardGroup)
 const cellMeshes = []
 
+function roundedDeckShape(halfWidth, halfDepth, radius) {
+  const shape = new THREE.Shape()
+  shape.moveTo(-halfWidth + radius, -halfDepth)
+  shape.lineTo(halfWidth - radius, -halfDepth)
+  shape.quadraticCurveTo(halfWidth, -halfDepth, halfWidth, -halfDepth + radius)
+  shape.lineTo(halfWidth, halfDepth - radius)
+  shape.quadraticCurveTo(halfWidth, halfDepth, halfWidth - radius, halfDepth)
+  shape.lineTo(-halfWidth + radius, halfDepth)
+  shape.quadraticCurveTo(-halfWidth, halfDepth, -halfWidth, halfDepth - radius)
+  shape.lineTo(-halfWidth, -halfDepth + radius)
+  shape.quadraticCurveTo(-halfWidth, -halfDepth, -halfWidth + radius, -halfDepth)
+  return shape
+}
+
+function addArenaPlate(halfWidth, halfDepth, depth, topY, material, bevelSize = 0.06, bevelThickness = 0.05) {
+  const geometry = new THREE.ExtrudeGeometry(roundedDeckShape(halfWidth, halfDepth, Math.min(0.72, halfDepth * 0.16)), {
+    depth, steps: 1, curveSegments: 5, bevelEnabled: true, bevelSegments: 3,
+    bevelSize, bevelThickness
+  })
+  geometry.rotateX(-Math.PI / 2)
+  geometry.computeBoundingBox()
+  const plate = new THREE.Mesh(geometry, material)
+  plate.position.y = topY - geometry.boundingBox.max.y
+  plate.castShadow = true
+  plate.receiveShadow = true
+  boardGroup.add(plate)
+  return plate
+}
+
 function buildArena() {
-  // platform (elliptical cylinder)
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(HALF_X, HALF_X, 0.7, 14), toon(0x8e6fbb))
-  top.scale.z = HALF_Z / HALF_X
-  top.position.y = -0.35; top.receiveShadow = true
-  boardGroup.add(top)
+  const deckGold = new THREE.MeshStandardMaterial({ color: 0xd3a74e, metalness: 0.82, roughness: 0.24, emissive: 0x694214, emissiveIntensity: 0.24 })
+  const deckObsidian = new THREE.MeshStandardMaterial({ color: 0x181627, metalness: 0.62, roughness: 0.35 })
+  const deckInset = new THREE.MeshStandardMaterial({ color: 0x101422, metalness: 0.42, roughness: 0.52 })
+  const centerMetal = new THREE.MeshStandardMaterial({ color: 0x29283b, metalness: 0.72, roughness: 0.3 })
 
-  const rimRing = new THREE.Mesh(new THREE.CylinderGeometry(HALF_X + 0.16, HALF_X + 0.16, 0.24, 14), toon(0xffd93d))
-  rimRing.scale.z = HALF_Z / HALF_X
-  rimRing.position.y = -0.62
-  boardGroup.add(rimRing)
+  // The battlefield is now a single ceremonial dais: a dark cut-stone body, brass reveal and an obsidian crown.
+  addArenaPlate(HALF_X + 1.0, HALF_Z + 0.86, 0.62, -0.26, deckObsidian, 0.18, 0.12)
+  addArenaPlate(HALF_X + 0.77, HALF_Z + 0.62, 0.21, -0.035, deckGold, 0.085, 0.04)
+  addArenaPlate(HALF_X + 0.52, HALF_Z + 0.38, 0.14, 0.065, deckInset, 0.07, 0.03)
 
-  const rock = new THREE.Mesh(new THREE.CylinderGeometry(HALF_X - 0.1, 2.4, 4.4, 14), toon(0x3d2a5c))
-  rock.scale.z = (HALF_Z - 0.1) / (HALF_X - 0.1)
-  rock.position.y = -2.8
-  boardGroup.add(rock)
+  // Two spectral circuits frame each side of the formation. Their color reads before the unit icons do.
+  const zoneAccent = [0x41e3d0, 0xff557b]
+  const zoneGlow = [0x166c72, 0x842641]
+  const zoneFace = [0x12464f, 0x512237]
+  const zoneRim = [0x1c9290, 0xad355a]
+  const tileShellGeo = new RoundedBoxGeometry(TILE_X * 0.96, 0.14, TILE_Z * 0.92, 4, 0.065)
+  const tileFaceGeo = new RoundedBoxGeometry(TILE_X * 0.79, 0.024, TILE_Z * 0.74, 4, 0.04)
+  const tileShellMat = zoneRim.map((color, i) => new THREE.MeshStandardMaterial({
+    color, metalness: 0.72, roughness: 0.27, emissive: zoneGlow[i], emissiveIntensity: 0.38
+  }))
+  const tileFaceMat = zoneFace.map((color, i) => new THREE.MeshStandardMaterial({
+    color, metalness: 0.42, roughness: 0.3, emissive: zoneGlow[i], emissiveIntensity: 0.28
+  }))
+  const fieldGlowMat = zoneGlow.map((color) => new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, toneMapped: false
+  }))
+  const frameMat = zoneAccent.map((color) => new THREE.MeshStandardMaterial({
+    color, metalness: 0.66, roughness: 0.26, emissive: color, emissiveIntensity: 0.28
+  }))
+  const pipGeo = new THREE.OctahedronGeometry(0.042, 0)
+  const pipMat = zoneAccent.map((color) => new THREE.MeshBasicMaterial({ color, toneMapped: false }))
 
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(2.4, 3.0, 10), toon(0x33234d))
-  tip.scale.z = 0.62; tip.position.y = -6.4
-  boardGroup.add(tip)
-
-  // tiles
   for (let team = 0; team < 2; team++) {
+    const centerX = team === 0 ? -4.86 : 4.86
+    const zone = new THREE.Mesh(new THREE.PlaneGeometry(COLS * TILE_X + 0.42, LANES * TILE_Z + 0.42), fieldGlowMat[team])
+    zone.rotation.x = -Math.PI / 2
+    zone.position.set(centerX, 0.073, 0)
+    boardGroup.add(zone)
+
+    // Framed territory rails give each formation a clear, architectural boundary.
+    const halfW = COLS * TILE_X / 2 + 0.28
+    const halfD = LANES * TILE_Z / 2 + 0.27
+    const railY = 0.115
+    for (const z of [-halfD, halfD]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2, 0.055, 0.075), frameMat[team])
+      rail.position.set(centerX, railY, z)
+      rail.castShadow = true
+      boardGroup.add(rail)
+    }
+    for (const x of [-halfW, halfW]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.055, halfD * 2), frameMat[team])
+      rail.position.set(centerX + x, railY, 0)
+      rail.castShadow = true
+      boardGroup.add(rail)
+    }
+
     for (let c = 0; c < COLS; c++) {
       for (let l = 0; l < LANES; l++) {
-        const edge = c === COLS - 1
-        const color = team === 0 ? (edge ? 0x2f9e8f : 0x2b8a7d) : (edge ? 0xb03a5b : 0x8f2f4a)
-        const tile = new THREE.Mesh(new THREE.BoxGeometry(TILE_X * 0.93, 0.16, TILE_Z * 0.9), toon(color))
-        tile.position.set(cellX(team, c), 0.02, laneZ(l))
+        const x = cellX(team, c)
+        const z = laneZ(l)
+        const tile = new THREE.Mesh(tileShellGeo, tileShellMat[team])
+        tile.position.set(x, 0.075, z)
+        tile.castShadow = true
         tile.receiveShadow = true
         tile.userData = { cell: { team, c, l }, kind: 'tile' }
-        boardGroup.add(tile); cellMeshes.push(tile)
-        const inner = new THREE.Mesh(new THREE.BoxGeometry(TILE_X * 0.78, 0.02, TILE_Z * 0.74),
-          toon(team === 0 ? 0x63e6be : 0xffa8b8, { transparent: true, opacity: 0.16 }))
-        inner.position.set(cellX(team, c), 0.11, laneZ(l))
-        boardGroup.add(inner)
+        boardGroup.add(tile)
+        cellMeshes.push(tile)
+
+        const face = new THREE.Mesh(tileFaceGeo, tileFaceMat[team])
+        face.position.set(x, 0.157, z)
+        face.receiveShadow = true
+        boardGroup.add(face)
+
+        // Tiny paired lamps are built into the forward lip of every cell, like a live tactical console.
+        for (const side of [-1, 1]) {
+          const pip = new THREE.Mesh(pipGeo, pipMat[team])
+          pip.position.set(x + side * 0.53, 0.171, z + TILE_Z * 0.34)
+          boardGroup.add(pip)
+        }
       }
     }
   }
 
-  // centre divider
-  const div = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, LANES * TILE_Z + 0.4), toon(0xffd93d))
-  div.position.set(0, 0.07, 0); div.castShadow = true
-  boardGroup.add(div)
-  for (let l = 0; l < LANES; l++) {
-    const g = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.34, 4), toon(0xffe066, { emissive: 0x8a6b00, emissiveIntensity: 0.5 }))
-    g.position.set(0, 0.34, laneZ(l)); g.rotation.y = Math.PI / 4
-    boardGroup.add(g)
+  // A narrow, machined rift between teams: warm gold spine with five floating lane locks.
+  const channel = new THREE.Mesh(new RoundedBoxGeometry(0.52, 0.22, LANES * TILE_Z + 0.45, 4, 0.09), centerMetal)
+  channel.position.set(0, 0.104, 0)
+  channel.castShadow = true
+  boardGroup.add(channel)
+  const seam = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.025, LANES * TILE_Z + 0.15),
+    new THREE.MeshBasicMaterial({ color: 0xffd77a, toneMapped: false }))
+  seam.position.set(0, 0.227, 0)
+  boardGroup.add(seam)
+  for (let lane = 0; lane < LANES; lane++) {
+    const z = laneZ(lane)
+    const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.06, 8), deckGold)
+    lock.position.set(0, 0.25, z)
+    boardGroup.add(lock)
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.095, 0),
+      new THREE.MeshBasicMaterial({ color: 0xfff1bd, toneMapped: false }))
+    core.position.set(0, 0.315, z)
+    core.userData.spin = lane % 2 ? -0.55 : 0.55
+    boardGroup.add(core)
   }
 
-  // edge rail (gold) along the long sides
-  for (const z of [-HALF_Z + 0.12, HALF_Z - 0.12]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(HALF_X * 2 - 1.1, 0.14, 0.14), toon(0xffd93d, { emissive: 0x4a3200, emissiveIntensity: 0.3 }))
-    rail.position.set(0, 0.06, z)
+  // A continuous outer circuit and corner studs bind the two territories into one board.
+  const outerRail = new THREE.MeshStandardMaterial({ color: 0xb88c44, metalness: 0.82, roughness: 0.25, emissive: 0x694214, emissiveIntensity: 0.2 })
+  for (const z of [-HALF_Z - 0.08, HALF_Z + 0.08]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(HALF_X * 2 + 0.56, 0.07, 0.085), outerRail)
+    rail.position.set(0, 0.115, z)
     boardGroup.add(rail)
   }
-
-  // floating shards
-  for (let i = 0; i < 14; i++) {
-    const sh = new THREE.Mesh(new THREE.OctahedronGeometry(rand(0.16, 0.4), 0), toon(pick([0x63e6be, 0xffd93d, 0xb197fc])))
-    sh.position.set(rand(-14.5, 14.5), rand(2.4, 7.5), rand(5.4, 9.5) * (Math.random() > 0.5 ? 1 : -1))
-    sh.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3))
-    sh.userData.spin = rand(0.3, 1)
-    boardGroup.add(sh)
+  for (const x of [-HALF_X - 0.08, HALF_X + 0.08]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.07, HALF_Z * 2 - 0.2), outerRail)
+    rail.position.set(x, 0.115, 0)
+    boardGroup.add(rail)
   }
-  // distant rocks + clouds
-  for (let i = 0; i < 14; i++) {
-    const s = rand(0.5, 1.3)
-    const rock2 = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), toon(0x5a3f7d))
-    rock2.position.set(rand(-22, 22), rand(-7, -1.6), rand(-16, 16))
-    boardGroup.add(rock2)
-  }
-  for (let i = 0; i < 9; i++) {
-    const cl = new THREE.Group()
-    const m = toon(0xffffff, { transparent: true, opacity: 0.35, depthWrite: false })
-    for (const [x, y, z, s] of [[0, 0, 0, 1], [1.1, .15, 0, .72], [-1.1, -.1, 0, .6]]) {
-      const b = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 8), m)
-      b.position.set(x, y, z); cl.add(b)
+  const cornerStudGeo = new THREE.OctahedronGeometry(0.22, 0)
+  for (const team of [0, 1]) {
+    const x = team === 0 ? -HALF_X + 0.15 : HALF_X - 0.15
+    const studMat = new THREE.MeshStandardMaterial({ color: zoneAccent[team], emissive: zoneAccent[team], emissiveIntensity: 0.45, roughness: 0.24, metalness: 0.35 })
+    for (const z of [-HALF_Z + 0.12, HALF_Z - 0.12]) {
+      const stud = new THREE.Mesh(cornerStudGeo, studMat)
+      stud.position.set(x, 0.24, z)
+      stud.rotation.set(0.3, Math.PI / 4, 0.2)
+      boardGroup.add(stud)
     }
-    const side = Math.random() > 0.5 ? 1 : -1
-    cl.position.set(rand(-28, 28), rand(9, 16), side * rand(24, 36))
-    cl.scale.setScalar(rand(1.6, 3))
-    boardGroup.add(cl)
   }
+
+  // Two thin elliptic halos under the dais replace the scattered floating debris with a composed silhouette.
+  const haloGold = new THREE.Mesh(new THREE.TorusGeometry(HALF_X + 1.0, 0.075, 8, 112),
+    new THREE.MeshBasicMaterial({ color: 0xe4b85c, transparent: true, opacity: 0.62, toneMapped: false }))
+  haloGold.rotation.x = Math.PI / 2
+  haloGold.scale.y = 0.52
+  haloGold.position.y = -0.18
+  boardGroup.add(haloGold)
+  const haloViolet = new THREE.Mesh(new THREE.TorusGeometry(HALF_X + 1.42, 0.035, 6, 112),
+    new THREE.MeshBasicMaterial({ color: 0x9274ff, transparent: true, opacity: 0.38, toneMapped: false }))
+  haloViolet.rotation.x = Math.PI / 2
+  haloViolet.scale.y = 0.52
+  haloViolet.position.y = -0.30
+  haloViolet.userData.spin = 0.018
+  boardGroup.add(haloViolet)
+
+  // A distant tournament gate gives the stonework a focal point and makes the whole scene intentional.
+  const gate = new THREE.Mesh(new THREE.TorusGeometry(4.65, 0.07, 8, 96),
+    new THREE.MeshBasicMaterial({ color: 0x7159d9, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }))
+  gate.position.set(0, 3.15, -HALF_Z - 4.0)
+  gate.scale.set(1.28, 1, 1)
+  boardGroup.add(gate)
+  const innerGate = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.028, 6, 96),
+    new THREE.MeshBasicMaterial({ color: 0x48d8c8, transparent: true, opacity: 0.2, depthWrite: false, toneMapped: false }))
+  innerGate.position.copy(gate.position)
+  innerGate.scale.copy(gate.scale).multiplyScalar(0.91)
+  boardGroup.add(innerGate)
 }
+
 
 /* ---------- crystals ---------- */
 function buildCrystal(team) {
   const g = new THREE.Group()
-  const color = team === 0 ? 0x63e6be : 0xff8fa3
-  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0),
-    new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.45, roughness: 0.12, metalness: 0.15, flatShading: true }))
-  gem.scale.y = 1.75; gem.position.y = 1.75; gem.castShadow = true
-  const gemLight = new THREE.PointLight(color, 0.9, 7, 2); gemLight.position.set(0, 1.8, 0); g.add(gemLight)
-  addOutline(gem, 1.09); g.add(gem)
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.55, 0.6, 8), toon(0x6b4f8a))
-  plinth.position.y = 0.27; plinth.castShadow = true; g.add(plinth)
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.08, 8, 24),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6 }))
-  ring.rotation.x = Math.PI / 2; ring.position.y = 0.68; g.add(ring)
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.42, 5, 10, 1, true),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false }))
-  beam.position.y = 3.8; g.add(beam)
+  const color = team === 0 ? 0x62d9c3 : 0xff7188
+  const stone = team === 0 ? 0x244644 : 0x50323d
+  const metal = new THREE.MeshStandardMaterial({ color: 0x85724f, metalness: 0.78, roughness: 0.32, emissive: 0x342513, emissiveIntensity: 0.16 })
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(1.34, 1.58, 0.38, 10),
+    new THREE.MeshStandardMaterial({ color: stone, metalness: 0.48, roughness: 0.42 }))
+  foot.position.y = 0.19; foot.castShadow = true; g.add(foot)
+  const lowerBand = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.055, 8, 32), metal)
+  lowerBand.rotation.x = Math.PI / 2; lowerBand.position.y = 0.36; g.add(lowerBand)
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.28, 0.20, 10), metal)
+  crown.position.y = 0.46; crown.castShadow = true; g.add(crown)
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.065, 8, 32),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.76, toneMapped: false }))
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.61; g.add(ring)
+
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.79, 0),
+    new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.58, roughness: 0.13, metalness: 0.18, flatShading: true }))
+  gem.scale.y = 1.68; gem.position.y = 1.56; gem.castShadow = true
+  const gemLight = new THREE.PointLight(color, 1.0, 7.5, 2); gemLight.position.set(0, 1.75, 0); g.add(gemLight)
+  addOutline(gem, 1.08); g.add(gem)
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.38, 4.6, 12, 1, true),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.045, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }))
+  beam.position.y = 3.25; g.add(beam)
   g.position.set(team === 0 ? -CRYSTAL_X : CRYSTAL_X, 0, 0)
   g.userData = { gem, ring, color, team, kind: 'crystal' }
   scene.add(g)
@@ -393,26 +506,33 @@ function instantiateModel(key, team, tintStrength = 0.3) {
     }
   })
   const animations = src.animations || []
-  const mixer = animations.length ? new THREE.AnimationMixer(root) : null
+  const rig = key === 'blaze' && !animations.length ? createBlazeRig(root) : null
+  const modelRoot = rig?.root || root
+  const mixer = animations.length ? new THREE.AnimationMixer(modelRoot) : null
   const actions = {}
   if (mixer) {
     for (const clip of animations) actions[clip.name] = mixer.clipAction(clip)
   }
-  return { root, mixer, actions, current: null }
+  return { root: modelRoot, mixer, actions, current: null, rig, modelKey: key }
 }
 
-function playClip(inst, name, fade = 0.18, once = false) {
-  const next = inst.actions[name]
-  if (!next || inst.current === next) return
+function playClip(inst, name, fade = 0.18, once = false, restart = false, timeScale = 1) {
+  const next = inst?.actions?.[name]
+  if (!next) return false
+  if (inst.current === next && !restart) return true
   const prev = inst.current
+  if (prev === next) next.stop()
+  else if (prev) prev.fadeOut(fade)
   next.reset()
   next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity)
   next.clampWhenFinished = once
   next.enabled = true
+  next.paused = false
+  next.setEffectiveTimeScale(timeScale)
   next.setEffectiveWeight(1)
   next.fadeIn(fade).play()
-  if (prev) prev.fadeOut(fade)
   inst.current = next
+  return true
 }
 
 /* =========================================================
@@ -436,7 +556,20 @@ function prop(name, x, y, z, rotY = 0, sc = 1) {
   o.position.set(x, y, z)
   o.rotation.y = rotY
   o.scale.setScalar(sc)
-  o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.material.roughness = 0.92; m.material.metalness = 0 } })
+  o.traverse((m) => {
+    if (!m.isMesh) return
+    m.castShadow = true
+    m.receiveShadow = true
+    const tint = name === 'wall' ? 0x9995bd : name === 'pillar' || name === 'column' ? 0xa89aa9 : null
+    m.material = Array.isArray(m.material) ? m.material.map((material) => material.clone()) : m.material.clone()
+    const materials = Array.isArray(m.material) ? m.material : [m.material]
+    for (const material of materials) {
+      material.roughness = name === 'wall' ? 0.78 : 0.84
+      material.metalness = name === 'banner_blue' || name === 'banner_red' ? 0.08 : 0.12
+      if (tint && material.color) material.color.setHex(tint)
+      if (name === 'wall' && material.emissive) { material.emissive.setHex(0x211a45); material.emissiveIntensity = 0.13 }
+    }
+  })
   boardGroup.add(o)
   return o
 }
@@ -446,70 +579,305 @@ function decorateArena() {
   boardGroup.userData.decorated = true
   const FZ = -HALF_Z, BZ = HALF_Z
 
-  // far wall (backdrop) + side stubs + corners
-  for (let i = -2; i <= 2; i++) prop('wall', i * 4, 0, FZ - 1.2)
-  prop('wall_broken', -8, 0, FZ - 1.2)
-  prop('wall_broken', 8, 0, FZ - 1.2)
-  prop('wall_corner', -HALF_X - 0.6, 0, FZ - 1.0, Math.PI)
-  prop('wall_corner', HALF_X + 0.6, 0, FZ - 1.0, -Math.PI / 2)
-  for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) prop('wall', sx * (HALF_X + 1.6), 0, FZ + 0.6 + k * 4, sx > 0 ? Math.PI / 2 : -Math.PI / 2)
+  // A continuous low backdrop gives the arena a composed silhouette without broken wall seams.
+  for (let i = -3; i <= 3; i++) prop('wall', i * 3.2, -0.45, FZ - 2.1, 0, 0.82)
 
-  // stone floor under the lane tiles
-  for (let i = -2; i <= 2; i++) {
-    for (let j = 0; j < 2; j++) {
-      prop('floor_tile_large', i * 4, -0.16, (j - 0.5) * 4, (Math.abs(i) % 2) * Math.PI / 2)
-    }
-  }
-
-  // corner pillars framing the near side
+  // Four corner pylons and paired team banners frame the board like a tournament court.
   for (const sx of [-1, 1]) {
-    prop('pillar', sx * (HALF_X + 1.2), 0, BZ + 1.3, 0, 0.95)
-    prop('pillar', sx * (HALF_X + 1.2), 0, FZ - 0.2, 0, 0.95)
+    prop('pillar', sx * 10.45, -0.2, BZ + 0.52, 0, 0.58)
+    prop('pillar', sx * 10.45, -0.35, FZ - 0.55, 0, 0.62)
   }
+  prop('banner_blue', -5.6, 0.72, FZ - 1.72, 0, 0.69)
+  prop('banner_red', 5.6, 0.72, FZ - 1.72, 0, 0.69)
+  prop('banner_blue', -9.0, 0.62, FZ - 1.72, 0, 0.54)
+  prop('banner_red', 9.0, 0.62, FZ - 1.72, 0, 0.54)
 
-  // banners hanging on the back wall (blue = player, red = enemy)
-  prop('banner_blue', -5.4, 1.55, FZ - 0.55)
-  prop('banner_red', 5.4, 1.55, FZ - 0.55)
-  prop('banner_blue', -9.4, 1.55, FZ - 0.55, 0, 0.8)
-  prop('banner_red', 9.4, 1.55, FZ - 0.55, 0, 0.8)
-
-  // braziers / torches along both long edges
-  for (const x of [-8.6, -5.16, -1.72, 1.72, 5.16, 8.6]) {
-    for (const z of [FZ + 0.55, BZ - 0.45]) {
-      prop('torch_lit', x, 0.4, z, 0, 1.0)
-      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 10),
-        new THREE.MeshBasicMaterial({ color: 0xffa94d, transparent: true, opacity: 0.13, depthWrite: false }))
-      glow.position.set(x, 1.5, z)
+  // Three pairs of low braziers add warm pools of light instead of a crowded torch wall.
+  for (const x of [-7.0, 0, 7.0]) {
+    for (const z of [FZ - 0.08, BZ + 0.08]) {
+      prop('torch_lit', x, -0.03, z, 0, 0.68)
+      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xf1b66c, transparent: true, opacity: 0.09, depthWrite: false, toneMapped: false }))
+      glow.position.set(x, 1.12, z)
       glow.userData.flame = true; glow.userData.seed = Math.random() * 6
       boardGroup.add(glow)
     }
   }
-  const pl = new THREE.PointLight(0xffb366, 1.1, 16, 2); pl.position.set(-4, 3.2, FZ + 1.2); boardGroup.add(pl)
-  const pr = new THREE.PointLight(0xffb366, 1.1, 16, 2); pr.position.set(4, 3.2, FZ + 1.2); boardGroup.add(pr)
+  const tealLamp = new THREE.PointLight(0x64cdbb, 0.6, 12, 2); tealLamp.position.set(-5.4, 2.5, FZ - 0.5); boardGroup.add(tealLamp)
+  const roseLamp = new THREE.PointLight(0xd46f82, 0.6, 12, 2); roseLamp.position.set(5.4, 2.5, FZ - 0.5); boardGroup.add(roseLamp)
 
-  // clutter outside the play area
-  prop('barrel_large', -9.6, 0, BZ + 1.0, 0.5)
-  prop('barrel_large', 9.8, 0, BZ + 1.2, -0.4)
-  prop('crates_stacked', 9.2, 0, BZ + 2.6, -0.3, 0.9)
-  prop('crates_stacked', -9.9, 0, BZ + 2.6, 0.6, 0.8)
-  prop('column', -HALF_X + 0.4, 0, FZ + 0.6, 0, 1.1)
-  prop('column', HALF_X - 0.4, 0, FZ + 0.6, 0, 1.1)
+  // Low end-posts finish the promenade; the playable camera edge stays unobstructed.
+  prop('column', -HALF_X + 0.16, -0.08, FZ + 0.38, 0, 0.76)
+  prop('column', HALF_X - 0.16, -0.08, FZ + 0.38, 0, 0.76)
 }
 
 /* unit type → model + clip set */
 const UNIT_MODEL = {
-  sword:  { key: 'knight',    walk: 'Walking_A', idle: 'Idle', attack: '1H_Melee_Attack_Slice_Diagonal' },
-  shield: { key: 'knight',    walk: 'Walking_B', idle: 'Blocking', attack: 'Block_Attack' },
-  archer: { key: 'rogue',     walk: 'Walking_A', idle: 'Idle', attack: '1H_Ranged_Shoot' },
-  mage:   { key: 'mage',      walk: 'Walking_A', idle: 'Idle', attack: 'Spellcast_Shoot' },
-  bomber: { key: 'hooded',    walk: 'Running_A', idle: 'Idle', attack: 'Throw' },
-  prism:  { key: 'barbarian', walk: 'Walking_A', idle: '2H_Melee_Idle', attack: '2H_Melee_Attack_Chop' }
+  sword:  { key: 'knight',    walk: 'Walking_A', idle: 'Idle', attack: '1H_Melee_Attack_Slice_Diagonal', style: 'slash', duration: 0.58 },
+  shield: { key: 'knight',    walk: 'Walking_B', idle: 'Blocking', attack: 'Block_Attack', style: 'shield', duration: 0.68 },
+  archer: { key: 'rogue',     walk: 'Walking_A', idle: 'Idle', attack: '1H_Ranged_Shoot', style: 'ranged', duration: 0.52 },
+  mage:   { key: 'mage',      walk: 'Walking_A', idle: 'Idle', attack: 'Spellcast_Shoot', style: 'magic', duration: 0.74 },
+  bomber: { key: 'hooded',    walk: 'Running_A', idle: 'Idle', attack: 'Throw', style: 'throw', duration: 0.62 },
+  prism:  { key: 'barbarian', walk: 'Walking_A', idle: '2H_Melee_Idle', attack: '2H_Melee_Attack_Chop', style: 'heavy', duration: 0.78 }
 }
 const HERO_MODEL = {
-  // TripoSR Blaze is unrigged, so it uses the unit's positional motion only.
-  blaze:  { key: 'blaze', scale: 0.90, walk: '', idle: '', attack: '' },
-  volt:   { key: 'rogue',     walk: 'Running_A', idle: 'Idle', attack: 'Dualwield_Melee_Attack_Slash' },
-  bruno:  { key: 'knight',    walk: 'Walking_A', idle: 'Blocking', attack: 'Block_Attack' }
+  // Blaze is auto-rigged at runtime for a signature flame slash, hit recoil and fall.
+  blaze:  { key: 'blaze', scale: 0.90, walk: '', idle: '', attack: '', style: 'flame', duration: 0.82 },
+  volt:   { key: 'rogue', walk: 'Running_A', idle: 'Idle', attack: 'Dualwield_Melee_Attack_Slice', style: 'dual', duration: 0.58 },
+  bruno:  { key: 'knight', walk: 'Walking_A', idle: 'Blocking', attack: 'Block_Attack', style: 'shield', duration: 0.68 }
+}
+
+function animationAudit() {
+  const missing = []
+  for (const [type, cfg] of Object.entries(UNIT_MODEL)) {
+    const model = MODELS[cfg.key]
+    if (!model) { missing.push(`${type}: model ${cfg.key} not loaded`); continue }
+    const required = [cfg.idle, cfg.walk, cfg.attack, ...(cfg.key === 'blaze' ? [] : ['Hit_A', 'Hit_B', 'Death_A']), ...(type === 'shield' ? ['Block_Hit'] : [])]
+    for (const clip of required) {
+      if (clip && !model.animations.some((animation) => animation.name === clip)) missing.push(`${type}: missing clip ${clip}`)
+    }
+  }
+  for (const [hero, cfg] of Object.entries(HERO_MODEL)) {
+    const model = MODELS[cfg.key]
+    if (!model) { missing.push(`${hero}: model ${cfg.key} not loaded`); continue }
+    const required = [cfg.idle, cfg.walk, cfg.attack, ...(cfg.key === 'blaze' ? [] : ['Hit_A', 'Hit_B', 'Death_A']), ...(hero === 'bruno' ? ['Block_Hit'] : [])]
+    for (const clip of required) {
+      if (clip && !model.animations.some((animation) => animation.name === clip)) missing.push(`${hero}: missing clip ${clip}`)
+    }
+  }
+  return missing
+}
+
+function hitClipFor(unit) {
+  const actions = unit.anim?.actions || {}
+  if ((unit.type === 'shield' || unit.heroKey === 'bruno') && actions.Block_Hit) return 'Block_Hit'
+  const preferred = unit.hitCount % 2 === 0 ? 'Hit_A' : 'Hit_B'
+  return actions[preferred] ? preferred : (actions.Hit_A ? 'Hit_A' : 'Hit_B')
+}
+
+function attackReleasePoint(unit) {
+  if (unit.attackStyle === 'magic' || unit.attackStyle === 'ranged' || unit.attackStyle === 'throw') return 0.40
+  if (unit.attackStyle === 'heavy' || unit.attackStyle === 'shield') return 0.38
+  return unit.attackStyle === 'flame' ? 0.34 : 0.32
+}
+
+function startAttackAnimation(unit, pendingAttack = null) {
+  const action = unit.anim?.actions?.[unit.cfg.attack]
+  const clipDuration = action?.getClip?.().duration || 0
+  const duration = clamp(unit.cfg.duration || unit.atkAnimDuration || 0.62, 0.42, 1.1)
+  unit.atkAnimDuration = duration
+  unit.atkAnimT = duration
+  unit.pendingAttack = pendingAttack
+  unit.attackReleased = !pendingAttack
+  unit.attackReleaseAt = attackReleasePoint(unit)
+  unit.hitClipActive = false
+  unit.attackSerial++
+  if (action) {
+    playClip(unit.anim, unit.cfg.attack, 0.07, true, true, clipDuration / duration || 1)
+  }
+  unit.animState = 'attack'
+}
+
+function spawnAttackArc(unit) {
+  const parent = unit.visualRoot || unit.mesh
+  const style = unit.attackStyle
+  const flame = style === 'flame'
+  const color = flame ? 0xff6a1a : unit.team === 0 ? 0x63e6be : 0xff4f7d
+  const core = flame ? 0xffe47a : unit.team === 0 ? 0xe5fff8 : 0xffdce5
+  const modelHeight = unit.rig?.height || (unit.isHero ? 2.4 : 2.0)
+  const ranged = style === 'magic' || style === 'ranged' || style === 'throw'
+  const lifetime = flame ? 0.42 : 0.32
+  const effect = new THREE.Group()
+  effect.position.set(modelHeight * 0.20, modelHeight * 0.67, modelHeight * 0.30)
+  effect.rotation.z = flame ? -0.98 : -0.72
+  effect.userData = { life: lifetime, duration: lifetime, baseRotation: effect.rotation.z, style, unit }
+
+  const glowMaterial = (hex, opacity = 0.9, wireframe = false) => new THREE.MeshBasicMaterial({
+    color: hex, transparent: true, opacity, wireframe, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false
+  })
+  if (ranged) {
+    const auraMat = glowMaterial(color, 0.7, true)
+    const aura = new THREE.Mesh(new THREE.IcosahedronGeometry(modelHeight * 0.20, 1), auraMat)
+    aura.position.set(0, 0, modelHeight * 0.17)
+    aura.userData.baseOpacity = auraMat.opacity
+    effect.add(aura)
+    const pulseMat = glowMaterial(core, 0.95)
+    const pulse = new THREE.Mesh(new THREE.IcosahedronGeometry(modelHeight * 0.12, 1), pulseMat)
+    pulse.position.copy(aura.position)
+    pulse.userData.baseOpacity = pulseMat.opacity
+    effect.add(pulse)
+  } else {
+    const layers = flame ? [
+      { radius: 0.47, tube: 0.040, color },
+      { radius: 0.39, tube: 0.026, color: core, rotation: 0.08 },
+      { radius: 0.57, tube: 0.016, color: 0xffffd0, rotation: -0.06 }
+    ] : style === 'dual' ? [
+      { radius: 0.43, tube: 0.034, color, rotation: -0.14 },
+      { radius: 0.41, tube: 0.022, color: core, rotation: 0.82 }
+    ] : [
+      { radius: style === 'heavy' ? 0.52 : 0.44, tube: 0.034, color },
+      { radius: style === 'heavy' ? 0.40 : 0.32, tube: 0.020, color: core, rotation: 0.10 }
+    ]
+    for (const layer of layers) {
+      const material = glowMaterial(layer.color, 0.96)
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(modelHeight * layer.radius, modelHeight * layer.tube, 8, 32, Math.PI * 1.18), material)
+      arc.rotation.z = layer.rotation || 0
+      arc.position.z = modelHeight * (layer.radius > 0.5 ? 0.12 : 0.16)
+      arc.userData.baseOpacity = material.opacity
+      effect.add(arc)
+    }
+    const sparkMaterial = glowMaterial(core, 0.96)
+    const spark = new THREE.Mesh(new THREE.OctahedronGeometry(modelHeight * 0.075, 0), sparkMaterial)
+    spark.position.set(modelHeight * 0.35, modelHeight * 0.10, modelHeight * 0.20)
+    spark.userData.baseOpacity = sparkMaterial.opacity
+    effect.add(spark)
+  }
+  effect.traverse((object) => { if (object.isMesh) object.renderOrder = 5 })
+  parent.add(effect)
+  attackEffects.push(effect)
+}
+
+function releaseAttack(unit) {
+  const attack = unit.pendingAttack
+  if (!attack || !unit.alive) return
+  unit.pendingAttack = null
+  unit.attackReleased = true
+  spawnAttackArc(unit)
+
+  const { target, raw, cryMul, crit } = attack
+  const from = unit.mesh.position.clone()
+  if (unit.suicide) {
+    sfx.boom(); addShake(0.26, 0.28)
+    burst(unit.mesh.position, 0xff922b, 18, 5)
+    for (const other of units) {
+      if (!other.alive || other.team === unit.team) continue
+      if (other.mesh.position.distanceTo(unit.mesh.position) < 2.0) damageUnit(other, raw, from)
+    }
+    if (target.isCrystal) damageCrystal(target.team, raw * 0.5)
+    unit.hp = 0
+    killUnit(unit, 0.46)
+    burst(unit.mesh.position, 0x2b2140, 8, 3)
+    return
+  }
+
+  if (unit.range > 1.6) {
+    const muzzle = from.clone().setY(1.2)
+    const destination = target.isCrystal ? target.pos : target.mesh.position.clone().setY(0.9)
+    spawnProjectile(muzzle, destination, unit.team === 0 ? 0x63e6be : 0xff8fa3, () => {
+      if (target.isCrystal) { damageCrystal(target.team, raw * cryMul); return }
+      if (!target.alive) return
+      damageUnit(target, raw, from)
+      if (crit) popText(target.mesh.position, 'CRIT!', '#ffd43b', 0.9)
+      if (unit.aoe) for (const other of units) {
+        if (!other.alive || other.team === unit.team || other === target) continue
+        if (other.mesh.position.distanceTo(target.mesh.position) < unit.aoe) damageUnit(other, raw * 0.55, from)
+      }
+    })
+    beep(520, 0.04, 'triangle', 0.02)
+  } else {
+    unit.lungeT = 0.14
+    sfx.hit()
+    if (target.isCrystal) damageCrystal(target.team, raw * cryMul)
+    else if (target.alive) {
+      damageUnit(target, raw, from)
+      if (crit) popText(target.mesh.position, 'CRIT!', '#ffd43b', 0.9)
+    }
+  }
+}
+
+function disposeAttackEffect(effect) {
+  effect.parent?.remove(effect)
+  effect.traverse((object) => {
+    object.geometry?.dispose()
+    if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose())
+    else object.material?.dispose()
+  })
+}
+
+function updateAttackEffects(dt) {
+  for (let i = attackEffects.length - 1; i >= 0; i--) {
+    const effect = attackEffects[i]
+    const state = effect.userData
+    state.life -= dt
+    const progress = clamp(1 - state.life / state.duration, 0, 1)
+    effect.rotation.z = state.baseRotation + progress * (state.style === 'flame' ? 2.8 : 1.9)
+    const scale = 0.72 + progress * 0.58
+    effect.scale.set(scale, scale, 0.8 + progress * 0.45)
+    effect.traverse((object) => {
+      if (object.isMesh && object.material) object.material.opacity = object.userData.baseOpacity * (1 - progress) * (0.78 + Math.sin(progress * Math.PI) * 0.22)
+    })
+    if (state.life <= 0) {
+      disposeAttackEffect(effect)
+      attackEffects.splice(i, 1)
+    }
+  }
+}
+
+function applyUnitPose(unit, time) {
+  const root = unit.visualRoot
+  const rest = unit.visualRest
+  const phase = unit.mesh.userData.phase || 0
+  const attackProgress = unit.atkAnimT > 0 ? clamp(1 - unit.atkAnimT / unit.atkAnimDuration, 0, 1) : null
+  const hitProgress = unit.hitT > 0 ? clamp(1 - unit.hitT / unit.hitDuration, 0, 1) : null
+  const deathProgress = !unit.alive && unit.deathT != null ? clamp(unit.deathT / (unit.deathDuration || 0.55), 0, 1) : null
+  const moving = unit.moving && unit.alive
+  const cycle = time * (moving ? 10 : 1.9) + phase
+  let pitch = moving ? 0.075 : Math.sin(cycle) * 0.018
+  let roll = moving ? Math.sin(cycle) * 0.035 : 0
+  let twist = moving ? Math.sin(cycle) * 0.045 : 0
+  let advance = moving ? 0.025 + Math.sin(cycle) * 0.018 : 0
+  let scale = 1 + Math.sin(cycle * 0.5) * 0.006
+
+  if (attackProgress != null) {
+    const windup = 1 - smooth(attackProgress / 0.27)
+    const strike = Math.sin(Math.PI * smooth((attackProgress - 0.18) / 0.56))
+    const recover = smooth((attackProgress - 0.68) / 0.32)
+    const impact = unit.attackStyle === 'heavy' || unit.attackStyle === 'flame' ? 1.25 : 1
+    pitch += -0.12 * windup + 0.27 * strike * impact - 0.035 * recover
+    roll += (unit.attackStyle === 'dual' ? 0.22 : 0.12) * strike * (unit.team === 0 ? 1 : -1)
+    twist += (unit.attackStyle === 'dual' ? 0.34 : 0.2) * strike
+    advance += -0.045 * windup + 0.21 * strike * impact
+    scale += 0.035 * strike * impact
+  }
+  if (hitProgress != null) {
+    const recoil = Math.sin(Math.PI * hitProgress)
+    pitch -= 0.23 * recoil
+    roll += unit.hitSide * 0.19 * recoil
+    twist -= unit.hitSide * 0.12 * recoil
+    advance -= 0.065 * recoil
+  }
+  if (deathProgress != null) {
+    const fall = smooth(deathProgress)
+    pitch -= 0.34 * fall
+    roll += 1.12 * fall * (unit.hitSide || 1)
+    advance -= 0.09 * fall
+    scale *= 1 - 0.12 * fall
+  }
+
+  if (root === unit.mesh) {
+    root.rotation.x = rest.rotation.x + pitch
+    root.rotation.z = rest.rotation.z + roll
+    root.scale.copy(rest.scale).multiplyScalar(scale)
+  } else {
+    root.position.copy(rest.position)
+    root.position.y -= deathProgress == null ? 0 : smooth(deathProgress) * 0.055
+    root.position.z += advance
+    root.rotation.set(rest.rotation.x + pitch, rest.rotation.y + twist, rest.rotation.z + roll)
+    root.scale.copy(rest.scale).multiplyScalar(scale)
+  }
+
+  if (unit.rig) {
+    poseBlaze(unit.rig, {
+      time,
+      phase,
+      moving,
+      attackProgress,
+      hitProgress,
+      hitSide: unit.hitSide,
+      deathProgress
+    })
+  }
 }
 
 /* =========================================================
@@ -649,6 +1017,7 @@ const units = []
 const projectiles = []
 const floaters = []
 const particles = []
+const attackEffects = []
 let crystals = [null, null]
 
 const WEAPON_OF = { sword: 'sword', shield: 'shield', archer: 'bow', mage: 'staff', bomber: 'bomb', prism: 'sword' }
@@ -661,28 +1030,36 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   const cfg = isHero ? (HERO_MODEL[heroKey] || HERO_MODEL.blaze) : (UNIT_MODEL[type] || UNIT_MODEL.sword)
   const inst = instantiateModel(cfg.key, team)
   let mesh
+  let visualRoot
   let mixer = null, anim = null
-  let deathScale = 1
   if (inst) {
     mesh = new THREE.Group()
     mesh.userData = { phase: Math.random() * Math.PI * 2 }
     const s = isHero ? (cfg.scale ?? 0.62) : (def.big ? 0.56 : 0.50)
     inst.root.scale.setScalar(s)
     mesh.add(inst.root)
+    visualRoot = inst.root
     mixer = inst.mixer
     anim = inst
     playClip(inst, cfg.idle || 'Idle', 0)
   } else {
-    deathScale = isHero ? 1.52 : (def.big ? 1.30 : 1.02)
-    mesh = makeChibi({
+    const characterScale = isHero ? 1.52 : (def.big ? 1.30 : 1.02)
+    const character = makeChibi({
       bodyColor,
       hair: isHero ? skin.hair : (team === 0 ? 0x8a5a3b : 0x6b2242),
       acc: isHero ? skin.acc : (type === 'mage' ? 'hat' : 'none'),
-      scale: deathScale,
+      scale: characterScale,
       weapon: WEAPON_OF[type] || 'sword',
       team, hero: isHero
     })
+    mesh = new THREE.Group()
+    mesh.userData = { phase: character.userData.phase, weaponMesh: character.userData.weaponMesh }
+    mesh.add(character)
+    visualRoot = character
   }
+  visualRoot = visualRoot || mesh
+  if (mesh.userData.phase == null) mesh.userData.phase = Math.random() * Math.PI * 2
+  const visualRest = { position: visualRoot.position.clone(), rotation: visualRoot.rotation.clone(), scale: visualRoot.scale.clone() }
 
   const starMul = 1 + 0.34 * (star - 1)
   let hp = def.hp, dmg = def.dmg, spd = def.spd, range = def.range, atk = def.atk, crit = 0.1
@@ -692,7 +1069,11 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   }
   const unit = {
     team, type: isHero ? 'hero' : type, isHero, heroKey,
-    mesh, star, mixer, anim, cfg, deathScale, animState: 'idle', atkAnimT: 0,
+    mesh, star, mixer, anim, cfg, modelKey: inst?.modelKey || null, visualRoot, visualRest, rig: inst?.rig || null,
+    attackStyle: cfg.style || (isHero ? heroKey : type), atkAnimDuration: cfg.duration || 0.62,
+    animState: 'idle', atkAnimT: 0, attackSerial: 0, attackReleaseAt: 0, attackReleased: true, pendingAttack: null,
+    hitT: 0, hitDuration: 0, hitSide: 1, hitCount: 0, hitClip: 'Hit_A', hitClipActive: false,
+    deathT: null, deathDuration: 0.55,
     maxHp: Math.round(hp * starMul), hp: Math.round(hp * starMul),
     dmg: Math.round(dmg * starMul), spd, range, atk, crit,
     armor: (def.armor || 0) + (star - 1) * 2,
@@ -800,7 +1181,7 @@ function spawnProjectile(from, to, color, onHit, speed = 11) {
    CAMERA
    ========================================================= */
 const _q = new URLSearchParams(location.search)
-const CAM_DIR = new THREE.Vector3(0, 1.0, Number(_q.get('pitch') || 0.84)).normalize()
+const CAM_DIR = new THREE.Vector3(0, 1.14, Number(_q.get('pitch') || 0.72)).normalize()
 let camZoom = 1
 const camTarget = new THREE.Vector3(0, 0.15, 0)
 const camDesired = new THREE.Vector3()
@@ -826,8 +1207,9 @@ function applyShift(s) {
 
 /* project the arena's corners and solve for the distance that frames it */
 const FIT_POINTS = [
-  [-HALF_X, 0.1, -HALF_Z], [HALF_X, 0.1, -HALF_Z], [-HALF_X, 0.1, HALF_Z], [HALF_X, 0.1, HALF_Z],
-  [0, 0.1, HALF_Z], [0, 0.1, -HALF_Z],
+  [-HALF_X - 0.9, 0.12, -HALF_Z - 0.72], [HALF_X + 0.9, 0.12, -HALF_Z - 0.72],
+  [-HALF_X - 0.9, 0.12, HALF_Z + 0.72], [HALF_X + 0.9, 0.12, HALF_Z + 0.72],
+  [0, 0.12, HALF_Z + 0.72], [0, 0.12, -HALF_Z - 0.72],
   [-CRYSTAL_X, 3.4, 0], [CRYSTAL_X, 3.4, 0], [0, 3.2, 0]
 ].map((p) => new THREE.Vector3(p[0], p[1], p[2]))
 
@@ -977,14 +1359,18 @@ function updateHUD() {
   $('spinBtn').disabled = G.phase !== 'plan' || spinning
   $('nudgeBtn').disabled = G.phase !== 'plan' || spinning || G.nudges <= 0
   $('riskBtn').disabled = G.phase !== 'plan' || spinning || !G.riskOpen
-  $('riskBtn').style.opacity = G.riskOpen ? 1 : 0.4
   const hero = HERO[G.playerHero]
   $('pAva').textContent = hero.emoji
   $('pName').textContent = hero.name
   for (const k of Object.keys(G.spells)) {
     const el = document.querySelector(`[data-spell="${k}"]`)
-    if (el) el.classList.toggle('off', G.spells[k] <= 0)
+    if (el) {
+      el.classList.toggle('off', G.spells[k] <= 0)
+      el.disabled = G.spells[k] <= 0
+    }
   }
+  const timer = $('timerLabel')
+  if (timer) timer.textContent = fa(Math.max(0, Math.ceil(G.phase === 'plan' ? G.timer : G.combatTime || 0))) + ' ثانیه'
 }
 
 let bannerTimer = null
@@ -1000,6 +1386,8 @@ const setPhaseTag = (t) => { $('phaseTag').textContent = t }
 
 function renderBench() {
   const el = $('bench')
+  const count = $('benchCount')
+  if (count) count.textContent = fa(G.bench.length)
   if (!G.bench.length) {
     el.innerHTML = '<span class="empty">هنوز سربازی نداری — اسپین بزن</span>'
     return
@@ -1097,7 +1485,7 @@ function nudge() {
   grid[col * 3] = c; grid[col * 3 + 1] = a; grid[col * 3 + 2] = b
   G.nudges--
   selectedCol = null
-  document.querySelectorAll('.cell').forEach((el) => { el.style.outline = 'none' })
+  document.querySelectorAll('.cell').forEach((el) => el.classList.remove('chosen'))
   renderReels()
   sfx.land()
   setTimeout(() => {
@@ -1163,6 +1551,13 @@ function placeAt(c, l) {
 
 function removeUnit(u) {
   scene.remove(u.mesh)
+  u.pendingAttack = null
+  for (let i = attackEffects.length - 1; i >= 0; i--) {
+    if (attackEffects[i].userData.unit === u) {
+      disposeAttackEffect(attackEffects[i])
+      attackEffects.splice(i, 1)
+    }
+  }
   if (u.bar && u.bar.el) u.bar.el.remove()
   const i = units.indexOf(u)
   if (i >= 0) units.splice(i, 1)
@@ -1197,9 +1592,15 @@ function castSpell(kind) {
   for (const u of units) {
     if (u.team !== 0 || !u.alive) continue
     if (u.anim && u.anim.actions['Spellcast_Raise']) {
-      playClip(u.anim, 'Spellcast_Raise', 0.08, true)
+      const action = u.anim.actions['Spellcast_Raise']
+      const duration = 0.75
+      playClip(u.anim, 'Spellcast_Raise', 0.08, true, true, action.getClip().duration / duration || 1)
       u.animState = 'attack'
-      u.atkAnimT = 0.75
+      u.atkAnimDuration = duration
+      u.atkAnimT = duration
+      u.pendingAttack = null
+      u.attackReleased = true
+      u.hitClipActive = false
     }
   }
   sfx.land(); updateHUD()
@@ -1397,20 +1798,57 @@ function nearestEnemy(u) {
   return { unit: best, dist: bd }
 }
 
-function damageUnit(u, amount, fromPos) {
+function killUnit(u, durationOverride = null) {
+  if (!u.alive) return
+  u.alive = false
+  u.hp = 0
+  u.moving = false
+  u.pendingAttack = null
+  u.atkAnimT = 0
+  u.hitT = 0
+  u.hitClipActive = false
+  u.deathT = 0
+  const deathAction = u.anim?.actions?.Death_A
+  const clipDuration = deathAction?.getClip?.().duration || 0
+  u.deathDuration = durationOverride || (clipDuration ? clamp(clipDuration, 0.55, 1.35) : 0.58)
+  if (deathAction) playClip(u.anim, 'Death_A', 0.06, true, true, clipDuration / u.deathDuration || 1)
+  u.animState = 'dead'
+}
+
+function startHitAnimation(u, fromPos) {
+  u.hitCount++
+  const preferredSide = u.hitCount % 2 ? 1 : -1
+  if (fromPos?.isVector3) {
+    const incoming = fromPos.clone().sub(u.mesh.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), -u.mesh.rotation.y)
+    u.hitSide = Math.sign(incoming.x) || preferredSide
+  } else u.hitSide = preferredSide
+
+  const interruptedAttack = u.atkAnimT > 0
+  u.hitClip = hitClipFor(u)
+  const hitAction = u.anim?.actions?.[u.hitClip]
+  const clipDuration = hitAction?.getClip?.().duration || 0
+  u.hitDuration = hitAction ? clamp(clipDuration * 0.55, 0.30, 0.52) : 0.36
+  u.hitT = u.hitDuration
+  u.hitClipActive = false
+  if (!interruptedAttack && hitAction) {
+    playClip(u.anim, u.hitClip, 0.035, true, true, clipDuration / u.hitDuration || 1)
+    u.hitClipActive = true
+    u.animState = 'hit'
+  }
+}
+
+function damageUnit(u, amount, fromPos = null) {
   if (!u.alive) return
   const dmg = Math.max(2, Math.round(amount - u.armor * 0.6))
-  u.hp -= dmg
-  u.flash = 0.12
+  u.hp = Math.max(0, u.hp - dmg)
+  u.flash = 0.14
   popText(u.mesh.position, dmg, u.team === 0 ? '#ffb3c1' : '#ffe8a3', dmg > 24 ? 1.05 : 0.85)
   burst(u.mesh.position, u.team === 0 ? 0x63e6be : 0xff8fa3, 3, 2)
   if (u.hp <= 0) {
-    u.alive = false
+    killUnit(u)
     burst(u.mesh.position, 0xffd43b, 12, 3.6)
     addShake(0.08, 0.12)
-    u.deathT = 0
-  }
-  void fromPos
+  } else startHitAnimation(u, fromPos)
 }
 
 function damageCrystal(team, amount) {
@@ -1426,55 +1864,16 @@ function damageCrystal(team, amount) {
 }
 
 function tryAttack(u, target) {
-  if (u.atkTimer > 0) return
+  if (u.atkTimer > 0 || !u.alive) return
   u.atkTimer = u.atk
-  u.atkAnimT = 0.55
   const from = u.mesh.position.clone()
-  if (u.isCrystal) return
+  const tp = target.isCrystal ? target.pos : target.mesh.position
+  u.mesh.rotation.y = Math.atan2(tp.x - from.x, tp.z - from.z)
 
   const crit = Math.random() < u.crit
   const raw = u.dmg * (u.buff || 1) * (crit ? 1.7 : 1)
   const cryMul = u.team === 0 ? (G.crystalDmg || 1) : 1
-
-  // face target
-  const tp = target.isCrystal ? target.pos : target.mesh.position
-  u.mesh.rotation.y = Math.atan2(tp.x - from.x, tp.z - from.z)
-
-  if (u.suicide) {
-    sfx.boom(); addShake(0.26, 0.28)
-    burst(u.mesh.position, 0xff922b, 18, 5)
-    for (const o of units) {
-      if (!o.alive || o.team === u.team) continue
-      if (o.mesh.position.distanceTo(u.mesh.position) < 2.0) damageUnit(o, raw)
-    }
-    if (target.isCrystal) damageCrystal(target.team, raw * 0.5)
-    u.alive = false; u.hp = 0
-    burst(u.mesh.position, 0x2b2140, 8, 3)
-    return
-  }
-
-  if (u.range > 1.6) {
-    spawnProjectile(from.clone().setY(1.2), target.isCrystal ? target.pos : target.mesh.position.clone().setY(0.9),
-      u.team === 0 ? 0x63e6be : 0xff8fa3, () => {
-        if (target.isCrystal) { damageCrystal(target.team, raw * cryMul); return }
-        if (!target.alive) return
-        damageUnit(target, raw)
-        if (crit) popText(target.mesh.position, 'CRIT!', '#ffd43b', 0.9)
-        if (u.aoe) for (const o of units) {
-          if (!o.alive || o.team === u.team || o === target) continue
-          if (o.mesh.position.distanceTo(target.mesh.position) < u.aoe) damageUnit(o, raw * 0.55)
-        }
-      })
-    beep(520, 0.04, 'triangle', 0.02)
-  } else {
-    u.lungeT = 0.12
-    sfx.hit()
-    if (target.isCrystal) damageCrystal(target.team, raw * cryMul)
-    else {
-      damageUnit(target, raw)
-      if (crit) popText(target.mesh.position, 'CRIT!', '#ffd43b', 0.9)
-    }
-  }
+  startAttackAnimation(u, { target, raw, cryMul, crit })
 }
 
 let simAcc = 0
@@ -1540,6 +1939,48 @@ function stepSim(h) {
 }
 
 /* ---------- per-frame visual updates ---------- */
+function updateUnitAnimation(unit, dt, time) {
+  if (!unit.alive) {
+    if (unit.deathT >= unit.deathDuration) { unit.mesh.visible = false; return }
+    unit.deathT = Math.min(unit.deathDuration, (unit.deathT || 0) + dt)
+    if (unit.mixer) unit.mixer.update(dt)
+    applyUnitPose(unit, time)
+    if (unit.deathT >= unit.deathDuration) unit.mesh.visible = false
+    return
+  }
+
+  unit.atkAnimT = Math.max(0, unit.atkAnimT - dt)
+  unit.hitT = Math.max(0, unit.hitT - dt)
+  if (unit.pendingAttack && !unit.attackReleased) {
+    const progress = clamp(1 - unit.atkAnimT / unit.atkAnimDuration, 0, 1)
+    if (progress >= unit.attackReleaseAt) releaseAttack(unit)
+  }
+
+  if (unit.mixer) {
+    if (unit.hitClipActive && unit.hitT > 0) {
+      unit.animState = 'hit'
+    } else if (unit.atkAnimT > 0) {
+      if (unit.animState !== 'attack') {
+        playClip(unit.anim, unit.cfg.attack, 0.06, true)
+        unit.animState = 'attack'
+      }
+    } else {
+      unit.hitClipActive = false
+      const nextState = unit.moving ? 'walk' : 'idle'
+      if (unit.animState !== nextState) {
+        const clip = unit.moving ? unit.cfg.walk : unit.cfg.idle
+        playClip(unit.anim, clip, 0.16)
+        unit.animState = nextState
+      }
+    }
+    unit.mixer.update(dt)
+  } else if (unit.hitT <= 0 && unit.atkAnimT <= 0) {
+    unit.animState = unit.moving ? 'walk' : 'idle'
+  }
+
+  applyUnitPose(unit, time)
+}
+
 function updateEffects(dt) {
   // floaters
   for (let i = floaters.length - 1; i >= 0; i--) {
@@ -1580,30 +2021,11 @@ function updateEffects(dt) {
       projectiles.splice(i, 1)
     }
   }
-  // units: bob, flash, death
+  // units: locomotion, attack release, hit reaction and death pose
   const t = performance.now() / 1000
   for (const u of units) {
-    if (u.mixer) {
-      if (!u.alive) {
-        if (u.animState !== 'dead') { playClip(u.anim, 'Death_A', 0.1, true); u.animState = 'dead' }
-      } else if (u.atkAnimT > 0) {
-        if (u.animState !== 'attack') { playClip(u.anim, u.cfg.attack, 0.05, true); u.animState = 'attack' }
-        u.atkAnimT -= dt
-      } else if (u.moving) {
-        if (u.animState !== 'walk') { playClip(u.anim, u.cfg.walk, 0.16); u.animState = 'walk' }
-      } else if (u.animState !== 'idle') { playClip(u.anim, u.cfg.idle, 0.2); u.animState = 'idle' }
-      u.mixer.update(dt)
-    }
-    if (!u.alive) {
-      if (!u.mixer && u.deathT != null && u.deathT < 0.4) {
-        u.deathT += dt
-        const k = 1 - u.deathT / 0.4
-        u.mesh.scale.setScalar(Math.max(0.01, k) * u.deathScale)
-        u.mesh.rotation.z = (1 - k) * 1.2
-        if (u.deathT >= 0.4) u.mesh.visible = false
-      }
-      continue
-    }
+    updateUnitAnimation(u, dt, t)
+    if (!u.alive) continue
     const bob = Math.sin(t * 7 + u.mesh.userData.phase) * (u.moving ? 0.055 : 0.02)
     u.mesh.position.y = Math.max(0, bob)
     const flash = u.flash > 0 ? 1.5 : 1
@@ -1612,6 +2034,7 @@ function updateEffects(dt) {
     const wp = u.mesh.userData.weaponMesh
     if (wp && wp.userData.spark) wp.userData.spark.material.color.setHex(Math.random() > 0.5 ? 0xffa94d : 0xffd43b)
   }
+  updateAttackEffects(dt)
 }
 
 function animateFlames(dt) {
@@ -1627,7 +2050,7 @@ function animateFlames(dt) {
   for (const c of crystals) {
     if (!c) continue
     c.userData.gem.rotation.y += dt * 0.7
-    c.userData.gem.position.y = 1.85 + Math.sin(t * 1.6 + (c.userData.team ? 2 : 0)) * 0.13
+    c.userData.gem.position.y = 1.56 + Math.sin(t * 1.6 + (c.userData.team ? 2 : 0)) * 0.12
     c.userData.ring.rotation.z += dt * 0.6
   }
 }
@@ -1765,9 +2188,7 @@ $('reels').addEventListener('click', (e) => {
   const cell = e.target.closest('.cell')
   if (!cell || spinning) return
   selectedCol = selectedCol === Number(cell.dataset.col) ? null : Number(cell.dataset.col)
-  document.querySelectorAll('.cell').forEach((el) => {
-    el.style.outline = Number(el.dataset.col) === selectedCol ? '2px solid #63e6be' : 'none'
-  })
+  document.querySelectorAll('.cell').forEach((el) => el.classList.toggle('chosen', Number(el.dataset.col) === selectedCol))
 })
 $('spinBtn').onclick = doSpin
 $('lever').onclick = () => {
@@ -1871,6 +2292,8 @@ function animate() {
     $('timerFill').style.width = Math.max(0, (G.combatTime / COMBAT_TIME) * 100) + '%'
     if (G.combatTime <= 0 || G.pCrystal <= 0 || G.eCrystal <= 0) endRound()
   }
+  const timerLabel = $('timerLabel')
+  if (timerLabel) timerLabel.textContent = fa(Math.max(0, Math.ceil(G.phase === 'plan' ? G.timer : G.combatTime || 0))) + ' ثانیه'
   if (shake.t > 0) shake.t -= dt
   updateCamera(dt)
   updateBars()
@@ -1883,21 +2306,15 @@ renderHome()
 buildReelDOM()
 onResize()
 animate()
-Promise.all([loadModels(), loadProps()]).then(() => decorateArena())
+Promise.all([loadModels(), loadProps()]).then(() => {
+  const missingClips = animationAudit()
+  if (missingClips.length) console.warn('Character animation audit:', missingClips)
+  decorateArena()
+})
 
-/* mute toggle in the cabinet header */
-;(function () {
-  const head = document.querySelector('.cabHead')
-  if (!head) return
-  const b = document.createElement('button')
-  b.id = 'muteBtn'
-  b.className = 'sBtn'
-  b.title = 'صدا'
-  b.style.cssText = 'margin-inline-start:auto;width:26px;height:26px;display:grid;place-items:center;padding:0'
-  b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 9h3l4-4v14l-4-4H4z" fill="#fff" stroke="#4b2f8f" stroke-width="1.4" stroke-linejoin="round"/><path class="wv" d="M15 8.5a5 5 0 010 7M17.6 6a8.5 8.5 0 010 12" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>'
-  b.onclick = (e) => { e.stopPropagation(); toggleAudio() }
-  head.appendChild(b)
-})()
+/* audio toggle lives in the static cabinet header */
+const muteButton = $('muteBtn')
+if (muteButton) muteButton.onclick = (event) => { event.stopPropagation(); toggleAudio() }
 
 /* debug hooks for the smoke tests */
 window.__game = {
@@ -1906,13 +2323,23 @@ window.__game = {
   giveUnits: (n = 6) => { const t = ['sword','shield','archer','mage','bomber','prism']; for (let i = 0; i < n; i++) G.bench.push({ type: t[i % t.length], star: 1 + (i % 2) }); renderBench() },
   box: () => { const u = units.find(x => x.mixer); if (!u) return 'no model unit'; const b = new THREE.Box3().setFromObject(u.mesh); const sz = b.getSize(new THREE.Vector3()); return { size: [sz.x.toFixed(2), sz.y.toFixed(2), sz.z.toFixed(2)], minY: b.min.y.toFixed(2), pos: [u.mesh.position.x.toFixed(2), u.mesh.position.y.toFixed(2), u.mesh.position.z.toFixed(2)], visible: u.mesh.visible } },
   modelStatus: (key) => ({ loaded: !!MODELS[key], animations: MODELS[key]?.animations?.length || 0 }),
+  animationAudit,
+  attackVfxCount: () => attackEffects.length,
   modelBounds: (heroKey) => {
     const u = units.find((x) => x.isHero && x.heroKey === heroKey && x.anim)
     if (!u) return null
     const bounds = new THREE.Box3().setFromObject(u.mesh)
     const size = bounds.getSize(new THREE.Vector3())
-    return { modelKey: u.cfg.key, animated: !!u.mixer, size: [size.x, size.y, size.z].map((n) => Number(n.toFixed(2))), minY: Number(bounds.min.y.toFixed(2)), maxY: Number(bounds.max.y.toFixed(2)) }
+    return { modelKey: u.modelKey || u.cfg.key, animated: !!u.mixer, rigged: !!u.rig, size: [size.x, size.y, size.z].map((n) => Number(n.toFixed(2))), minY: Number(bounds.min.y.toFixed(2)), maxY: Number(bounds.max.y.toFixed(2)) }
   },
-  toggleAudio, unitsDump: () => units.map((u) => ({ t: u.team, ty: u.type, heroKey: u.isHero ? u.heroKey : null, modelKey: u.cfg.key, modelLoaded: !!u.anim, animated: !!u.mixer, x: +u.mesh.position.x.toFixed(2), z: +u.mesh.position.z.toFixed(2), hp: Math.round(u.hp), al: u.alive, vis: u.mesh.visible, ln: u.cell && u.cell.l })),
+  toggleAudio, unitsDump: () => units.map((u) => ({
+    t: u.team, ty: u.type, heroKey: u.isHero ? u.heroKey : null,
+    modelKey: u.modelKey || u.cfg.key, modelLoaded: !!u.anim, animated: !!u.mixer, rigged: !!u.rig,
+    attackStyle: u.attackStyle, animState: u.animState, attackSerial: u.attackSerial,
+    attackProgress: u.atkAnimT > 0 ? +(1 - u.atkAnimT / u.atkAnimDuration).toFixed(2) : null,
+    attackQueued: !!u.pendingAttack, hitProgress: u.hitT > 0 ? +(1 - u.hitT / u.hitDuration).toFixed(2) : null,
+    deathProgress: !u.alive ? +(u.deathT / u.deathDuration).toFixed(2) : null,
+    x: +u.mesh.position.x.toFixed(2), z: +u.mesh.position.z.toFixed(2), hp: Math.round(u.hp), al: u.alive, vis: u.mesh.visible, ln: u.cell && u.cell.l
+  })),
   fast: (sec) => { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) stepSim(1 / 60) }, setHero: (id) => { SAVE.heroId = id; saveGame(); renderHome() }
 }
