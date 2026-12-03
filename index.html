@@ -483,66 +483,78 @@ h1,#logo{letter-spacing:-.5px}
 </div>
 <div id="bars"></div>
 
-<!-- ============ HOME ============ -->
+<!-- ============ FULL-SCREEN GAME LOBBY ============ -->
 <div class="screen on" id="homeScreen">
   <div id="homeWrap">
-    <section id="homePortrait" class="card" aria-label="قهرمان منتخب">
-      <div class="portraitTop">
-        <div>
-          <div class="portraitEyebrow">PLAYER PROFILE</div>
-          <div class="portraitTitle">قهرمان منتخب</div>
+    <header id="lobbyTopbar" class="lobbyTopbar" aria-label="وضعیت بازیکن">
+      <div class="lobbyBrand">
+        <span class="brandMark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 23 23 7l2 2L9 25H7zM8 8l16 16M6 13l7-7m6 20 7-7"/><path d="m21 5 6 6M5 21l6 6"/></svg></span>
+        <span class="lobbyBrandCopy"><b id="logo">SlotBrawl</b><small>TACTICAL ARENA <i></i> SEASON 01</small></span>
+      </div>
+
+      <section id="homePortrait" class="profileProgressHud" aria-label="پروفایل بازیکن">
+        <span class="profilePortrait" id="hpEmoji" aria-hidden="true"></span>
+        <span class="profileProgressCopy">
+          <span class="profileProgressTop"><small>پیشرفت جنگجو</small><span class="portraitStatus"><i></i> آماده</span></span>
+          <span class="portraitXpMeta"><span>لول <b id="hpLv">۱</b></span><span id="hpXp">۰/۱۰۰</span></span>
+          <span class="portraitXp"><i id="hpXpBar" style="background:linear-gradient(90deg,#63e6be,#f4c96b)"></i></span>
+        </span>
+      </section>
+
+      <div class="lobbyEconomy" aria-label="منابع بازیکن">
+        <div class="resourceBadge rankBadge">
+          <span class="resourceGlyph rankGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 7H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 2h8m-7-2h6"/></svg></span>
+          <span><small>امتیاز رتبه</small><b><span id="hRp">۰</span><i>RP</i></b></span>
         </div>
-        <span class="portraitStatus"><i></i> فعال</span>
+        <button class="resourceBadge coinResource" id="navStore" type="button" aria-label="باز کردن فروشگاه؛ موجودی سکه">
+          <span class="resourceGlyph coinGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-.7-1.7-1-3-1-1.7 0-3 .8-3 2s1.1 1.8 3 2.2 3 1 3 2.3-1.2 2.3-3 2.3c-1.3 0-2.4-.4-3.2-1.2M12 6v12"/></svg></span>
+          <span><small>سکه</small><b id="hCoins">۰</b></span><i class="resourcePlus" aria-hidden="true">+</i>
+        </button>
+        <button id="lobbyAudioBtn" class="lobbyAudioBtn" type="button" aria-label="خاموش کردن صدا" aria-pressed="true" title="تغییر صدا">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h3l4-4v12l-4-4H4z"/><path d="M15 9a4 4 0 010 6m2.5-8.5a7.5 7.5 0 010 11"/></svg>
+        </button>
       </div>
-      <div class="frame" id="hpEmoji" aria-hidden="true"></div>
-      <div class="portraitInfo">
-        <div id="hpName">Blaze</div>
-        <div id="hpDesc">دمیج بالا · شمشیرزن آتشین</div>
-      </div>
-      <div class="portraitXp">
-        <div class="portraitXpMeta"><span>لول <b id="hpLv">۱</b></span><span id="hpXp">۰/۱۰۰</span></div>
-        <div class="cbar"><i id="hpXpBar" style="background:linear-gradient(90deg,#a78bfa,#63e6be)"></i></div>
-      </div>
-      <div class="portraitFoot"><span class="portraitFootDot"></span><span>آمادهٔ نبرد</span><span class="portraitFootTag">BOT MATCH</span></div>
-    </section>
+    </header>
+
+    <nav id="homeSide" class="lobbyDock" aria-label="منوی بازی">
+      <div class="homeNavHead"><span class="homeNavEyebrow">WAR ROOM</span><b>مرکز فرماندهی</b></div>
+      <button class="navBtn" id="navHeroes" type="button" aria-label="قهرمان‌ها">
+        <span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.2a5.5 5.5 0 0 1 11 0V20zM17 7a2.5 2.5 0 0 1 0 5m1 2a4 4 0 0 1 2.5 3.7V20"/></svg></span><span class="navCopy"><b>قهرمان‌ها</b><small>انتخاب جنگجو</small></span>
+      </button>
+      <button class="navBtn" id="navUpg" type="button" aria-label="ارتقای قهرمان">
+        <span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span><span class="navCopy"><b>ارتقا</b><small>قدرت‌های دائمی</small></span>
+      </button>
+      <button class="navBtn" id="navCustom" type="button" aria-label="شخصی‌سازی">
+        <span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.3a1.8 1.8 0 0 0 1.2-3c-.8-.9-.2-2.3 1-2.3H17a4 4 0 0 0 4-4 8.7 8.7 0 0 0-9-8.7Z"/><path d="M7.5 10h.01M11 7.5h.01M15.5 8.5h.01"/></svg></span><span class="navCopy"><b>ظاهر</b><small>شخصی‌سازی قهرمان</small></span>
+      </button>
+      <button class="navBtn" id="navHow" type="button" aria-label="راهنمای بازی">
+        <span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.8 1c0 1.6-2.4 1.9-2.4 3.6M12 17.5h.01"/></svg></span><span class="navCopy"><b>راهنما</b><small>قواعد و کنترل‌ها</small></span>
+      </button>
+    </nav>
 
     <main id="homeMain">
-      <div class="homeKicker">
-        <span class="kickerIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 18.5 9.5M4 20l5-1 10.5-10.5a2.8 2.8 0 0 0-4-4L5 15zM4 5l15 15"/></svg></span>
-        <span>ARENA / 01 · انتخاب جنگجو</span>
-        <span class="kickerRule"></span>
+      <div class="homeKicker"><span class="kickerIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg></span><span>ARENA / 01 <i></i> نبرد قهرمانان</span></div>
+      <div class="heroIdentity">
+        <span class="homeHeroAvatar" id="homeHeroAvatar" aria-hidden="true"></span>
+        <span class="heroIdentityCopy"><span class="heroIdentityEyebrow">جنگجوی منتخب</span><h1 id="hpName">Blaze</h1><span id="hpDesc">دمیج بالا</span></span>
+        <span class="heroIdentityMark" aria-hidden="true">01</span>
       </div>
-      <div id="logo">SlotBrawl</div>
-      <div id="tagline">اسلات را بچرخان، ارتش بساز و برای پیروزی در آرنا بجنگ.</div>
-      <div class="rosterHeading"><div><b>قهرمانت را انتخاب کن</b><span>برای شروع، قهرمان دلخواهت را بردار</span></div><span class="rosterTag">CHOOSE HERO</span></div>
-      <div id="heroStrip"></div>
+      <div id="tagline">اسلات را بچرخان، ارتش بساز و آرنا را فتح کن.</div>
+      <div class="rosterHeading"><div><b>انتخاب جنگجو</b><span>قهرمانت را برای نبرد بردار</span></div><span class="rosterTag">FIGHTERS <i>03</i></span></div>
+      <div id="heroStrip" aria-label="انتخاب سریع قهرمان"></div>
       <div class="homeActions">
-        <button class="bigBtn" id="playBtn" type="button">
-          <span class="playIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 18.5 9.5M4 20l5-1 10.5-10.5a2.8 2.8 0 0 0-4-4L5 15zM4 5l15 15"/></svg></span>
-          <span class="playCopy"><b>نبرد سریع</b><small>تک‌نفره · حریف بات</small></span>
+        <button class="bigBtn" id="playBtn" type="button" aria-label="شروع نبرد سریع تک‌نفره">
+          <span class="playIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5.8v12.4L19 12z" fill="currentColor" stroke="none"/><path d="M4 5v14"/></svg></span>
+          <span class="playCopy"><b>نبرد سریع</b><small>تک‌نفره <i></i> حریف بات</small></span>
           <span class="playArrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></svg></span>
         </button>
-        <button class="onlineLaunch" id="onlineBtn" type="button">
-          <span class="onlineLaunchGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/><path d="m7 12 3 3 7-7"/></svg></span>
-          <span class="playCopy"><b>نبرد آنلاین</b><small>اتاق خصوصی · جست‌وجوی حریف</small></span>
+        <button class="onlineLaunch" id="onlineBtn" type="button" aria-label="باز کردن بخش نبرد آنلاین">
+          <span class="onlineLaunchGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0-18"/></svg></span>
+          <span class="playCopy"><b>نبرد آنلاین</b><small>اتاق خصوصی <i></i> صف حریف</small></span>
           <span class="onlineLaunchState" id="onlineLaunchState"><i></i> سرور لازم است</span>
         </button>
       </div>
     </main>
-
-    <nav id="homeSide" aria-label="پیشرفت و منو">
-      <div class="homeNavHead"><span class="homeNavEyebrow">WAR ROOM</span><b>فرماندهی</b></div>
-      <div class="chipRow">
-        <div class="chip statChip"><span class="statIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 7H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 2h8m-7-2h6"/></svg></span><span class="statCopy"><small>امتیاز رتبه</small><b><span id="hRp">۰</span><i>RP</i></b></span></div>
-        <div class="chip statChip"><span class="statIcon coinIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-.7-1.7-1-3-1-1.7 0-3 .8-3 2s1.1 1.8 3 2.2 3 1 3 2.3-1.2 2.3-3 2.3c-1.3 0-2.4-.4-3.2-1.2M12 6v12"/></svg></span><span class="statCopy"><small>سکه</small><b id="hCoins">۰</b></span></div>
-      </div>
-      <div class="homeNavLabel"><span>مرکز عملیات</span><i></i></div>
-      <button class="navBtn" id="navHeroes" type="button"><span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.2a5.5 5.5 0 0 1 11 0V20zM17 7a2.5 2.5 0 0 1 0 5m1 2a4 4 0 0 1 2.5 3.7V20"/></svg></span><span class="navCopy"><b>قهرمان‌ها</b><small>انتخاب قهرمان</small></span><span class="navChevron">›</span></button>
-      <button class="navBtn" id="navUpg" type="button"><span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span><span class="navCopy"><b>ارتقای قهرمان</b><small>قدرت‌های دائمی</small></span><span class="navChevron">›</span></button>
-      <button class="navBtn" id="navStore" type="button"><span class="navIcon storeNavIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1.4 11H5.4L4 9Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3M9 14h6M12 11v6"/></svg></span><span class="navCopy"><b>فروشگاه</b><small>کیسه‌های سکه</small></span><span class="navChevron">›</span></button>
-      <button class="navBtn" id="navCustom" type="button"><span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.3a1.8 1.8 0 0 0 1.2-3c-.8-.9-.2-2.3 1-2.3H17a4 4 0 0 0 4-4 8.7 8.7 0 0 0-9-8.7Z"/><path d="M7.5 10h.01M11 7.5h.01M15.5 8.5h.01"/></svg></span><span class="navCopy"><b>شخصی‌سازی</b><small>ظاهر قهرمان</small></span><span class="navChevron">›</span></button>
-      <button class="navBtn" id="navHow" type="button"><span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.8 1c0 1.6-2.4 1.9-2.4 3.6M12 17.5h.01"/></svg></span><span class="navCopy"><b>راهنما</b><small>قواعد و کنترل‌ها</small></span><span class="navChevron">›</span></button>
-    </nav>
   </div>
 </div>
 

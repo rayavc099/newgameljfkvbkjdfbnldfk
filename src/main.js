@@ -183,7 +183,13 @@ function play(name, vol = 0.45, rate = 1) {
 function toggleAudio() {
   audioOn = !audioOn
   const b = document.getElementById('muteBtn')
+  const lobbyButton = document.getElementById('lobbyAudioBtn')
   if (b) b.classList.toggle('off', !audioOn)
+  if (lobbyButton) {
+    lobbyButton.classList.toggle('off', !audioOn)
+    lobbyButton.setAttribute('aria-pressed', String(audioOn))
+    lobbyButton.setAttribute('aria-label', audioOn ? 'خاموش کردن صدا' : 'روشن کردن صدا')
+  }
   if (audioOn) play('click', 0.3)
   return audioOn
 }
@@ -203,14 +209,16 @@ const sfx = {
 /* =========================================================
    SCENE
    ========================================================= */
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+$('battle').classList.add('lobby-mode')
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2))
+renderer.setClearColor(0x000000, 0)
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFSoftShadowMap
 $('app').appendChild(renderer.domElement)
 
 const scene = new THREE.Scene()
-scene.background = new THREE.Color(0x090b18)
+scene.background = null
 scene.fog = new THREE.Fog(0x15152b, 38, 82)
 
 const camera = new THREE.PerspectiveCamera(Number(new URLSearchParams(location.search).get('fov') || 36), 16 / 9, 0.1, 300)
@@ -1032,6 +1040,9 @@ const floaters = []
 const particles = []
 const attackEffects = []
 let crystals = [null, null]
+let lobbyShowcaseUnit = null
+let lobbyPodium = null
+let lobbyPodiumRing = null
 
 const WEAPON_OF = { sword: 'sword', shield: 'shield', archer: 'bow', mage: 'staff', bomber: 'bomb', prism: 'sword' }
 
@@ -1107,6 +1118,65 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   unit.bar = makeBar(unit)
   unit.baseY = 0
   return unit
+}
+
+function ensureLobbyPodium() {
+  if (lobbyPodium) return
+  const stage = new THREE.Group()
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x172534, metalness: 0.78, roughness: 0.28, emissive: 0x06131c, emissiveIntensity: 0.42 })
+  const goldEdge = new THREE.MeshStandardMaterial({ color: 0xd6ad66, metalness: 0.8, roughness: 0.24, emissive: 0x68431e, emissiveIntensity: 0.22 })
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.48, 0.22, 48), darkMetal)
+  top.position.y = -0.08
+  top.castShadow = true
+  top.receiveShadow = true
+  stage.add(top)
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(1.29, 0.052, 8, 48), goldEdge)
+  lip.rotation.x = Math.PI / 2
+  lip.position.y = 0.035
+  stage.add(lip)
+  const circuit = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.025, 6, 48),
+    new THREE.MeshBasicMaterial({ color: 0x55d8cb, transparent: true, opacity: 0.7, toneMapped: false }))
+  circuit.rotation.x = Math.PI / 2
+  circuit.position.y = 0.045
+  stage.add(circuit)
+  lobbyPodiumRing = new THREE.Group()
+  for (let i = 0; i < 4; i++) {
+    const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0),
+      new THREE.MeshBasicMaterial({ color: i % 2 ? 0xe5bd72 : 0x55d8cb, toneMapped: false }))
+    const angle = (i / 4) * Math.PI * 2
+    shard.position.set(Math.cos(angle) * 1.54, 0.03, Math.sin(angle) * 1.1)
+    shard.scale.set(0.68, 1.25, 0.68)
+    lobbyPodiumRing.add(shard)
+  }
+  stage.add(lobbyPodiumRing)
+  stage.position.set(0, 0, 0)
+  scene.add(stage)
+  lobbyPodium = stage
+}
+
+function placeLobbyShowcase() {
+  if (!lobbyShowcaseUnit) return
+  ensureLobbyPodium()
+  const { w, h } = stageSize()
+  const portraitLayout = w / h < 0.78
+  const x = portraitLayout ? 0 : 2.35
+  const z = portraitLayout ? 0.3 : 0.12
+  lobbyShowcaseUnit.mesh.position.set(x, 0, z)
+  lobbyShowcaseUnit.mesh.rotation.set(0, portraitLayout ? 0 : 0.12, 0)
+  lobbyShowcaseUnit.mesh.scale.setScalar(portraitLayout ? 1.28 : 1.9)
+  lobbyPodium.position.set(x, 0, z)
+  lobbyPodium.scale.setScalar(portraitLayout ? 0.74 : 1)
+}
+
+function refreshLobbyShowcase(heroId = SAVE.heroId) {
+  if (G.phase !== 'menu' || !$('battle').classList.contains('lobby-mode')) return
+  if (lobbyShowcaseUnit) removeUnit(lobbyShowcaseUnit)
+  lobbyShowcaseUnit = spawnUnit(0, 'hero', 2, 2, 1, true, heroId)
+  lobbyShowcaseUnit.mesh.userData.lobbyShowcase = true
+  lobbyShowcaseUnit.moving = false
+  if (lobbyShowcaseUnit.anim) playClip(lobbyShowcaseUnit.anim, lobbyShowcaseUnit.cfg.idle || 'Idle', 0)
+  ensureLobbyPodium()
+  placeLobbyShowcase()
 }
 
 function makeBar(unit) {
@@ -1205,8 +1275,13 @@ function stageSize() {
   return { w: Math.max(120, r.width), h: Math.max(120, r.height) }
 }
 
+function isLobbyView() {
+  return $('battle').classList.contains('lobby-mode')
+}
+
 function safeArea() {
   const st = stageSize()
+  if (isLobbyView()) return { w: st.w, h: st.h, th: 0, bh: 0, safeH: st.h, safeCY: st.h / 2 }
   const th = $('hud').offsetHeight || 44
   const bh = $('bottom').offsetHeight || 96
   const safeH = Math.max(90, st.h - th - bh)
@@ -1251,7 +1326,24 @@ function computeCameraFit(zoom = 1) {
   return { s, dist }
 }
 
+function fitLobbyCamera() {
+  const { w, h } = stageSize()
+  const portraitLayout = w / h < 0.78
+  camera.aspect = w / h
+  camera.position.set(portraitLayout ? 0 : 0.05, portraitLayout ? 3.75 : 4.35, portraitLayout ? 10.8 : 13.4)
+  camTarget.set(0, portraitLayout ? 1.4 : 1.88, 0)
+  camera.lookAt(camTarget)
+  camera.updateProjectionMatrix()
+  camDesired.copy(camera.position)
+  camKey = ''
+}
+
 function fitCamera() {
+  if (isLobbyView()) {
+    fitLobbyCamera()
+    placeLobbyShowcase()
+    return
+  }
   const { s } = computeCameraFit(camZoom)
   camera.position.copy(camDesired)
   camera.lookAt(camTarget)
@@ -1261,6 +1353,7 @@ function fitCamera() {
 
 let camKey = ''
 function updateCamera(dt) {
+  if (isLobbyView()) return
   const st0 = stageSize()
   const key = camZoom + '|' + Math.round(st0.w) + 'x' + Math.round(st0.h) + '|' + ($('hud').offsetHeight) + '|' + ($('bottom').offsetHeight)
   if (key !== camKey) {
@@ -1564,6 +1657,7 @@ function placeAt(c, l) {
 
 function removeUnit(u) {
   scene.remove(u.mesh)
+  if (u === lobbyShowcaseUnit) lobbyShowcaseUnit = null
   u.pendingAttack = null
   for (let i = attackEffects.length - 1; i >= 0; i--) {
     if (attackEffects[i].userData.unit === u) {
@@ -1622,12 +1716,34 @@ function castSpell(kind) {
 /* =========================================================
    ROUND FLOW
    ========================================================= */
+function enterLobbyScene() {
+  const battle = $('battle')
+  battle.classList.remove('on')
+  battle.classList.add('lobby-mode')
+  renderer.setClearColor(0x000000, 0)
+  scene.background = null
+  boardGroup.visible = false
+  for (const crystal of crystals) if (crystal) crystal.visible = false
+  if (lobbyPodium) lobbyPodium.visible = true
+}
+
+function enterBattleScene() {
+  const battle = $('battle')
+  battle.classList.remove('lobby-mode')
+  renderer.setClearColor(0x090b18, 1)
+  scene.background = new THREE.Color(0x090b18)
+  boardGroup.visible = true
+  for (const crystal of crystals) if (crystal) crystal.visible = true
+  if (lobbyPodium) lobbyPodium.visible = false
+}
+
 function startMatch() {
   G.round = 1; G.pCrystal = CRYSTAL_HP; G.eCrystal = CRYSTAL_HP
   G.coins = 0; G.dmgBuff = 1; G.eDmgBuff = 1
   G.spells = { heal: 1, thunder: 1, freeze: 1 }
   G.playerHero = SAVE.heroId
   G.enemyHero = pick(Object.keys(HERO).filter((k) => k !== G.playerHero))
+  enterBattleScene()
   $('battle').classList.add('on')
   $('eAva').textContent = '👹'
   $('eName').textContent = 'حریف'
@@ -2052,6 +2168,7 @@ function updateEffects(dt) {
 
 function animateFlames(dt) {
   const t = performance.now() / 1000
+  if (lobbyPodiumRing) lobbyPodiumRing.rotation.y += dt * 0.22
   boardGroup.traverse((o) => {
     if (o.userData && o.userData.flame) {
       const s = 1 + Math.sin(t * 9 + o.userData.seed) * 0.18
@@ -2073,12 +2190,14 @@ function animateFlames(dt) {
    ========================================================= */
 function renderHome() {
   $('heroStrip').innerHTML = Object.entries(HERO).map(([id, h]) => `
-    <div class="hCard ${SAVE.heroId === id ? 'sel' : ''}" data-hero="${id}">
-      <div class="av" style="font-size:0">${portrait(id, 34)}</div><div class="nm">${h.name}</div>
-      <div class="lv">${h.desc}</div>
-    </div>`).join('')
+    <button class="hCard ${SAVE.heroId === id ? 'sel' : ''}" data-hero="${id}" type="button" aria-pressed="${SAVE.heroId === id}" aria-label="انتخاب ${h.name}">
+      <span class="av" aria-hidden="true">${portrait(id, 42)}</span>
+      <span class="heroCardCopy"><span class="nm">${h.name}</span><span class="lv">${h.desc}</span></span>
+      <span class="heroCardCheck" aria-hidden="true">${SAVE.heroId === id ? '✓' : ''}</span>
+    </button>`).join('')
   const h = HERO[SAVE.heroId]
-  $('hpEmoji').innerHTML = portrait(SAVE.heroId, 132)
+  $('hpEmoji').innerHTML = portrait(SAVE.heroId, 42)
+  $('homeHeroAvatar').innerHTML = portrait(SAVE.heroId, 72)
   $('hpName').textContent = h.name
   $('hpDesc').textContent = h.desc
   $('hpLv').textContent = fa(SAVE.level)
@@ -2087,8 +2206,15 @@ function renderHome() {
   $('hRp').textContent = fa(SAVE.rp)
   $('hCoins').textContent = fa(SAVE.coins)
   if ($('storeCoinBalance')) $('storeCoinBalance').textContent = fa(SAVE.coins)
+  refreshLobbyShowcase(SAVE.heroId)
   $('heroStrip').querySelectorAll('[data-hero]').forEach((el) => {
-    el.onclick = () => { SAVE.heroId = el.dataset.hero; saveGame(); renderHome() }
+    el.onclick = () => {
+      if (SAVE.heroId === el.dataset.hero) return
+      SAVE.heroId = el.dataset.hero
+      saveGame()
+      renderHome()
+      sfx.click()
+    }
   })
 }
 
@@ -2416,8 +2542,11 @@ function resetToMenu() {
   for (const u of [...units]) removeUnit(u)
   G.placed = []; G.bench = []
   camZoom = 1
+  enterLobbyScene()
+  fitLobbyCamera()
   renderHome()
   $('homeScreen').classList.add('on')
+  onResize()
 }
 
 addEventListener('keydown', (e) => {
@@ -2456,8 +2585,10 @@ addEventListener('orientationchange', () => setTimeout(onResize, 250))
 buildArena()
 crystals[0] = buildCrystal(0)
 crystals[1] = buildCrystal(1)
+enterLobbyScene()
 const _st0 = stageSize()
 renderer.setSize(_st0.w, _st0.h, false)
+fitLobbyCamera()
 
 const clock = new THREE.Clock()
 let timerBarAcc = 0
@@ -2503,11 +2634,14 @@ Promise.all([loadModels(), loadProps()]).then(() => {
   const missingClips = animationAudit()
   if (missingClips.length) console.warn('Character animation audit:', missingClips)
   decorateArena()
+  if (G.phase === 'menu') renderHome()
 })
 
 /* audio toggle lives in the static cabinet header */
 const muteButton = $('muteBtn')
 if (muteButton) muteButton.onclick = (event) => { event.stopPropagation(); toggleAudio() }
+const lobbyAudioButton = $('lobbyAudioBtn')
+if (lobbyAudioButton) lobbyAudioButton.onclick = (event) => { event.stopPropagation(); toggleAudio() }
 
 /* debug hooks for the smoke tests */
 window.__game = {
