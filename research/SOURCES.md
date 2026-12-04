@@ -1,0 +1,320 @@
+# SOURCES — فهرست منابع شماره‌دار
+
+> ادعاهای عددیِ بیرونی باید به شناسه‌های منبع ارجاع دهند؛ اندازه‌گیری‌های کد/محاسبات محلی باید روش و artifact خود را مشخص کنند (مانند `[M#]`).
+> تاریخ ثبت بازبینی: ۲۰۲۶-۱۲-۰۱. هدف قدیمی: ۵۰۰ منبع مستقل و قابل‌ردیابی (هدف آرشیوی، نه معیار کیفیت/قبولی؛ بدون پرکردن مصنوعی). وضعیت واقعی: **۲۰۷ ردیف شماره‌دار**؛ این عدد مساوی با منابع مستقل fetch/اعتبارسنجی‌شده نیست. گروه H و بخش‌هایی از گروه I فقط کاتالوگ URL هستند و تا بررسی محتوا، شاهد سطح ۳ محسوب نمی‌شوند. S11–S15 و S201–S219 و S221–S224 بر پایهٔ واکشی‌های ثبت‌شده در دورهای پیشین‌اند؛ در ثبت این بازبینی S220 (صفحهٔ Steam بازی Balatro) مستقیماً واکشی شد. خود Slotbound و patch notes آن چند URL از یک ناشر/توسعه‌دهنده‌اند، پس منابع مستقلِ جداگانه محسوب نمی‌شوند.
+
+---
+
+## شناسه‌های مشاهدهٔ تصویری (`C#`)
+
+| شناسه | مشاهده | محل ثبت |
+|---|---|---|
+| C3 | تصاویر واقعی Slotbound از Steam/GameMeca؛ قاب دستگاه ۳×۳، میدان، HUD و نوارهای آیتم. فقط جایگاه را توصیف می‌کند و تعداد paylines را ثابت نمی‌کند. | صفحهٔ تصویری Steam و خبر GameMeca در S11–S12؛ تصویرهای مقاله: https://cdn.gamemeca.com/data_center/346/574/20261104154520.webp ، https://cdn.gamemeca.com/data_center/346/577/20261104154521.webp ، https://cdn.gamemeca.com/data_center/346/573/20261104154520.webp |
+
+---
+
+## اندازه‌گیری‌های محلی (`M#`)
+
+| شناسه | روش و مشاهده | محدودیت |
+|---|---|---|
+| M1 | ۲۰۲۶-۱۲-۰۱: پس از `npm run build` با Vite `8.4.0`، `docs/` در یک Node static HTTP harness زیر `/newgameljfkvbkjdfbnldfk/` سرو شد. Headless Chromium `158.0.8127.0` (`@sparticuz/chromium@158.0.0`, Puppeteer Core `25.19.0`, SwiftShader, viewport `1280×720`) در Home/WebGL/plan یک spin را انجام داد. نمونهٔ «سلام SlotBrawl 123 Ā» برای Vazirmatn Variable، `document.fonts.check` و computed family را تأیید کرد؛ هر سه WOFF2، هر هفت UI PNG و `fonts/LICENSE.txt` status 200 داشتند. درخواست HTTP(S) به میزبان بیرونی، uncaught JavaScript pageerror، خطای HTTP یا شکست محلی ثبت نشد؛ canvas buffer/box برابر `1048×720` بود. | harness محلی، نه deploy واقعی GitHub Pages؛ smoke آزمون بصری فونت، compatibility/browser-device matrix یا benchmark نیست و اجرای روی دستگاه واقعی/قطع شبکه را اثبات نمی‌کند. جزئیات در `research/06-toolchain.md`. |
+| M2 | ۲۰۲۶-۱۲-۰۱: نصب پاک با `npm ci` طبق lockfile؛ سپس `npm run build` شامل `tools/validate-build.js` و `node tools/slotsim.mjs`. npm گزارش کرد ۱۹ بسته اضافه/۲۰ بسته audit‌شده و ۰ vulnerability؛ build و guard موفق، خروجی simulator طبق `06-toolchain.md`. | وضعیت آسیب‌پذیری فقط خروجی npm audit در همان اجراست، نه تضمین امنیتی دائمی؛ `slotsim` هنوز شبیه‌ساز کامل duel/economy نیست. |
+| M3 | ۲۰۲۶-۱۲-۰۱: تکرار اندازه‌گیری‌شده با headless Chromium `158.0.8127.0` / SwiftShader در static `docs/` subpath harness، viewport `640×360` و `deviceScaleFactor=0.5`. پس از ورود به plan، `ready` بلافاصله زده شد، بدون spin یا چیدن unit؛ stopwatch از Ready تا نتیجه `44.578s` را ثبت کرد. combat طبیعی به `phase=over` رسید چون HP کریستال بازیکن صفر شد؛ HP حریف ۱۳۰ ماند، `combatTime≈1.55` بود و Result UI دیده شد. خطای pageerror، HTTP یا درخواست محلی ناموفق دیده نشد. | این نمونه فقط یک knockout در viewport کوچک/رزولوشن پایین را پوشش می‌دهد؛ پایان timer، سه‌راند کامل، player unit placement، refresh-rate behavior یا performance واقعی دستگاه را نمی‌سنجد. جزئیات در `research/06-toolchain.md`. |
+| M4 | ۲۰۲۶-۱۲-۰۱: دو screenshot موقت از Home و plan در همان static subpath harness/headless Chromium `158.0.8127.0`, SwiftShader, `1280×720`; `document.fonts.check` true و computed family Vazirmatn Variable. بازرسی دیداری نشان داد متن فارسی/لاتین در این capture خواناست؛ چند emoji/icon در Home به شکل مربعِ glyph ناموجود دیده شدند. فایل‌های موقت `shot-font-home.png` و `shot-font-plan.png` در نشست ساخته و دیده شدند، نه به‌عنوان asset محصول. | این فقط visual spot-check هدلس است؛ علت مربع‌های emoji/fallback، rendering در OS/browserهای واقعی، چیدمان روی موبایل یا accessibility بررسی نشده است. نبود emoji glyph را به Vazirmatn نسبت نده؛ پوشش فونت سیستم/emoji این محیط آزموده نشده. |
+
+---
+
+## گروه A — بنچمارک بازار و ریتنشن
+
+| # | منبع | نوع | نکتهٔ استفاده‌شده |
+|---|---|---|---|
+| S1 | https://www.innovecsgames.com/blog/mobile-game-retention-benchmarks/ | گزارش (خلاصهٔ GameAnalytics 2026) | صدک‌های D1/D7/D30، ۱۱٬۶۰۰ اپ، ۱۶ ژانر |
+| S2 | https://www.gamepulse.studio/blogs/complete-guide-to-mobile-game-retention-analytics-understand-measure-and-optimize | راهنما | فرمول‌های D7/D30، اثر اجتماع |
+| S3 | https://digitalmindsbpo.com/blog/mobile-game-retention-benchmarks/ | گزارش | جدول ریتنشن به تفکیک ژانر (AppsFlyer Q3 2022) |
+| S4 | https://segwise.ai/blog/mobile-gaming-app-user-retention-strategies | گزارش | میانه‌های ۲۰۲۶ (۲۲٪/۴٪/<۱٪) |
+| S5 | https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks | خلاصهٔ گزارش | طول جلسه، تعداد جلسه، تفکیک منطقه |
+
+## گروه B — UA، CPI، ROAS
+
+| # | منبع | نوع | نکته |
+|---|---|---|---|
+| S6 | https://business.mistplay.com/resources/user-acquisition-cost | گزارش | CPI به تفکیک پلتفرم/منطقه/ژانر |
+| S7 | https://games.gg/news/mobile-game-marketing-costs-2027/ | URL کاتالوگی؛ در تاریخ audit ۲۰۲۶-۱۲-۰۱ برای استفادهٔ عددی معتبر نیست | مسیر URL به ۲۰۲۷ اشاره می‌کند؛ وجود/زمان انتشار و اعداد CPI باید مستقیم بررسی شوند؛ اعداد قبلی از این شناسه پس گرفته شدند |
+| S8 | https://admiral.media/mobile-game-marketing-benchmarks/ | گزارش | بازهٔ CPI به تفکیک کانال |
+| S9 | https://gamedevreports.substack.com/p/adjust-gaming-app-insights-report | خلاصهٔ Adjust 2026 | نسبت پرداختی/ارگانیک، IPM، CPC |
+| S10 | https://liftoff.ai/2025-casual-gaming-apps-report/ | گزارش | ROAS روز ۳۰، CPI کازینو |
+
+## گروه C — رقبا و مکانیک
+
+| # | منبع | نوع | نکته |
+|---|---|---|---|
+| S11 | https://store.steampowered.com/app/4459590/Slotbound/ | صفحهٔ رسمی Steam، fetch شد | تک‌نفره؛ ۳×۳، احضار نیرو، تکامل، Items/Cores/Imprints; تصاویر و تریلر |
+| S12 | https://www.gamemeca.com/en/view.php?gid=1783506 | گزارش مستقل GameMeca، fetch شد | چرخش→احضار؛ مصرف واحد اضافی برای تکامل؛ Relicها |
+| S13 | https://www.mobygames.com/game/273116/slotbound/ | فهرست بازی، fetch شد | توصیف رسمی/فرادادهٔ ژانر و بازی تک‌نفره |
+| S14 | https://store.steampowered.com/news/app/4459590/view/683019270749159889 | خبر رسمی Steam، fetch شد | توسعه‌دهنده ۲۰۰٬۰۰۰ فروش در کمتر از یک هفته را اعلام می‌کند |
+| S15 | https://store.steampowered.com/news/app/4459590/view/649241729050870626 | خبر رسمی Steam، fetch شد | توسعه‌دهنده ۱۰۰٬۰۰۰ فروش در سه روز و آپدیت‌های مبتنی بر بازخورد را اعلام می‌کند |
+
+## گروه D — ریاضیات اسلات
+
+| # | منبع | نوع | نکته |
+|---|---|---|---|
+| S20 | https://igaming.whimsygames.co/blog/slot-math-design-rtp-volatility-bonus-buy-and-megaways-mechanics-explained/ | راهنمای صنعتی | تیرهای نوسان، PAR sheet، الزامات آزمون |
+| S21 | https://github.com/magicpotatooo/slot-math | مخزن مرجع | فرمول بسته RTP/نرخ برد/VI، تأیید سه‌روشی |
+| S22 | https://github.com/YaEhley/slot-math-model | مخزن مرجع | نمونهٔ RTP ۹۵٫۹۹٪، SD ۳٫۸۱۴، خطای ±۱pp نیازمند ۴٫۳M چرخ |
+| S23 | https://github.com/dimitrijemiladinovic/fruit-master-slot-math | مخزن مرجع | نمونهٔ RTP ۹۵٫۹۸۷۵٪، نرخ برد ۲۲٫۶۱٪ |
+| S24 | https://scienceinsights.org/how-slot-machine-payouts-are-actually-programmed/ | تحلیل | ریل مجازی، همگرایی RTP با تعداد چرخ |
+
+## گروه E — استانداردها و مراجع فنی (برای ادعای دقیق، نسخهٔ جاری را بررسی کن)
+
+| # | منبع | نوع |
+|---|---|---|
+| S30 | https://www.w3.org/TR/WCAG22/ | استاندارد دسترس‌پذیری |
+| S31 | https://developer.android.com/guide/topics/media/media3 | مستندات پلتفرم |
+| S32 | https://www.khronos.org/gltf/ | استاندارد glTF |
+| S33 | https://threejs.org/docs/ | مستندات موتور |
+| S34 | https://play.google.com/about/developer-content-policy/ | سیاست فروشگاه |
+| S35 | https://support.google.com/googleplay/android-developer/answer/9859455 | الزامات داده و حریم خصوصی |
+| S36 | https://developer.android.com/topic/performance/vitals | معیارهای کارایی |
+
+## گروه F — دارایی‌های CC0 استفاده‌شده (همه از گیت‌هاب)
+
+| # | منبع | لایسنس |
+|---|---|---|
+| S40 | https://github.com/shorepine/kenney | CC0 (آینهٔ Kenney) |
+| S41 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | CC0 |
+| S42 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 | CC0 |
+| S43 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 | CC0 |
+| S44 | https://github.com/ismetcabbar9-oss/kenney-audio-assets | CC0 (آینهٔ Kenney) |
+
+---
+
+## گروه G — صف انتظار (منابعی که در فازهای بعدی بررسی می‌شوند)
+
+هدف: رسیدن به ۵۰۰ منبع. دسته‌بندی برنامه‌ریزی‌شده:
+
+| دسته | تعداد هدف | موضوع |
+|---|---|---|
+| G1 | ۶۰ | ریتنشن و لایو‌اوپس (GameAnalytics, Sensor Tower, Deconstructor of Fun, Naavik) |
+| G2 | ۵۰ | اقتصاد بازی و مونتیزیشن (GDC talks, Machinations docs, Kongregate/Kong blog) |
+| G3 | ۴۰ | طراحی نوبتی و اسلات (PAR sheets عمومی, RG frameworks, NGC reports) |
+| G4 | ۴۵ | مچ‌میکینگ و رتبه‌بندی (Microsoft TrueSkill paper, Glicko paper, Elo 1978) |
+| G5 | ۴۰ | UX موبایل و دسترس‌پذیری (Nielsen Norman, Game Accessibility Guidelines, WCAG) |
+| G6 | ۳۵ | گرافیک و پایپ‌لاین سه‌بعدی (glTF spec, Khronos, three.js docs, Google perf) |
+| G7 | ۳۰ | صدا و موسیقی تعاملی (Wwise/FMOD docs, GDC audio talks) |
+| G8 | ۳۵ | زیرساخت و نت‌کد (lockstep, rollback, authoritative server, Nakama/Photon docs) |
+| G9 | ۴۰ | تحلیل داده و A/B (Amplitude/Mixpanel playbooks, growth loops) |
+| G10 | ۳۵ | بازار ایران/خاورمیانه (کافه‌بازار، مایکت، الزامات محلی، RTL) |
+| G11 | ۴۰ | حقوقی و حریم خصوصی (GDPR, COPPA, Google Play families policy) |
+| G12 | ۵۰ | تحلیل Slotbound به‌عنوان مرجع اصلی؛ TFT، Hearthstone BG، Marvel Snap، Luck be a Landlord، Balatro و Brawl Stars فقط برای زیرسیستم‌های مشخص |
+| **جمع** | **۵۰۰** | |
+
+---
+
+## گروه H — کاتالوگ نامزدهای فنی (یک‌به‌یک fetch نشده‌اند؛ وضعیت/محتوا باید پیش از استفاده بررسی شود)
+
+| # | منبع |
+|---|---|
+| S50 | https://github.com/blender/blender |
+| S51 | https://github.com/KhronosGroup/glTF-Blender-IO |
+| S52 | https://github.com/mrdoob/three.js |
+| S53 | https://github.com/donmccurdy/glTF-Transform |
+| S54 | https://github.com/zeux/meshoptimizer |
+| S55 | https://github.com/google/draco |
+| S56 | https://github.com/KhronosGroup/glTF-Sample-Assets |
+| S57 | https://github.com/PixarAnimationStudios/OpenSubdiv |
+| S58 | https://github.com/pmndrs/react-three-fiber |
+| S59 | https://github.com/mrdoob/three.js/wiki |
+| S60 | https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API |
+| S61 | https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API |
+| S62 | https://developers.google.com/web/fundamentals/performance/rendering |
+| S63 | https://web.dev/articles/rail |
+| S64 | https://developer.android.com/topic/performance/rendering |
+| S65 | https://developer.android.com/games/optimize |
+| S66 | https://support.google.com/googleplay/android-developer/answer/9857753 |
+| S67 | https://play.google.com/intl/en_us/about/developer-content-policy/ |
+| S68 | https://gdpr-info.eu/ |
+| S69 | https://www.ftc.gov/legal-library/browse/rules/childrens-online-privacy-protection-rule-coppa |
+| S70 | https://www.w3.org/TR/WCAG22/ |
+| S71 | https://gameaccessibilityguidelines.com/ |
+| S72 | https://www.nngroup.com/articles/mobile-ux/ |
+| S73 | https://material.io/design |
+| S74 | https://developer.apple.com/design/human-interface-guidelines/ |
+| S75 | https://learn.microsoft.com/en-us/gaming/gdk/ |
+| S76 | https://docs.godotengine.org/en/stable/ |
+| S77 | https://docs.unity3d.com/Manual/index.html |
+| S78 | https://www.khronos.org/opengl/wiki/ |
+| S79 | https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html |
+| S80 | https://www.w3.org/TR/webgpu/ |
+| S81 | https://heroiclabs.com/docs/ |
+| S82 | https://doc.photonengine.com/ |
+| S83 | https://github.com/colyseus/colyseus |
+| S84 | https://github.com/boardgameio/boardgame.io |
+| S85 | https://github.com/networkprotocol/yojimbo |
+| S86 | https://github.com/mas-bandwidth/naughty |
+| S87 | https://www.gamedeveloper.com/design |
+| S88 | https://www.gdcvault.com/ |
+| S89 | https://deconstructoroffun.com/ |
+| S90 | https://naavik.co/ |
+| S91 | https://www.sensortower.com/state-of-mobile |
+| S92 | https://gameanalytics.com/reports/ |
+| S93 | https://www.appsflyer.com/resources/reports/ |
+| S94 | https://www.adjust.com/resources/ |
+| S95 | https://www.liftoff.io/resources/ |
+| S96 | https://www.deconstructoroffun.com/blog |
+| S97 | https://machinations.io/ |
+| S98 | https://www.gamasutra.com/ |
+| S99 | https://www.reddit.com/r/gamedesign/wiki/index |
+
+**جمع ردیف‌های شماره‌دار تا S99: ۸۲.** از این‌ها بخشی کاتالوگ مرجع است و نه شاهدِ fetch‌شده؛ منابع Slotbound در گروه C به‌طور مستقل بررسی شده‌اند.
+
+---
+
+## گروه I — کاتالوگ ۱۰۱ منبع تکمیلی (S100–S200)
+
+> وضعیت: URL پایهٔ پایدار ثبت شده؛ تأیید تکتک در نوبت بعد انجام می‌شود. هیچ عددی از این گروه بدون تأیید در سند استفاده نشده است.
+
+| # | منبع | موضوع |
+|---|---|---|
+| S100 | https://easings.net/ | مرجع منحنی‌های easing |
+| S101 | https://cubic-bezier.com/ | ساخت و تست easing سفارشی |
+| S102 | https://www.animationmentor.com/blog/12-principles-of-animation/ | ۱۲ اصل انیمیشن |
+| S103 | https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function | easing در CSS |
+| S104 | https://airbnb.io/lottie/ | انیمیشن برداری سبک |
+| S105 | https://www.theatrejs.com/ | ترتیب‌دهی انیمیشن در مرورگر |
+| S106 | https://gsap.com/docs/v3/ | GSAP timeline |
+| S107 | https://animejs.com/ | anime.js |
+| S108 | https://motion.dev/ | Motion (Framer) spring |
+| S109 | https://github.com/pmndrs/react-spring | react-spring |
+| S110 | https://threejs.org/docs/#manual/en/introduction/Animation-system | AnimationMixer |
+| S111 | https://threejs.org/examples/#webgl_animation_skinning_blending | skin blending |
+| S112 | https://docs.unity3d.com/Manual/AnimationOverview.html | Unity animation |
+| S113 | https://docs.godotengine.org/en/stable/tutorials/animation/index.html | Godot AnimationTree |
+| S114 | https://esotericsoftware.com/spine-in-depth | Spine 2D rigging |
+| S115 | https://rive.app/ | Rive state machine |
+| S116 | https://github.com/DragonBones/DragonBonesJS | DragonBones |
+| S117 | https://www.youtube.com/watch?v=Fy0aCDmgnxg | Juice it or lose it |
+| S118 | https://www.youtube.com/watch?v=AJdEqssNZ-U | The art of screenshake |
+| S119 | https://www.gdcvault.com/play/1016487/Art-of-Screenshake | GDC screenshake |
+| S120 | https://www.gdcvault.com/play/1022243/Animation-Bootcamp | GDC animation bootcamp |
+| S121 | https://the12principles.com/ | ۱۲ اصل (مرجع تصویری) |
+| S122 | https://www.gamedeveloper.com/design/game-feel-the-art-of-impact | Game feel / impact |
+| S123 | https://en.wikipedia.org/wiki/Game_feel | Game feel |
+| S124 | https://machinations.io/docs | مدل‌سازی اقتصاد بازی |
+| S125 | https://glicko.net/glicko.html | Glicko / Glicko-2 |
+| S126 | https://www.microsoft.com/en-us/research/project/trueskill-ranking-system/ | TrueSkill |
+| S127 | https://github.com/vivekjoshy/openskill.py | OpenSkill |
+| S128 | https://en.wikipedia.org/wiki/Elo_rating_system | Elo |
+| S129 | https://www.eloratings.net/ | Elo در عمل |
+| S130 | https://github.com/colyseus/colyseus | سرور اتاق multiplayer |
+| S131 | https://github.com/heroiclabs/nakama | Nakama |
+| S132 | https://firebase.google.com/docs/games | Firebase games |
+| S133 | https://supabase.com/docs | Supabase |
+| S134 | https://learn.microsoft.com/en-us/gaming/playfab/ | PlayFab |
+| S135 | https://github.com/boardgameio/boardgame.io | state machine نوبتی |
+| S136 | https://en.wikipedia.org/wiki/Lockstep_protocol | Lockstep |
+| S137 | https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking | Networking منبع |
+| S138 | https://www.gamedeveloper.com/programming/1500-archers-deterministic-lockstep | lockstep در عمل |
+| S139 | https://web.dev/articles/rendering-performance | rendering perf |
+| S140 | https://web.dev/articles/optimize-long-tasks | long tasks |
+| S141 | https://developer.chrome.com/docs/devtools/performance/ | DevTools perf |
+| S142 | https://developer.android.com/topic/performance/vitals/ | Android vitals |
+| S143 | https://developer.android.com/topic/performance/power | مصرف باتری |
+| S144 | https://developer.apple.com/documentation/metrickit | MetricKit |
+| S145 | https://www.w3.org/TR/pointerevents3/ | Pointer Events |
+| S146 | https://www.w3.org/TR/gamepad/ | Gamepad API |
+| S147 | https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events | Pointer events |
+| S148 | https://web.dev/articles/vibration | Vibration API |
+| S149 | https://developer.mozilla.org/en-US/docs/Web/API/Vibration_API | Vibration |
+| S150 | https://web.dev/articles/audio-session | Audio session |
+| S151 | https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API | Web Audio |
+| S152 | https://www.w3.org/TR/webaudio/ | Web Audio spec |
+| S153 | https://www.fmod.com/docs/ | FMOD docs |
+| S154 | https://www.audiokinetic.com/library/ | Wwise docs |
+| S155 | https://freesound.org/ | صدا CC |
+| S156 | https://sonniss.com/gameaudiogdc | GDC audio bundle |
+| S157 | https://kenney.nl/assets/category:Audio | Kenney audio |
+| S158 | https://opengameart.org/ | OpenGameArt |
+| S159 | https://quaternius.com/ | مدل‌های CC0 |
+| S160 | https://poly.pizza/ | مدل CC0 |
+| S161 | https://www.mixamo.com/ | انیمیشن انسانی |
+| S162 | https://sketchfab.com/3d-models?features=downloadable&licenses=322a749bcfa841b29dff1e8a1bb74b0b | Sketchfab CC0 |
+| S163 | https://kenney.nl/assets | Kenney assets |
+| S164 | https://www.khronos.org/gltf/ | glTF |
+| S165 | https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html | glTF 2.0 spec |
+| S166 | https://github.com/KhronosGroup/glTF-Validator | glTF validator |
+| S167 | https://gltf-viewer.donmccurdy.com/ | glTF viewer |
+| S168 | https://threejs.org/examples/ | three.js examples |
+| S169 | https://www.babylonjs.com/ | Babylon.js |
+| S170 | https://playcanvas.com/ | PlayCanvas |
+| S171 | https://docs.pixijs.io/ | PixiJS |
+| S172 | https://capacitorjs.com/docs | Capacitor |
+| S173 | https://cordova.apache.org/docs/en/latest/ | Cordova |
+| S174 | https://developer.android.com/guide/topics/manifest/manifest-intro | Android manifest |
+| S175 | https://developer.android.com/guide/topics/media/packages | Android media |
+| S176 | https://developer.android.com/guide/playcore | Play Core |
+| S177 | https://support.google.com/googleplay/android-developer/answer/9859348 | Play data safety |
+| S178 | https://support.google.com/googleplay/android-developer/answer/9898842 | Play billing |
+| S179 | https://developer.android.com/google/play/billing | Billing library |
+| S180 | https://cafebazaar.ir/developers | کافه‌بازار توسعه‌دهنده |
+| S181 | https://myket.ir/developers | مایکت توسعه‌دهنده |
+| S182 | https://www.nngroup.com/articles/responsive-web-design-definition/ | NN/g |
+| S183 | https://www.nngroup.com/articles/game-ux/ | Game UX |
+| S184 | https://www.smashingmagazine.com/ | Smashing |
+| S185 | https://alistapart.com/ | A List Apart |
+| S186 | https://css-tricks.com/ | CSS-Tricks |
+| S187 | https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch | OKLCH |
+| S188 | https://www.w3.org/WAI/WCAG22/quickref/ | WCAG quickref |
+| S189 | https://webaim.org/resources/contrastchecker/ | contrast checker |
+| S190 | https://caniuse.com/ | پشتیبانی مرورگر |
+| S191 | https://www.w3.org/International/articles/arabic-bidi/ | RTL/bidi |
+| S192 | https://www.w3.org/International/tutorials/bidi-xhtml/ | bidi tutorial |
+| S193 | https://fonts.google.com/variablefonts | فونت متغیر |
+| S194 | https://github.com/rastikerdar/vazirmatn | فونت فارسی Vazirmatn |
+| S195 | https://github.com/rastikerdar/sahel-font | فونت فارسی Sahel |
+| S196 | https://deconstructoroffun.com/ | تحلیل F2P |
+| S197 | https://naavik.co/deep-dives/ | Deep dives |
+| S198 | https://mobilefreetoplay.com/ | Mobile F2P |
+| S199 | https://www.pocketgamer.biz/ | خبر بازار موبایل |
+| S200 | https://www.gamesindustry.biz/ | صنعت بازی |
+
+**جمع فعلی: ۲۰۷ ردیف شماره‌دار (شناسه‌ها تا S224، با بازه‌های خالی). این ۲۰۷ ردیف را نباید ۲۲۴ منبع مستقل یا ۲۰۷ منبعِ سطح ۳ گزارش کرد.**
+
+---
+
+## گروه J — Slotbound، صفحات رسمی و مقایسه‌های محدود (ثبت‌شده در auditهای مورخ ۲۰۲۶-۱۲-۰۱)
+
+> صفحات S201–S219 بر اساس مرورهای ثبت‌شدهٔ پیشین‌اند و در این بازبینی دوباره واکشی نشدند؛ صفحهٔ Balatro یعنی S220 در ثبت audit مورخ ۲۰۲۶-۱۲-۰۱ مستقیم باز شد. صفحات خبری و محصول برای ویژگی/اعلام سازنده منبع مستقیم‌اند، نه ارزیابی مستقل. شاخص‌های review، فروشگاه و تعداد کاربر پویا هستند و بدون تاریخ دسترسی نباید به‌عنوان عدد دائمی نقل شوند.
+
+| # | منبع | نوع | نکتهٔ استفاده‌شده |
+|---|---|---|---|
+| S201 | https://store.steampowered.com/app/4906570/Slotbound_Demo/ | صفحهٔ رسمی Steam Demo | توضیح رسمی ۳×۳، احضار/جذب، Items/Cores و ویژگی‌های Demo؛ صفحه آن را Single-player معرفی می‌کند و برچسب‌های کنترل/دسترس‌پذیری دارد. وزن کامل نمادها در صفحه نیست. |
+| S202 | https://steamcommunity.com/achievements/4459590 | دستاوردهای رسمی Steam Community | نمونهٔ دستاوردها: ۴+ line برنده در یک نوبت، ۳+ line با یک Shift/Nudge، جذب، ۳ ستاره و summonهای چندتایی. ترجمهٔ صفحه هنگام واکشی فرانسوی بود؛ درصدهای دستاورد پویا هستند. |
+| S203 | https://store.steampowered.com/news/app/4459590 | News Hub رسمی Steam | نمایهٔ updateها و تاریخ‌ها؛ برای جزئیات هر تغییر به patch note مستقل همان نسخه رجوع شود. |
+| S204 | https://store.steampowered.com/news/app/4459590/view/649241729050871367 | یادداشت رسمی Slotbound v1.0.1 | نشانگر تعداد wave تا refresh فروشگاه؛ میانبرهای Fate Stone/Reroll/Nudge و تنظیم‌پذیری Controls؛ پیمایش صفحهٔ تنظیمات. |
+| S205 | https://store.steampowered.com/news/app/4459590/view/683019270749159972 | یادداشت رسمی Slotbound v1.0.2 | بهبود کارایی Endless و اصلاح mismatch tooltip آمادگی/نبرد؛ متن Odds Book شرط jackpot یکسان‌بودن هر ۹ خانه با شمارش Joker را روشن می‌کند. |
+| S206 | https://store.steampowered.com/news/app/4459590/view/683019270749160268 | یادداشت رسمی Slotbound v1.0.3 | پنجرهٔ Damage Taken منبع shield/جان ازدست‌رفته را شرح می‌دهد؛ Collection از tab میدان باز و بر اساس faction فیلتر می‌شود؛ Give Up نتیجه/پاداش را روشن می‌کند. |
+| S207 | https://store.steampowered.com/news/app/4459590/view/683019904491716727 | یادداشت رسمی Slotbound v1.0.4 (1) | باگ attack speed وابسته به FPS پایین و triggerهای چندهدفه؛ نیز ناوبری back و اشکال لبه/متن در نمایش. |
+| S208 | https://store.steampowered.com/news/app/4459590/view/683019904491718498 | یادداشت رسمی Slotbound v1.0.4 (2) | اصلاح الگوی تکرارشوندهٔ reels در Hammer of Fate، دامنهٔ Overlord و فرمول Chain damage؛ patch note دربارهٔ قاعدهٔ update است، نه odds کل بازی. |
+| S209 | https://teamfighttactics.leagueoflegends.com/en-us/ | صفحهٔ رسمی TFT | مرجع ثانویه برای معرفی محصول و پلتفرم؛ نه قالب بازی ما. |
+| S210 | https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/ | یادداشت رسمی TFT 19.1 | اطلاعات فروشگاه، احتمالات/استخر واحدهای مشترک و واحدهای unlockable؛ فقط برای مطالعهٔ شفاف‌سازی قواعد و UI اقتصاد. |
+| S211 | https://marvelsnap.com/ | سایت رسمی Marvel Snap | معرفی رسمی بازی/ریتم و سیستم کارت؛ اطلاعات شمارشی صفحه ممکن است تغییر کند. |
+| S212 | https://marvelsnap.com/patch-notes-november-17-2026/ | یادداشت رسمی Marvel Snap، ۲۰۲۶-۱۱-۱۷ | تغییرات UI فروشگاه/Alliance، رویدادهای هم‌زمان و اصلاح triggerها؛ برای live-ops و توضیح قانون، نه رقابت اسلات. |
+| S213 | https://hearthstone.blizzard.com/en-us/battlegrounds | صفحهٔ رسمی Hearthstone Battlegrounds | مرجع ثانویهٔ mode و معرفی؛ جزئیات مکانیک فقط از patch/متن مرتبط نتیجه شود. |
+| S214 | https://hearthstone.blizzard.com/en-us/news/24315645/patch-372-is-now-live-battlegrounds-season-15-new-event-and-more | یادداشت رسمی Hearthstone patch 37.2 | فصل ۱۵، قابلیت‌های Tavern و مسیر پاداش؛ برای cadence و ارائهٔ محتوا، نه اقتباس ساختار مسابقه. |
+| S215 | https://store.steampowered.com/app/2427700/Backpack_Battles/ | صفحهٔ رسمی Steam Backpack Battles | بازی PvP auto-battler مبتنی بر چیدمان آیتم؛ Steam Online PvP و controller support را فهرست می‌کند. |
+| S216 | https://store.steampowered.com/app/1714040/Super_Auto_Pets/ | صفحهٔ رسمی Steam Super Auto Pets | صفحه حالت‌های Arena و Versus را معرفی می‌کند؛ مقایسهٔ دو قالب asynchronous و real-time، نه الگوی متای محصول ما. |
+| S217 | https://teamwoodgames.com/ | سایت رسمی سازندهٔ Super Auto Pets | پیوند به عرضهٔ Browser، Steam، Android و iOS؛ برای بررسی توزیع چندپلتفرمی. |
+| S218 | https://supercell.com/brawlstars/en/ | صفحهٔ رسمی Brawl Stars | Duel یک‌به‌یک در کنار چند mode/character؛ counts تبلیغاتی صفحه در زمان دسترسی‌اند و تغییرپذیر. |
+| S219 | https://store.steampowered.com/app/1404850/Luck_be_a_Landlord/ | صفحهٔ رسمی Steam Luck be a Landlord | roguelike deckbuilder تک‌نفره پیرامون ماشین اسلات؛ توضیح صفحه می‌گوید شامل قمار با پول واقعی یا microtransaction نیست. شناسهٔ صحیح 1404850 است؛ URL قدیمی 1568400 نامرتبط بود. |
+| S220 | https://store.steampowered.com/app/2379780/Balatro/ | صفحهٔ رسمی Steam Balatro | پوکر/دک‌بیلدر roguelike تک‌نفره؛ فقط برای تحلیل ترکیب‌های قابل‌فهم و Joker synergy، نه فرمول/قالب محصول ما. |
+
+## گروه K — منابع فنی اولیه برای RNG و ریتینگ (بر پایهٔ ثبت مرورهای قبلی؛ این بازبینی دوباره واکشی نشد)
+
+| # | منبع | نوع | نکتهٔ استفاده‌شده |
+|---|---|---|---|
+| S221 | https://csrc.nist.gov/pubs/sp/800/90/a/r1/final | NIST SP 800-90A Rev. 1 | توصیهٔ رسمی برای تولید random bits با DRBGهای مبتنی بر hash/block cipher؛ مرجع فنی، نه ادعای گواهی بازی. |
+| S222 | https://www.rfc-editor.org/rfc/rfc4086.html | RFC 4086, Best Current Practice | خطاهای entropy و pseudo-randomness قابل‌حدس در سامانه‌های امنیتی؛ منبع عمومی برای threat model RNG. |
+| S223 | https://www.microsoft.com/en-us/research/publication/trueskilltm-a-bayesian-skill-rating-system/ | مقالهٔ Microsoft Research/NeurIPS | TrueSkill عدم‌قطعیت skill را نگه می‌دارد و draw، چند شرکت‌کننده و نتیجهٔ team را مدل می‌کند؛ جایگزین پژوهشی Elo برای مقایسه. |
+| S224 | https://www.glicko.net/glicko/glicko2.pdf | راهنمای رسمی نویسندهٔ Glicko-2 | rating، deviation و volatility؛ توصیه می‌کند روش با دادهٔ کاربرد واقعی آزموده شود و دورهٔ ریتینگ معمولاً حجم نسبتاً زیادی بازی داشته باشد. |
+
+**شفافیت شمارش:** ۲۰۷ شناسه در فایل ثبت است؛ S201–S224 برابر ۲۴ ردیف منبع است، نه ۲۴ صفحه‌ای که در این نوبت باز شده باشد. در ثبت audit مورخ ۲۰۲۶-۱۲-۰۱ فقط S220 به‌عنوان واکشی مستقیم این بازبینی ثبت شده؛ S201–S219 و S221–S224 به ثبت مرورهای قبلی متکی‌اند و در این بازبینی دوباره بررسی نشدند. چند URL نیز صفحه/patch از همان بازی یا ناشرند، پس تعداد ردیف‌ها را نباید تعداد مطالعات مستقل شمرد. گروه‌های H و I عمدتاً کاتالوگ‌اند و به‌عنوان شواهد Level 3 شمرده نمی‌شوند.
