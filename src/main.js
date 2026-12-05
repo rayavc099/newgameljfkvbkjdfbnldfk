@@ -176,37 +176,69 @@ const ACCESSORIES = [
   { key: 'none', icon: 'remove', label: 'بدون' }
 ]
 
-/* ---------- SVG hero portrait (no emoji dependency) ---------- */
+/* ---------- SVG hero portrait (original, customizable, distinct per fighter) ---------- */
 function portrait(id, size = 96) {
   const sk = SAVE.heroes[id].skin
   const hex = (n) => '#' + Number(n).toString(16).padStart(6, '0')
   const body = hex(sk.body), hair = hex(sk.hair)
+  const accent = HERO_ROSTER_PROFILE[id]?.accent || '#b59af1'
+  const variants = {
+    blaze: {
+      bodyShape: '<path d="M20 96c1-12 7-19 17-22l8-3h10l8 3c10 3 16 10 17 22z"',
+      outfit: `<path d="m34 76 8-3 8 7 8-7 8 3-4 8-12 5-12-5z" fill="${accent}" opacity=".9"/><path d="m50 79 4 5-4 6-4-6z" fill="#ffe19b" stroke="#70452b" stroke-width="1.3"/>`,
+      hairShape: 'M22 54c-4-8-4-19 1-27 3-5 8-8 10-14 2 5 5 7 8 7 0-7 4-13 9-16 1 7 5 11 9 13 4-6 9-8 13-6-1 6 1 10 6 14 5 5 7 13 5 22l-5 12-8-4H31l-6 5z',
+      fringe: 'M27 40c4-8 12-12 20-12 4 0 7 1 10 3-2 6-7 10-14 12-6 2-11 1-16 5z',
+      faceShape: '<ellipse cx="50" cy="53" rx="24" ry="23"',
+      brows: 'M34 43q5-3 11 0m10 0q6-3 11 0',
+      eyes: '<circle cx="40" cy="50" r="4.8" fill="#fff" stroke="#241a3d" stroke-width="1.7"/><circle cx="60" cy="50" r="4.8" fill="#fff" stroke="#241a3d" stroke-width="1.7"/><circle cx="40.8" cy="50.5" r="2.3" fill="#241a3d"/><circle cx="60.8" cy="50.5" r="2.3" fill="#241a3d"/><circle cx="38.6" cy="47.6" r="1.1" fill="#fff"/><circle cx="58.6" cy="47.6" r="1.1" fill="#fff"/>',
+      mark: '<path d="m31 60 2-2 2 2-2 2z" fill="#ffd166"/><path d="m66 60 2-2 2 2-2 2z" fill="#ffd166"/>'
+    },
+    volt: {
+      bodyShape: '<path d="M17 96c1-12 7-19 16-22l8-3h18l8 3c9 3 15 10 16 22z"',
+      outfit: `<path d="M35 76h30l-3 8-12 5-12-5z" fill="#17364f" stroke="#241a3d" stroke-width="1.6"/><path d="m52 75-8 10h6l-3 8 11-13h-7l3-5z" fill="${accent}" stroke="#d8fbff" stroke-width=".7" stroke-linejoin="round"/>`,
+      hairShape: 'M23 53 20 40l7 3-3-13 11 7 4-13 9 8 9-13 5 12 13-5-3 12 9 3-5 14-9 7H31z',
+      fringe: 'm27 42 10-7 5 2-4 8-12 4z',
+      faceShape: '<path d="M28 39q4-12 22-12t22 12l-2 20q-2 13-20 17-18-4-20-17z"',
+      brows: 'm34 43 10-3m12 0 10 3',
+      eyes: '<circle cx="40" cy="50" r="4.5" fill="#f6feff" stroke="#241a3d" stroke-width="1.8"/><circle cx="60" cy="50" r="4.5" fill="#f6feff" stroke="#241a3d" stroke-width="1.8"/><circle cx="41" cy="50.4" r="2.4" fill="#236b85"/><circle cx="61" cy="50.4" r="2.4" fill="#236b85"/><circle cx="39.8" cy="49.3" r="1" fill="#fff"/><circle cx="59.8" cy="49.3" r="1" fill="#fff"/>',
+      mark: '<path d="m71 54-5 7h4l-2 5 7-8h-4l2-4z" fill="#c7fbff" stroke="#267d94" stroke-width=".8" stroke-linejoin="round"/>'
+    },
+    bruno: {
+      bodyShape: '<path d="M13 96c1-13 8-21 19-23l9-3h18l9 3c11 2 18 10 19 23z"',
+      outfit: `<path d="M31 77 42 73h16l11 4-5 10-14 7-14-7z" fill="#315e43" stroke="#241a3d" stroke-width="1.7"/><path d="M43 78h14l5 8-12 7-12-7z" fill="${accent}" stroke="#d9efc1" stroke-width="1"/><path d="m50 80 4 5-4 5-4-5z" fill="#f2dc9b"/>`,
+      hairShape: 'M21 54c-4-11-2-23 6-30 4-5 11-8 18-8 4-5 12-7 18-3 10 1 17 9 18 19 2 8 0 17-4 23l-9 4-4-11-7-7c-8 5-18 6-28 4l-4 12z',
+      fringe: 'M25 39q8-13 21-13 10 0 17 7-7 7-18 8-11 0-20 6z',
+      faceShape: '<path d="M26 40q4-13 24-13t24 13l-3 20q-3 14-21 17-18-3-21-17z"',
+      brows: 'M33 43q6-5 13-1m8 0q7-4 13 1',
+      eyes: '<ellipse cx="40" cy="50" rx="4.8" ry="4.5" fill="#fff" stroke="#241a3d" stroke-width="1.8"/><ellipse cx="60" cy="50" rx="4.8" ry="4.5" fill="#fff" stroke="#241a3d" stroke-width="1.8"/><circle cx="41" cy="50.5" r="2.5" fill="#315e43"/><circle cx="61" cy="50.5" r="2.5" fill="#315e43"/><circle cx="39.8" cy="49.3" r="1" fill="#fff"/><circle cx="59.8" cy="49.3" r="1" fill="#fff"/>',
+      mark: '<path d="M30 58q3-3 6 0m28 0q3-3 6 0" fill="none" stroke="#8a5a3b" stroke-width="1.8" stroke-linecap="round"/>'
+    }
+  }
+  const art = variants[id] || variants.blaze
   let acc = ''
-  if (sk.acc === 'crown') acc = `<path d="M31 22l7 7 12-13 12 13 7-7-3 12H34z" fill="#ffd93d" stroke="#8a6100" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="38" cy="34" r="2.4" fill="#ff6b81"/><circle cx="62" cy="34" r="2.4" fill="#63e6be"/>`
-  else if (sk.acc === 'horns') acc = `<path d="M33 24l-7-11 11 5z" fill="#ffe8d6" stroke="#241a3d" stroke-width="1.8"/>
-    <path d="M67 24l7-11-11 5z" fill="#ffe8d6" stroke="#241a3d" stroke-width="1.8"/>`
-  else if (sk.acc === 'band') acc = `<path d="M24 33q26-9 52 0l-1 6q-25-8-50 0z" fill="#ff4d6d" stroke="#8a1030" stroke-width="1.4"/>`
+  if (sk.acc === 'crown') acc = `<path d="M31 22l7 7 12-13 12 13 7-7-3 12H34z" fill="#ffd93d" stroke="#8a6100" stroke-width="2" stroke-linejoin="round"/><circle cx="38" cy="34" r="2.4" fill="#ff6b81"/><circle cx="62" cy="34" r="2.4" fill="#63e6be"/>`
+  else if (sk.acc === 'horns') acc = `<path d="M33 24l-7-11 11 5z" fill="#ffe8d6" stroke="#241a3d" stroke-width="1.8"/><path d="M67 24l7-11-11 5z" fill="#ffe8d6" stroke="#241a3d" stroke-width="1.8"/>`
+  else if (sk.acc === 'band') acc = `<path d="M24 33q26-9 52 0l-1 6q-25-8-50 0z" fill="${accent}" stroke="#241a3d" stroke-width="1.4"/><path d="m48 31 4 2-3 3" fill="none" stroke="#f4fcff" stroke-width="1.1" stroke-linecap="round"/>`
   else if (sk.acc === 'hat') acc = `<ellipse cx="50" cy="27" rx="26" ry="5" fill="#5f3dc4"/><path d="M38 27l6-22 12 22z" fill="#7048e8" stroke="#3b2590" stroke-width="1.6"/>`
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" style="display:block">
-    <ellipse cx="50" cy="84" rx="24" ry="13" fill="${body}" stroke="#241a3d" stroke-width="2.4"/>
-    <circle cx="50" cy="46" r="28" fill="${hair}" stroke="#241a3d" stroke-width="2.6"/>
-    <ellipse cx="50" cy="53" rx="25" ry="23" fill="#ffd8bd"/>
-    <circle cx="40" cy="49" r="4.8" fill="#fff" stroke="#241a3d" stroke-width="1.7"/>
-    <circle cx="60" cy="49" r="4.8" fill="#fff" stroke="#241a3d" stroke-width="1.7"/>
-    <circle cx="40.8" cy="49.6" r="2.3" fill="#241a3d"/><circle cx="60.8" cy="49.6" r="2.3" fill="#241a3d"/>
-    <circle cx="38.6" cy="46.6" r="1.1" fill="#fff"/><circle cx="58.6" cy="46.6" r="1.1" fill="#fff"/>
-    <path d="M44 60q6 5.5 12 0" fill="none" stroke="#241a3d" stroke-width="2.2" stroke-linecap="round"/>
-    <ellipse cx="31" cy="57" rx="4.2" ry="2.8" fill="#ffb3c1" opacity=".8"/>
-    <ellipse cx="69" cy="57" rx="4.2" ry="2.8" fill="#ffb3c1" opacity=".8"/>
+    ${art.bodyShape} fill="${body}" stroke="#241a3d" stroke-width="2.4" stroke-linejoin="round"/>
+    ${art.outfit}
+    <path d="${art.hairShape}" fill="${hair}" stroke="#241a3d" stroke-width="2.6" stroke-linejoin="round"/>
+    ${art.faceShape} fill="#ffd8bd" stroke="#241a3d" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="${art.brows}" fill="none" stroke="#241a3d" stroke-width="2.4" stroke-linecap="round"/>
+    ${art.eyes}
+    <path d="M44 61q6 5.5 12 0" fill="none" stroke="#241a3d" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="31" cy="58" rx="4.2" ry="2.8" fill="#ffb3c1" opacity=".8"/><ellipse cx="69" cy="58" rx="4.2" ry="2.8" fill="#ffb3c1" opacity=".8"/>
+    ${art.mark}${art.fringe} fill="${hair}" stroke="#241a3d" stroke-width="1.8" stroke-linejoin="round"/>
     ${acc}
   </svg>`
 }
 
 /* ---------- save ---------- */
 const SAVE_KEY = 'slotbrawl_v3'
+const HERO_DEFAULT_ACCESSORY = Object.freeze({ blaze: 'crown', volt: 'band', bruno: 'none' })
 function defaultSave() {
-  const mk = (id) => ({ up: { hp: 0, dmg: 0, spd: 0, luck: 0 }, skin: { body: HERO[id].color, hair: HERO[id].hair, acc: 'crown' } })
+  const mk = (id) => ({ up: { hp: 0, dmg: 0, spd: 0, luck: 0 }, skin: { body: HERO[id].color, hair: HERO[id].hair, acc: HERO_DEFAULT_ACCESSORY[id] || 'none' } })
   return { coins: 320, rp: 0, level: 1, xp: 0, heroId: 'blaze', wins: 0, games: 0,
     heroes: { blaze: mk('blaze'), volt: mk('volt'), bruno: mk('bruno') } }
 }
