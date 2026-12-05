@@ -34,6 +34,8 @@
 
 `[M10]` همان runner با viewport landscape `844×390` تکرار شد. سند `844×390` ماند، rotate overlay خاموش بود، stage border box `562×374` (ناحیهٔ داخلی `560×372`) و timer `82×29` بود؛ ۱۹ خانهٔ خالی `available` شدند. کلیک واقعی در `(403.07,156.63)` به raycast خانهٔ `(0,0)` رسید و sword چید. VFX در capture فعال و پس از اتمام پاک شد؛ خود unit visible ماند. با `Ready` یک reserve دیگر auto-place شد، `resolve` آغاز شد و capture شش summon effect staggered دو تیم را داشت؛ پس از پایان، `summonVfxCount=0` و `activeSummons=0` بود. overflow، `console:error`، `pageerror` و `requestfailed` دیده نشدند.
 
+`[M11]` همان QA با Puppeteer Core `24.43.1` و Headless Chromium `158.0.8127.0` در emulation لمسی (`isMobile=true`, `hasTouch=true`, `deviceScaleFactor=1`, `844×390`) تکرار شد. `pointerdown` با `pointerType=touch` روی Play، کارت bench، canvas و Ready ثبت شد؛ tap خانهٔ خالی `(0,0)` نیرو چید و VFX را اجرا کرد. tap روی Ready به `resolve` رفت و VFX staggered دو تیم را فعال کرد؛ پس از cleanup، شمارنده‌ها صفر شدند و overflow/خطای console/page/request نداشتیم. این آزمون emulator است، نه گوشی فیزیکی.
+
 - انتقال DOM و ARIA تأیید شد: `plan → چیدمان / «زمان باقی‌مانده برای چیدمان»`، `resolve → نبرد / «زمان باقی‌ماندهٔ نبرد»`، `roundEnd → ارتقا / «مرحلهٔ ارتقا»`.
 - در `844×390`، تایمر `82×29px` و ناحیهٔ داخلی stage `560×372px` بود (border box در M10 برابر `562×374px`)؛ سند `844×390` ماند و overflow افقی/عمودی دیده نشد. انتهای bounding box برچسب فاز `y=38` و ابتدای شمارشگر `y=40` ثبت شد؛ هم‌پوشانی نداشت.
 - پس از انتخاب سرباز، ۱۹ خانهٔ خالی `available` شدند. کلیک روی خانهٔ قهرمانِ اشغال‌شده `(2,2)` مقدار bench (`2`)، تعداد نیروهای چیده‌شده (`1`) و انتخاب (`0`) را تغییر نداد. کلیک واقعی روی خانهٔ خالی `(0,0)` با raycast متناظر، یک `sword` چید؛ bench به `1` رسید و انتخاب پاک شد.
@@ -47,10 +49,11 @@
   - چیدمان خالی و VFX احضار: [کلیک/افکت summon](screenshots/battlefield-placement-summon.png)
   - ورود به auto-resolve: [افکت‌های summon دو تیم](screenshots/battlefield-combat-summon.png)
   - landscape `844×390`: [placement و VFX](screenshots/battlefield-placement-summon-landscape.png) · [VFX ورود به نبرد](screenshots/battlefield-combat-summon-landscape.png)
+  - emulation لمسی `844×390`: [tap placement](screenshots/battlefield-touch-placement-landscape.png) · [tap Ready / نبرد](screenshots/battlefield-touch-combat-landscape.png)
 - **شفافیت تاریخ تصویر:** نام فایل‌های قدیمی شامل `2026-12-01` بود، اما mtime نسخهٔ workspace و timestamp commit ذخیره‌کننده (`c0f778a`) به `2026-12-05` اشاره می‌کردند و metadata داخلی PNG هیچ زمان capture نداشت. چون این سرنخ‌ها زمان واقعی capture را اثبات نمی‌کنند، پسوند تاریخ از هر ۹ screenshot این سری (roster و battlefield) حذف شد؛ تاریخ capture تأییدنشده است. تاریخ بالای این گزارش تاریخ بازبینی است، نه ادعای timestamp هر تصویر.
 
 ## محدودیت و گام بعدی
 
-Pixel Twelve مرجع ثانویه است، نه منبع رسمی سازنده؛ راهنمای TFT نیز مرجع ثالث است و نسخه/قواعد جاری را ثابت نمی‌کند. thumbnailهای image-search مربوط به TFT و Super Auto Pets فقط اکتشافی دیده شدند؛ نسخه و مجوز هر تصویر تأیید نشد، پس شاهد طراحی یا asset محصول محسوب نمی‌شوند. نتایج تصویری فروشگاه و صفحات اجتماعی نیز صرفاً برای مشاهدهٔ محدود UI بودند؛ هیچ تصویر/asset ثالثی وارد محصول نشد. مرورگر هدلس، یک viewport landscape و debug hooks نمی‌توانند عملکرد گوشی واقعی، screen reader، comfort در زمان بازی یا usability را ثابت کنند؛ برای آن‌ها playtest/device-test جدا لازم است. تغییر محصول همچنان فقط خوانایی فاز تایمر است؛ هیچ ادعای بهبود retention، درک یا win-rate مطرح نمی‌شود.
+Pixel Twelve مرجع ثانویه است، نه منبع رسمی سازنده؛ راهنمای TFT نیز مرجع ثالث است و نسخه/قواعد جاری را ثابت نمی‌کند. thumbnailهای image-search مربوط به TFT و Super Auto Pets فقط اکتشافی دیده شدند؛ نسخه و مجوز هر تصویر تأیید نشد، پس شاهد طراحی یا asset محصول محسوب نمی‌شوند. نتایج تصویری فروشگاه و صفحات اجتماعی نیز صرفاً برای مشاهدهٔ محدود UI بودند؛ هیچ تصویر/asset ثالثی وارد محصول نشد. مرورگر هدلس، viewportهای شبیه‌سازی‌شده و emulation لمسی نمی‌توانند عملکرد گوشی واقعی، screen reader، comfort در زمان بازی یا usability را ثابت کنند؛ برای آن‌ها playtest/device-test جدا لازم است. تغییر محصول همچنان فقط خوانایی فاز تایمر است؛ هیچ ادعای بهبود retention، درک یا win-rate مطرح نمی‌شود.
 
-منابع شماره‌دار در `SOURCES.md`، مقایسهٔ دیداری محدود در `[C5]` و روش/نتایج محلی در `[M8–M10]` ثبت شده‌اند.
+منابع شماره‌دار در `SOURCES.md`، مقایسهٔ دیداری محدود در `[C5]` و روش/نتایج محلی در `[M8–M11]` ثبت شده‌اند.
