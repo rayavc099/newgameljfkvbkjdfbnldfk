@@ -14,6 +14,65 @@ import { OnlineClient } from './online-client.js'
 
 /* ---------- helpers ---------- */
 const $ = (id) => document.getElementById(id)
+const SCREEN_FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])'
+const screenReturnFocus = new WeakMap()
+const topActiveScreen = (screens = [...document.querySelectorAll('.screen')]) => screens.reduce((top, screen) => {
+  if (!screen.classList.contains('on')) return top
+  const zIndex = Number.parseInt(getComputedStyle(screen).zIndex, 10) || 0
+  return !top || zIndex >= top.zIndex ? { element: screen, zIndex } : top
+}, null)?.element || null
+const isFocusable = (element) => element instanceof HTMLElement && element.isConnected &&
+  !element.matches(':disabled') && !element.closest('[inert]') && element.getClientRects().length > 0
+const screenFocusables = (screen) => [...screen.querySelectorAll(SCREEN_FOCUSABLE)].filter(isFocusable)
+const captureControlFocus = (container, attributes) => {
+  const selector = attributes.map((attribute) => `${container} [data-${attribute}]`).join(',')
+  const control = document.activeElement?.closest(selector)
+  const attribute = attributes.find((key) => control?.hasAttribute(`data-${key}`))
+  return attribute ? { attribute, value: control.dataset[attribute] } : null
+}
+const restoreControlFocus = (container, key) => {
+  if (!key) return
+  const target = [...document.querySelectorAll(`${container} [data-${key.attribute}]`)]
+    .find((element) => element.dataset[key.attribute] === key.value)
+  const screen = document.querySelector(container)
+  const focusTarget = isFocusable(target) ? target : screen && screenFocusables(screen)[0]
+  focusTarget?.focus({ preventScroll: true })
+}
+let activeScreen = topActiveScreen()
+function syncScreenInert() {
+  const screens = [...document.querySelectorAll('.screen')]
+  const nextScreen = topActiveScreen(screens)
+  const previousScreen = activeScreen
+  const changing = nextScreen !== previousScreen
+  const returnTarget = changing && previousScreen ? screenReturnFocus.get(previousScreen) : null
+  const currentFocus = document.activeElement
+  if (changing && nextScreen && currentFocus !== document.body && !nextScreen.contains(currentFocus) && isFocusable(currentFocus)) {
+    screenReturnFocus.set(nextScreen, currentFocus)
+  }
+  for (const screen of screens) screen.inert = screen !== nextScreen
+  const battle = $('battle')
+  if (battle) battle.inert = Boolean(nextScreen)
+  for (const trigger of document.querySelectorAll('[aria-controls]')) {
+    const controlled = $(trigger.getAttribute('aria-controls'))
+    if (controlled?.classList.contains('screen')) trigger.setAttribute('aria-expanded', String(controlled === nextScreen))
+  }
+  if (!changing) return
+  activeScreen = nextScreen
+  if (nextScreen) {
+    const target = returnTarget && nextScreen.contains(returnTarget) && isFocusable(returnTarget)
+      ? returnTarget
+      : screenFocusables(nextScreen)[0]
+    if (target) target.focus({ preventScroll: true })
+  } else {
+    const target = isFocusable(returnTarget) ? returnTarget : G.phase === 'plan' ? $('spinBtn') : returnTarget
+    if (isFocusable(target)) target.focus({ preventScroll: true })
+  }
+}
+const screenInertObserver = new MutationObserver(syncScreenInert)
+for (const screen of document.querySelectorAll('.screen')) {
+  screenInertObserver.observe(screen, { attributes: true, attributeFilter: ['class'] })
+}
+syncScreenInert()
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
 const rand = (a, b) => a + Math.random() * (b - a)
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
@@ -34,6 +93,9 @@ const PLAN_TIME = 35
 const COMBAT_TIME = 16
 const ROUNDS = 3
 const MAX_BENCH = 10
+const SPIN_COST = 40
+const RISK_WIN_CHANCE = 0.55
+const SPELL_LABELS = Object.freeze({ heal: 'درمان', thunder: 'صاعقه', freeze: 'انجماد' })
 
 const cellX = (team, c) => (team === 0 ? -1 : 1) * (GAP + (COLS - 1 - c + 0.5) * TILE_X)
 const laneZ = (l) => (l - (LANES - 1) / 2) * TILE_Z
@@ -295,6 +357,12 @@ function shadowify(g) { g.traverse((o) => { if (o.isMesh && o.material !== OUTLI
 const boardGroup = new THREE.Group()
 scene.add(boardGroup)
 const cellMeshes = []
+const boardCellVisuals = new Map()
+const boardCellButtons = new Map()
+const boardCellPulses = new Map()
+let hoveredBoardCell = null
+let focusedBoardCell = null
+const boardCellKey = (team, c, l) => `${team}:${c}:${l}`
 
 function roundedDeckShape(halfWidth, halfDepth, radius) {
   const shape = new THREE.Shape()
@@ -357,6 +425,13 @@ function buildArena() {
   }))
   const pipGeo = new THREE.OctahedronGeometry(0.042, 0)
   const pipMat = zoneAccent.map((color) => new THREE.MeshBasicMaterial({ color, toneMapped: false }))
+  const targetFillGeo = new THREE.PlaneGeometry(TILE_X * 0.66, TILE_Z * 0.62)
+  const targetRingGeo = new THREE.RingGeometry(0.42, 0.48, 32)
+  const targetCoreGeo = new THREE.OctahedronGeometry(0.082, 0)
+  const targetMaterial = (opacity) => new THREE.MeshBasicMaterial({
+    color: 0x57e8d3, transparent: true, opacity, side: THREE.DoubleSide,
+    depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending
+  })
 
   for (let team = 0; team < 2; team++) {
     const centerX = team === 0 ? -4.86 : 4.86
@@ -405,6 +480,29 @@ function buildArena() {
           pip.position.set(x + side * 0.53, 0.171, z + TILE_Z * 0.34)
           boardGroup.add(pip)
         }
+
+        const fill = new THREE.Mesh(targetFillGeo, targetMaterial(0))
+        fill.rotation.x = -Math.PI / 2
+        fill.position.set(x, 0.178, z)
+        fill.visible = false
+        fill.renderOrder = 2
+        boardGroup.add(fill)
+        const ring = new THREE.Mesh(targetRingGeo, targetMaterial(0))
+        ring.rotation.x = -Math.PI / 2
+        ring.scale.set(1.42, 1.08, 1)
+        ring.position.set(x, 0.185, z)
+        ring.visible = false
+        ring.renderOrder = 3
+        boardGroup.add(ring)
+        const core = new THREE.Mesh(targetCoreGeo, targetMaterial(0))
+        core.position.set(x, 0.232, z)
+        core.visible = false
+        core.renderOrder = 4
+        boardGroup.add(core)
+        boardCellVisuals.set(boardCellKey(team, c, l), {
+          team, c, l, fill, ring, core, mode: 'idle', color: 0x57e8d3,
+          fillOpacity: 0, ringOpacity: 0, coreOpacity: 0, phase: Math.random() * Math.PI * 2
+        })
       }
     }
   }
@@ -541,6 +639,172 @@ function loadModels() {
 
 const TEAM_TINT = { 0: new THREE.Color(0xffffff), 1: new THREE.Color(0xff6f86) }
 
+function recolorBlazeGeometry(geometry) {
+  const colors = geometry.getAttribute('color')
+  const positions = geometry.getAttribute('position')
+  if (!colors || !positions) return
+  geometry.computeBoundingBox()
+  const minY = geometry.boundingBox.min.y
+  const height = Math.max(geometry.boundingBox.max.y - minY, 1e-3)
+
+  const toHsv = (r, g, b) => {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), delta = max - min
+    let h = 0
+    if (delta > 1e-5) {
+      if (max === r) h = ((g - b) / delta) % 6
+      else if (max === g) h = (b - r) / delta + 2
+      else h = (r - g) / delta + 4
+      h /= 6
+      if (h < 0) h += 1
+    }
+    return [h, max <= 1e-5 ? 0 : delta / max, max]
+  }
+  const fromHsv = (h, s, v) => {
+    const i = Math.floor(h * 6), f = h * 6 - i
+    const p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s)
+    switch (i % 6) {
+      case 0: return [v, t, p]
+      case 1: return [q, v, p]
+      case 2: return [p, v, t]
+      case 3: return [p, q, v]
+      case 4: return [t, p, v]
+      default: return [v, p, q]
+    }
+  }
+
+  for (let i = 0; i < colors.count; i++) {
+    let r = colors.getX(i), g = colors.getY(i), b = colors.getZ(i)
+    const light = (r + g + b) / 3
+    if (light < 0.055) continue // keep the sculpt's inked seams and eye details dark
+    const y = clamp((positions.getY(i) - minY) / height, 0, 1)
+    const neutral = Math.max(r, g, b) - Math.min(r, g, b) < 0.095
+
+    if (neutral) {
+      if (y > 0.93) {
+        // Turn the source's chalk-white crown into warm, readable forged gold.
+        r = clamp(light * 1.18 + 0.08, 0, 1)
+        g = clamp(light * 0.82 + 0.045, 0, 1)
+        b = clamp(light * 0.34 + 0.012, 0, 1)
+      } else if (y > 0.7) {
+        // The face gets a soft ember-lit skin tone instead of the model's grey clay.
+        r = clamp(light * 1.13 + 0.025, 0, 1)
+        g = clamp(light * 0.85 + 0.015, 0, 1)
+        b = clamp(light * 0.70 + 0.01, 0, 1)
+      } else {
+        // Keep cloth and boots distinct as cool, darker forged steel.
+        const armor = y < 0.2 ? 0.48 : 0.62
+        r = clamp(light * armor + 0.012, 0, 1)
+        g = clamp(light * armor * 0.98 + 0.02, 0, 1)
+        b = clamp(light * armor * 1.18 + 0.035, 0, 1)
+      }
+    } else {
+      const [h, saturation, value] = toHsv(r, g, b)
+      if (h < 0.13 || h > 0.98) {
+        // Strengthen the existing orange cloth without flattening its hand-painted shading.
+        ;[r, g, b] = fromHsv(h, clamp(saturation * 1.18 + 0.035, 0, 0.96), clamp(value * 1.1 + 0.025, 0, 0.96))
+      }
+    }
+    colors.setXYZ(i, r, g, b)
+  }
+  colors.needsUpdate = true
+}
+
+function createBlazeRegalia(root, rig, team) {
+  const height = rig?.height || 1.65
+  const emberColor = team === 0 ? 0xff652c : 0xff4f79
+  const coreColor = team === 0 ? 0xffd26f : 0xffb4c4
+  const makeMaterial = (color, options = {}) => {
+    const material = new THREE.MeshStandardMaterial({
+      color, metalness: 0.34, roughness: 0.38, ...options
+    })
+    material.userData.ownedMaterial = true
+    material.userData.baseEm = material.emissiveIntensity || 0
+    return material
+  }
+  const gold = makeMaterial(0xffc65c, { metalness: 0.76, roughness: 0.26, emissive: 0x8d3308, emissiveIntensity: 0.18 })
+  const ember = makeMaterial(emberColor, { metalness: 0.16, roughness: 0.31, emissive: emberColor, emissiveIntensity: 0.52 })
+  const core = makeMaterial(coreColor, { metalness: 0.28, roughness: 0.24, emissive: coreColor, emissiveIntensity: 0.72 })
+  const ownMesh = (geometry, material, parent) => {
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.userData.ownedGeometry = true
+    mesh.castShadow = true
+    mesh.receiveShadow = false
+    parent.add(mesh)
+    return mesh
+  }
+
+  // A fitted gold diadem keeps Blaze's crown legible without swallowing the face.
+  const head = rig?.bones.head || root
+  const crown = new THREE.Group()
+  crown.position.y = rig ? height * 0.05 : height * 0.94
+  head.add(crown)
+  const band = ownMesh(new THREE.CylinderGeometry(height * 0.145, height * 0.17, height * 0.052, 8), gold, crown)
+  band.position.y = height * 0.004
+  const frontRim = ownMesh(new THREE.TorusGeometry(height * 0.148, height * 0.012, 6, 28), core, crown)
+  frontRim.rotation.x = Math.PI / 2
+  frontRim.position.set(0, -height * 0.018, height * 0.008)
+  for (const [index, x] of [-0.12, 0, 0.12].entries()) {
+    const point = ownMesh(new THREE.ConeGeometry(height * (index === 1 ? 0.047 : 0.039), height * (index === 1 ? 0.14 : 0.105), 5), index === 1 ? core : gold, crown)
+    point.position.set(x * height, height * 0.043, height * 0.008)
+    point.rotation.z = x * -0.6
+  }
+  const crownGem = ownMesh(new THREE.OctahedronGeometry(height * 0.037, 0), ember, crown)
+  crownGem.scale.set(0.82, 1.16, 0.52)
+  crownGem.position.set(0, -height * 0.008, height * 0.155)
+
+  // Tiny warm eyes and a smile give the grey source face an intentional hero expression.
+  const face = new THREE.Group()
+  face.position.set(0, -height * 0.045, height * 0.29)
+  head.add(face)
+  const eyeSocket = makeMaterial(0x3a2020, { metalness: 0.12, roughness: 0.48 })
+  const eyeLight = makeMaterial(coreColor, { emissive: coreColor, emissiveIntensity: 0.32, roughness: 0.28 })
+  for (const side of [-1, 1]) {
+    const socket = ownMesh(new THREE.SphereGeometry(height * 0.032, 10, 8), eyeSocket, face)
+    socket.scale.set(1.22, 0.76, 0.38)
+    socket.position.set(side * height * 0.095, 0, 0)
+    const glint = ownMesh(new THREE.SphereGeometry(height * 0.012, 8, 6), eyeLight, face)
+    glint.position.set(side * height * 0.095 + height * 0.008, height * 0.002, height * 0.012)
+  }
+  const smile = ownMesh(new THREE.SphereGeometry(height * 0.025, 10, 6), eyeSocket, face)
+  smile.scale.set(1.6, 0.27, 0.35)
+  smile.position.set(0, -height * 0.09, height * 0.004)
+
+  // A compact blazing crest makes the chest read at both the lobby and board camera distances.
+  const chest = rig?.bones.chest || root
+  const crest = new THREE.Group()
+  crest.position.set(0, rig ? -height * 0.10 : height * 0.66, rig ? height * 0.335 : height * 0.23)
+  chest.add(crest)
+  const crestFrame = ownMesh(new THREE.OctahedronGeometry(height * 0.082, 0), gold, crest)
+  crestFrame.scale.set(0.84, 1.28, 0.36)
+  const crestCore = ownMesh(new THREE.OctahedronGeometry(height * 0.046, 0), core, crest)
+  crestCore.scale.set(0.86, 1.24, 0.52)
+  crestCore.position.z = height * 0.038
+  const crestSpark = ownMesh(new THREE.OctahedronGeometry(height * 0.025, 0), ember, crest)
+  crestSpark.position.set(0, -height * 0.015, height * 0.071)
+
+
+  const motes = new THREE.Group()
+  const moteGeometry = new THREE.TetrahedronGeometry(height * 0.034, 0)
+  const moteMats = [
+    new THREE.MeshBasicMaterial({ color: emberColor, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ color: coreColor, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending })
+  ]
+  for (const material of moteMats) material.userData.ownedMaterial = true
+  root.add(motes)
+  const motesList = []
+  for (let i = 0; i < 5; i++) {
+    const mote = ownMesh(moteGeometry, moteMats[i % moteMats.length], motes)
+    mote.userData.seed = (i / 5) * Math.PI * 2
+    mote.userData.band = i % 3
+    mote.scale.setScalar(i % 2 ? 1 : 0.72)
+    motesList.push(mote)
+  }
+  const light = new THREE.PointLight(0xff7437, 0.48, height * 2.5, 2)
+  light.position.set(0, height * 0.64, height * 0.16)
+  root.add(light)
+  return { motes: motesList, moteMaterials: moteMats, height, light }
+}
+
 function instantiateModel(key, team, tintStrength = 0.3) {
   if (team === 1 && MODELS[ENEMY_OF[key]]) key = ENEMY_OF[key]
   const src = MODELS[key]
@@ -551,27 +815,56 @@ function instantiateModel(key, team, tintStrength = 0.3) {
     if (o.isMesh) {
       o.castShadow = true
       o.receiveShadow = false
+      if (key === 'blaze' && o.geometry?.getAttribute('color')) {
+        o.geometry = o.geometry.clone()
+        o.geometry.userData.blazeInstanceGeometry = true
+        recolorBlazeGeometry(o.geometry)
+        o.userData.ownedGeometry = true
+      }
       if (o.material) {
-        o.material = o.material.clone()
-        if (team === 1) {
-          o.material.color = o.material.color.clone().lerp(tint, tintStrength)
-          if (o.material.emissive) o.material.emissive = new THREE.Color(0x2a0410)
+        o.material = Array.isArray(o.material) ? o.material.map((material) => material.clone()) : o.material.clone()
+        const materials = Array.isArray(o.material) ? o.material : [o.material]
+        for (const material of materials) {
+          material.userData.ownedMaterial = true
+          if (team === 1) {
+            material.color = material.color.clone().lerp(tint, tintStrength)
+            if (material.emissive) material.emissive = new THREE.Color(0x2a0410)
+          }
+          if (key === 'blaze') material.color.multiply(new THREE.Color(0xffe5ce))
+          if (material.map) material.map.colorSpace = THREE.SRGBColorSpace
+          material.metalness = key === 'blaze' ? 0.08 : 0
+          material.roughness = key === 'blaze' ? 0.7 : 0.85
+          if (key === 'blaze' && material.emissive) {
+            material.emissive.setHex(team === 0 ? 0x351006 : 0x30040d)
+            material.emissiveIntensity = 0.14
+          }
+          if (material.emissive) material.userData.baseEm = material.emissiveIntensity || 0
         }
-        if (o.material.map) o.material.map.colorSpace = THREE.SRGBColorSpace
-        o.material.metalness = 0
-        o.material.roughness = 0.85
       }
     }
   })
   const animations = src.animations || []
   const rig = key === 'blaze' && !animations.length ? createBlazeRig(root) : null
   const modelRoot = rig?.root || root
+  if (rig) {
+    root.traverse((object) => {
+      if (object.isMesh && object.geometry?.userData.blazeInstanceGeometry) object.geometry.dispose()
+    })
+    modelRoot.traverse((object) => {
+      if (object.isSkinnedMesh) {
+        object.userData.ownedGeometry = true
+        const materials = Array.isArray(object.material) ? object.material : [object.material]
+        for (const material of materials) material.userData.ownedMaterial = true
+      }
+    })
+  }
+  const blazeFx = key === 'blaze' ? createBlazeRegalia(modelRoot, rig, team) : null
   const mixer = animations.length ? new THREE.AnimationMixer(modelRoot) : null
   const actions = {}
   if (mixer) {
     for (const clip of animations) actions[clip.name] = mixer.clipAction(clip)
   }
-  return { root: modelRoot, mixer, actions, current: null, rig, modelKey: key }
+  return { root: modelRoot, mixer, actions, current: null, rig, modelKey: key, blazeFx }
 }
 
 function playClip(inst, name, fade = 0.18, once = false, restart = false, timeScale = 1) {
@@ -936,6 +1229,13 @@ function applyUnitPose(unit, time) {
       deathProgress
     })
   }
+
+  if (unit.summon && root !== unit.mesh) {
+    const progress = unit.summon.active ? smooth(clamp(unit.summon.elapsed / unit.summon.duration, 0, 1)) : 0
+    const pop = Math.sin(progress * Math.PI) * 0.13
+    root.position.y += (1 - progress) * 0.78
+    root.scale.copy(rest.scale).multiplyScalar(0.12 + progress * 0.88 + pop)
+  }
 }
 
 /* =========================================================
@@ -1076,12 +1376,181 @@ const projectiles = []
 const floaters = []
 const particles = []
 const attackEffects = []
+const summonEffects = []
+const SUMMON_GEOMETRY = {
+  floor: new THREE.CircleGeometry(0.66, 32),
+  outer: new THREE.TorusGeometry(0.56, 0.022, 7, 40),
+  inner: new THREE.TorusGeometry(0.37, 0.012, 6, 36),
+  shard: new THREE.OctahedronGeometry(0.065, 0),
+  beam: new THREE.CylinderGeometry(0.045, 0.52, 2.1, 18, 1, true),
+  shell: new THREE.IcosahedronGeometry(0.46, 0),
+  sigil: (() => {
+    const points = []
+    const point = (radius, angle) => new THREE.Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius, 0)
+    const segment = (a, b) => { points.push(a, b) }
+    for (let i = 0; i < 32; i++) {
+      const angle = (i / 32) * Math.PI * 2
+      segment(point(i % 4 === 0 ? 0.43 : 0.48, angle), point(0.59, angle))
+    }
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2
+      const a = point(0.27, angle - 0.13)
+      const b = point(0.39, angle)
+      const c = point(0.27, angle + 0.13)
+      segment(a, b); segment(b, c); segment(c, a)
+    }
+    const geometry = new THREE.BufferGeometry()
+    geometry.setFromPoints(points)
+    return geometry
+  })()
+}
 let crystals = [null, null]
 let lobbyShowcaseUnit = null
 let lobbyPodium = null
 let lobbyPodiumRing = null
 
 const WEAPON_OF = { sword: 'sword', shield: 'shield', archer: 'bow', mage: 'staff', bomber: 'bomb', prism: 'sword' }
+
+function createSummonEffect(unit, delay, duration) {
+  const heroAccents = { blaze: 0xffa348, volt: 0x58caff, bruno: 0x8ee39c }
+  const accent = unit.isHero
+    ? unit.team === 0 ? heroAccents[unit.heroKey] || 0x57e8d3 : 0xff587d
+    : unit.team === 0 ? 0x57e8d3 : 0xff587d
+  const highlight = unit.isHero && unit.heroKey === 'blaze' && unit.team === 0
+    ? 0xffedb6
+    : unit.team === 0 ? 0xd7fff8 : 0xffd5df
+  const material = (color, opacity, options = {}) => {
+    const mat = new THREE.MeshBasicMaterial({
+      color, transparent: true, opacity, side: THREE.DoubleSide,
+      depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, ...options
+    })
+    mat.userData.ownedMaterial = true
+    return mat
+  }
+  const root = new THREE.Group()
+  root.position.set(unit.mesh.position.x, 0.178, unit.mesh.position.z)
+  root.scale.setScalar(unit.isHero ? 1.08 : unit.type === 'prism' ? 1.04 : 1)
+
+  const floor = new THREE.Mesh(SUMMON_GEOMETRY.floor, material(accent, 0.22))
+  floor.rotation.x = -Math.PI / 2
+  root.add(floor)
+  const outer = new THREE.Mesh(SUMMON_GEOMETRY.outer, material(accent, 0.9))
+  outer.rotation.x = Math.PI / 2
+  outer.position.y = 0.035
+  root.add(outer)
+  const inner = new THREE.Mesh(SUMMON_GEOMETRY.inner, material(highlight, 0.8))
+  inner.rotation.x = Math.PI / 2
+  inner.position.y = 0.045
+  root.add(inner)
+  const sigilGroup = new THREE.Group()
+  sigilGroup.rotation.x = -Math.PI / 2
+  sigilGroup.position.y = 0.052
+  const sigilDial = new THREE.Group()
+  sigilGroup.add(sigilDial)
+  const sigilMaterial = new THREE.LineBasicMaterial({
+    color: highlight, transparent: true, opacity: 0.78, depthWrite: false,
+    blending: THREE.AdditiveBlending, toneMapped: false
+  })
+  sigilMaterial.userData.ownedMaterial = true
+  sigilDial.add(new THREE.LineSegments(SUMMON_GEOMETRY.sigil, sigilMaterial))
+  root.add(sigilGroup)
+  const beam = new THREE.Mesh(SUMMON_GEOMETRY.beam, material(accent, 0.4, { depthTest: false }))
+  beam.position.y = 0.16
+  root.add(beam)
+  const shell = new THREE.Mesh(SUMMON_GEOMETRY.shell, material(highlight, 0.24, { wireframe: true, depthTest: false }))
+  shell.position.y = 0.84
+  shell.scale.set(0.34, 0.48, 0.34)
+  root.add(shell)
+
+  const runes = []
+  const runeCount = unit.isHero ? 8 : 6
+  for (let i = 0; i < runeCount; i++) {
+    const rune = new THREE.Mesh(SUMMON_GEOMETRY.shard, material(i % 2 ? highlight : accent, 0.9))
+    rune.userData.angle = (i / runeCount) * Math.PI * 2
+    rune.rotation.set(0.35, rune.userData.angle, 0.2)
+    root.add(rune)
+    runes.push(rune)
+  }
+  root.visible = delay <= 0
+  root.traverse((object) => { if (object.isMesh || object.isLine) object.renderOrder = 5 })
+  scene.add(root)
+  return { unit, root, floor, outer, inner, sigilDial, sigilMaterial, beam, shell, runes, accent, wait: delay, elapsed: 0, duration, active: delay <= 0 }
+}
+
+function disposeSummonEffect(state) {
+  state.root.parent?.remove(state.root)
+  state.root.traverse((object) => {
+    if (Array.isArray(object.material)) object.material.forEach((mat) => mat.dispose())
+    else object.material?.dispose()
+  })
+  const index = summonEffects.indexOf(state)
+  if (index >= 0) summonEffects.splice(index, 1)
+}
+
+function startUnitSummon(unit, { delay = 0, duration = 0.76 } = {}) {
+  if (unit.summon) {
+    disposeSummonEffect(unit.summon)
+    unit.summon = null
+  }
+  const safeDelay = Math.max(0, delay)
+  const state = createSummonEffect(unit, safeDelay, Math.max(0.42, duration))
+  unit.summon = state
+  unit.mesh.visible = state.active
+  summonEffects.push(state)
+  return state
+}
+
+function updateSummonEffects(dt) {
+  for (let i = summonEffects.length - 1; i >= 0; i--) {
+    const state = summonEffects[i]
+    if (!state.active) {
+      state.wait = Math.max(0, state.wait - dt)
+      if (state.wait > 0) continue
+      state.active = true
+      state.unit.mesh.visible = true
+      state.root.visible = true
+    }
+    state.elapsed = Math.min(state.duration, state.elapsed + dt)
+    const progress = clamp(state.elapsed / state.duration, 0, 1)
+    const reduceMotion = Boolean(boardReduceMotion?.matches)
+    const fade = 1 - smooth(clamp((progress - 0.42) / 0.58, 0, 1))
+    state.outer.rotation.y = reduceMotion ? 0 : state.elapsed * 1.65
+    state.outer.scale.setScalar(reduceMotion ? 0.98 : 0.62 + progress * 0.66)
+    state.outer.material.opacity = 0.82 * fade
+    state.inner.rotation.y = reduceMotion ? 0 : -state.elapsed * 2.1
+    state.inner.scale.setScalar(reduceMotion ? 0.96 : 0.78 + Math.sin(progress * Math.PI) * 0.34)
+    state.inner.material.opacity = 0.72 * fade
+    state.sigilDial.rotation.z = reduceMotion ? 0 : state.elapsed * (state.unit.isHero ? 0.82 : -1.12)
+    state.sigilMaterial.opacity = 0.78 * fade
+    state.floor.material.opacity = 0.2 * fade
+    const beamPulse = reduceMotion ? 0.28 : Math.sin(progress * Math.PI)
+    state.beam.scale.y = reduceMotion ? 0.34 : 0.12 + beamPulse * 0.78
+    state.beam.position.y = state.beam.scale.y * 0.9
+    state.beam.material.opacity = 0.42 * beamPulse
+    state.shell.rotation.y = reduceMotion ? 0 : state.elapsed * 1.15
+    state.shell.scale.set(
+      reduceMotion ? 0.64 : 0.45 + progress * 0.48,
+      reduceMotion ? 0.72 : 0.42 + progress * 0.68,
+      reduceMotion ? 0.64 : 0.45 + progress * 0.48
+    )
+    state.shell.material.opacity = 0.24 * (1 - progress)
+    for (const rune of state.runes) {
+      const angle = rune.userData.angle + (reduceMotion ? 0 : state.elapsed * 1.7)
+      const radius = reduceMotion ? 0.48 : 0.42 + progress * 0.19
+      rune.position.set(Math.cos(angle) * radius, reduceMotion ? 0.28 : 0.08 + progress * 0.42 + Math.sin(angle * 2) * 0.04, Math.sin(angle) * radius)
+      if (!reduceMotion) {
+        rune.rotation.x += dt * 1.2
+        rune.rotation.y += dt * 1.7
+      }
+      rune.material.opacity = 0.88 * fade
+    }
+    if (progress >= 1) {
+      if (state.unit.isHero) ring(state.unit.mesh.position, state.accent)
+      if (state.unit.summon === state) state.unit.summon = null
+      disposeSummonEffect(state)
+    }
+  }
+}
 
 function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze') {
   const def = isHero ? HERO[heroKey] : UNIT[type]
@@ -1131,6 +1600,7 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   const unit = {
     team, type: isHero ? 'hero' : type, isHero, heroKey,
     mesh, star, mixer, anim, cfg, modelKey: inst?.modelKey || null, visualRoot, visualRest, rig: inst?.rig || null,
+    blazeFx: inst?.blazeFx || null, summon: null,
     attackStyle: cfg.style || (isHero ? heroKey : type), atkAnimDuration: cfg.duration || 0.62,
     animState: 'idle', atkAnimT: 0, attackSerial: 0, attackReleaseAt: 0, attackReleased: true, pendingAttack: null,
     hitT: 0, hitDuration: 0, hitSide: 1, hitCount: 0, hitClip: 'Hit_A', hitClipActive: false,
@@ -1144,6 +1614,8 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   }
   const ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.44, 20),
     new THREE.MeshBasicMaterial({ color: team === 0 ? 0x63e6be : 0xff6b8a, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }))
+  ringMesh.userData.ownedGeometry = true
+  ringMesh.material.userData.ownedMaterial = true
   ringMesh.rotation.x = -Math.PI / 2; ringMesh.position.y = 0.09
   mesh.add(ringMesh)
 
@@ -1284,7 +1756,7 @@ function burst(pos, color, count = 10, power = 3) {
 function ring(pos, color) {
   const r = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 22),
     new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }))
-  r.rotation.x = -Math.PI / 2; r.position.set(pos.x, 0.14, pos.z)
+  r.rotation.x = -Math.PI / 2; r.position.set(pos.x, 0.184, pos.z)
   r.userData = { life: 0.5, grow: 3.2 }
   scene.add(r); particles.push(r)
 }
@@ -1328,6 +1800,7 @@ function safeArea() {
 function applyShift(s) {
   const ndcTarget = 1 - (2 * s.safeCY) / s.h
   camera.projectionMatrix.elements[9] = -ndcTarget
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 }
 
 /* project the arena's corners and solve for the distance that frames it */
@@ -1427,13 +1900,15 @@ const G = {
   spins: 4, nudges: 2, spells: { heal: 1, thunder: 1, freeze: 1 },
   coins: 0, dmgBuff: 1, eDmgBuff: 1, crystalDmg: 1, extraSpin: false,
   timer: 0, combatTime: 0, playerHero: 'blaze', enemyHero: 'volt',
-  selected: -1, result: null, riskOpen: false
+  selected: -1, result: null, riskOpen: false, lastGain: null
 }
 window.__G = G
 
 let grid = genGrid()
 let paidWin = new Set()
 let spinning = false
+let nudging = false
+let nudgingCol = null
 let selectedCol = null
 
 /* =========================================================
@@ -1457,26 +1932,357 @@ const iconSvg = (name) => SVG[name] || ''
 function buildReelDOM() {
   const wrap = $('reels')
   wrap.innerHTML = ''
-  for (let r = 0; r < 3; r++) {
+  // Each 3-symbol column is a separate reel; data indices stay reel-first for slot math.
+  for (let col = 0; col < 3; col++) {
+    const reel = document.createElement('div')
+    reel.className = 'reelColumn'
+    reel.dataset.col = col
+    reel.setAttribute('role', 'group')
+    reel.setAttribute('aria-label', `قرقره ${fa(col + 1)}`)
     for (let row = 0; row < 3; row++) {
-      const el = document.createElement('div')
+      const index = col * 3 + row
+      const el = document.createElement('button')
+      el.type = 'button'
       el.className = 'cell'
-      el.dataset.col = r; el.dataset.row = row
-      el.innerHTML = iconSvg(SYMBOLS[grid[r * 3 + row]].icon)
-      wrap.appendChild(el)
+      el.dataset.index = index
+      el.dataset.col = col
+      el.dataset.row = row
+      el.setAttribute('aria-pressed', 'false')
+      reel.appendChild(el)
     }
+    wrap.appendChild(reel)
+  }
+  renderReels()
+  renderReelSelection()
+}
+
+function renderReels(winCells = new Set(), paid = new Set(), displayGrid = grid) {
+  const cells = $('reels').querySelectorAll('.cell')
+  for (const el of cells) {
+    const index = Number(el.dataset.index)
+    const symKey = displayGrid[index]
+    const sym = SYMBOLS[symKey] || SYMBOLS.coin
+    el.dataset.symbol = symKey
+    el.style.setProperty('--symbol-color', sym.color)
+    el.innerHTML = iconSvg(sym.icon)
+    const selected = selectedCol === Number(el.dataset.col)
+    const label = `قرقره ${fa(Number(el.dataset.col) + 1)}، ردیف ${fa(Number(el.dataset.row) + 1)}: ${sym.name}`
+    el.setAttribute('aria-label', selected ? `${label}؛ ستون انتخاب‌شده برای جابجایی` : label)
+    el.classList.toggle('win', winCells.has(index))
+    el.classList.toggle('paid', winCells.has(index) && paid.has(index))
   }
 }
 
-function renderReels(winCells = new Set(), paid = new Set()) {
-  const cells = $('reels').children
-  for (let i = 0; i < cells.length; i++) {
-    const el = cells[i]
-    const sym = SYMBOLS[grid[i]]
-    el.innerHTML = iconSvg(sym.icon)
-    el.classList.toggle('win', winCells.has(i))
-    el.classList.toggle('paid', winCells.has(i) && paid.has(i))
+function renderReelSelection() {
+  const reels = $('reels')
+  const cells = reels?.querySelectorAll('.cell') || []
+  for (const el of cells) {
+    const chosen = selectedCol === Number(el.dataset.col)
+    el.classList.toggle('chosen', chosen)
+    el.setAttribute('aria-pressed', String(chosen))
   }
+  for (const reel of reels?.querySelectorAll('.reelColumn') || []) {
+    reel.classList.toggle('is-selected', selectedCol === Number(reel.dataset.col))
+  }
+}
+
+let activeReelWins = []
+function renderWinLines(wins = []) {
+  const svg = $('reelWinLines')
+  const reels = $('reels')
+  if (!svg || !reels) return
+  activeReelWins = wins
+  svg.replaceChildren()
+  svg.classList.remove('has-wins')
+  const bounds = svg.getBoundingClientRect()
+  if (!wins.length || bounds.width <= 0 || bounds.height <= 0) return
+  svg.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`)
+  const ns = 'http://www.w3.org/2000/svg'
+  for (const [i, win] of wins.entries()) {
+    const points = win.cells.map((index) => {
+      const cell = reels.querySelector(`.cell[data-index="${index}"]`)
+      if (!cell) return null
+      const rect = cell.getBoundingClientRect()
+      return [rect.left + rect.width / 2 - bounds.left, rect.top + rect.height / 2 - bounds.top]
+    }).filter(Boolean)
+    if (points.length < 2) continue
+    const path = document.createElementNS(ns, 'path')
+    path.setAttribute('d', points.map(([x, y], point) => `${point ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' '))
+    path.setAttribute('class', 'reelWinLine')
+    path.setAttribute('data-line', String(win.line))
+    path.style.setProperty('--line-delay', `${i * 70}ms`)
+    svg.appendChild(path)
+  }
+  svg.classList.toggle('has-wins', svg.childElementCount > 0)
+}
+
+window.addEventListener('resize', () => {
+  if (activeReelWins.length) requestAnimationFrame(() => renderWinLines(activeReelWins))
+}, { passive: true })
+
+/* =========================================================
+   BATTLEFIELD / DEPLOYMENT TARGETING
+   ========================================================= */
+const BOARD_MARKER_STYLES = Object.freeze({
+  available: { color: 0x4ce6d0, fill: 0.09, ring: 0.52, core: 0.68, pulse: 0.06 },
+  target: { color: 0xffd37a, fill: 0.20, ring: 0.98, core: 1, pulse: 0.10 },
+  blocked: { color: 0xff5e84, fill: 0.16, ring: 0.88, core: 0.9, pulse: 0.035 },
+  inspect: { color: 0x91c8ff, fill: 0.12, ring: 0.76, core: 0.9, pulse: 0.045 },
+  returnable: { color: 0xffc76a, fill: 0.13, ring: 0.88, core: 0.92, pulse: 0.06 },
+  protected: { color: 0xff728d, fill: 0.10, ring: 0.76, core: 0.84, pulse: 0.025 }
+})
+const boardReduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+let boardAnnouncementId = 0
+
+function placedAt(team, c, l) {
+  return G.placed.find((item) => item.team === team && item.c === c && item.l === l) || null
+}
+
+function placedName(item) {
+  if (!item) return ''
+  if (item.type === 'hero') return `${HERO[item.team === 0 ? G.playerHero : G.enemyHero]?.name || 'قهرمان'}، قهرمان`
+  return UNIT[item.type]?.name || 'سرباز'
+}
+
+function boardCellState(team, c, l) {
+  const placed = placedAt(team, c, l)
+  const selected = G.selected >= 0 ? G.bench[G.selected] : null
+  const position = `ستون ${fa(c + 1)}، ردیف ${fa(l + 1)}`
+  if (G.phase !== 'plan') {
+    const contents = placed ? `اشغال‌شده توسط ${placedName(placed)}` : 'خانه خالی'
+    return { placed, actionable: false, state: 'locked', label: `${position}؛ ${contents}؛ چیدمان در این فاز قفل است` }
+  }
+  if (team === 0 && selected) {
+    const rank = fa(Math.max(1, selected.star || 1))
+    const name = UNIT[selected.type]?.name || 'سرباز'
+    return placed
+      ? { placed, actionable: false, state: 'blocked', label: `${position}؛ اشغال‌شده توسط ${placedName(placed)}؛ خانه خالی را برای چیدن ${name} انتخاب کن` }
+      : { placed: null, actionable: true, state: 'available', label: `${position}؛ خانه خالی و قابل استفاده برای چیدن ${name}، رتبه ${rank}` }
+  }
+  if (!placed) return { placed: null, actionable: false, state: 'empty', label: `${position}؛ خانه خالی؛ ابتدا سربازی را از صف انتخاب کن` }
+  if (placed.type === 'hero') return { placed, actionable: false, state: 'protected', label: `${position}؛ ${placedName(placed)}؛ خانه ثابت است و قابل برداشتن نیست` }
+  return { placed, actionable: true, state: 'returnable', label: `${position}؛ ${placedName(placed)}؛ Enter را برای بازگرداندن به صف بزن` }
+}
+
+function announceBoard(message) {
+  const live = $('boardGridLive')
+  if (!live) return
+  const id = ++boardAnnouncementId
+  live.textContent = ''
+  queueMicrotask(() => { if (id === boardAnnouncementId) live.textContent = message })
+}
+
+function syncBoardGrid() {
+  const gridEl = $('boardGrid')
+  const hint = $('boardGridHint')
+  const modeCopy = $('boardGridMode')
+  if (!gridEl) return
+  const selected = G.selected >= 0 ? G.bench[G.selected] : null
+  const hasPlacedUnits = G.placed.some((item) => item.team === 0 && item.type !== 'hero')
+  const mode = G.phase === 'plan' ? selected ? 'place' : 'inspect' : 'locked'
+  gridEl.dataset.phase = G.phase
+  gridEl.dataset.mode = mode
+  gridEl.setAttribute('aria-label', `زمین بازیکن، ${fa(COLS)} ستون و ${fa(LANES)} ردیف؛ ${mode === 'place' ? 'انتخاب محل چیدن' : mode === 'inspect' ? 'بازگرداندن سرباز یا بررسی خانه‌ها' : 'چیدمان قفل است'}`)
+  if (hint && modeCopy) {
+    hint.dataset.mode = mode
+    hint.dataset.phase = G.phase
+    hint.classList.toggle('is-muted', G.phase !== 'plan')
+    modeCopy.textContent = G.phase === 'plan'
+      ? selected
+        ? `خانه‌های فیروزه‌ای برای چیدن ${UNIT[selected.type]?.name || 'سرباز'} هستند`
+        : G.bench.length
+          ? 'یک سرباز را از صف انتخاب کن؛ سرباز چیده‌شده را برای بازگرداندن انتخاب کن'
+          : hasPlacedUnits
+            ? 'اسلات را بچرخان یا سرباز چیده‌شده را به صف برگردان'
+            : 'ابتدا اسلات را بچرخان تا سربازی به صف اضافه شود'
+      : G.phase === 'resolve'
+        ? 'نبرد در جریان است — چیدمان قفل شده'
+        : 'مرحلهٔ چیدمان پس از ارتقا باز می‌شود'
+  }
+  for (const [key, button] of boardCellButtons) {
+    const [team, c, l] = key.split(':').map(Number)
+    const cell = boardCellState(team, c, l)
+    button.dataset.state = cell.state
+    button.setAttribute('aria-label', cell.label)
+    button.setAttribute('aria-disabled', String(!cell.actionable))
+  }
+  syncBoardCellVisuals()
+}
+
+function buildBoardGrid() {
+  const gridEl = $('boardGrid')
+  if (!gridEl || gridEl.dataset.built === 'true') return
+  gridEl.replaceChildren()
+  gridEl.dir = 'ltr'
+  for (let l = 0; l < LANES; l++) {
+    const row = document.createElement('div')
+    row.setAttribute('role', 'row')
+    row.setAttribute('aria-rowindex', String(l + 1))
+    for (let c = 0; c < COLS; c++) {
+      const cell = document.createElement('div')
+      cell.setAttribute('role', 'gridcell')
+      cell.setAttribute('aria-colindex', String(c + 1))
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'boardCellControl'
+      button.dataset.boardCell = 'true'
+      button.dataset.cellKey = boardCellKey(0, c, l)
+      button.dataset.c = String(c)
+      button.dataset.l = String(l)
+      button.tabIndex = c === 0 && l === 0 ? 0 : -1
+      button.lang = 'fa'
+      button.addEventListener('focus', () => {
+        focusedBoardCell = { team: 0, c, l }
+        syncBoardCellVisuals()
+      })
+      button.addEventListener('click', () => placeAt(c, l))
+      cell.appendChild(button)
+      row.appendChild(cell)
+      boardCellButtons.set(button.dataset.cellKey, button)
+    }
+    gridEl.appendChild(row)
+  }
+  gridEl.addEventListener('keydown', (event) => {
+    const button = event.target.closest('[data-board-cell]')
+    if (!button) return
+    let c = Number(button.dataset.c)
+    let l = Number(button.dataset.l)
+    const next = { c, l }
+    if (event.key === 'ArrowLeft') next.c = Math.max(0, c - 1)
+    else if (event.key === 'ArrowRight') next.c = Math.min(COLS - 1, c + 1)
+    else if (event.key === 'ArrowUp') next.l = Math.max(0, l - 1)
+    else if (event.key === 'ArrowDown') next.l = Math.min(LANES - 1, l + 1)
+    else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      placeAt(c, l)
+      return
+    } else if (event.key === 'Escape' && G.selected >= 0) {
+      event.preventDefault()
+      const selectedUnit = G.bench[G.selected]
+      G.selected = -1
+      renderBench()
+      syncBoardGrid()
+      announceBoard(`${UNIT[selectedUnit?.type]?.name || 'سرباز'} از انتخاب خارج شد`)
+      return
+    } else return
+    event.preventDefault()
+    if (next.c === c && next.l === l) return
+    button.tabIndex = -1
+    const target = boardCellButtons.get(boardCellKey(0, next.c, next.l))
+    if (target) {
+      target.tabIndex = 0
+      target.focus({ preventScroll: true })
+    }
+  })
+  gridEl.addEventListener('focusout', (event) => {
+    if (!gridEl.contains(event.relatedTarget)) {
+      focusedBoardCell = null
+      syncBoardCellVisuals()
+    }
+  })
+  gridEl.dataset.built = 'true'
+  syncBoardGrid()
+}
+
+function syncBoardCellVisuals() {
+  if (!boardCellVisuals.size) return
+  const selected = G.selected >= 0 ? G.bench[G.selected] : null
+  for (const visual of boardCellVisuals.values()) {
+    const key = boardCellKey(visual.team, visual.c, visual.l)
+    const point = { team: visual.team, c: visual.c, l: visual.l }
+    const active = [hoveredBoardCell, focusedBoardCell].some((cell) => cell && cell.team === point.team && cell.c === point.c && cell.l === point.l)
+    const targetPulse = boardCellPulses.get(key)
+    let mode = 'idle'
+    let style = null
+    if (targetPulse && targetPulse.ttl > 0) {
+      mode = `spell-${targetPulse.color}`
+      style = { color: targetPulse.color, fill: 0.16, ring: 0.94, core: 0.94, pulse: 0.12 }
+    } else if (visual.team === 0 && G.phase === 'plan') {
+      const placed = placedAt(0, visual.c, visual.l)
+      if (selected && !placed) {
+        mode = active ? 'target' : 'available'
+        style = BOARD_MARKER_STYLES[mode]
+      } else if (active && selected && placed) {
+        mode = 'blocked'
+        style = BOARD_MARKER_STYLES.blocked
+      } else if (active && !selected && !placed) {
+        mode = 'inspect'
+        style = BOARD_MARKER_STYLES.inspect
+      } else if (active && !selected && placed?.type === 'hero') {
+        mode = 'protected'
+        style = BOARD_MARKER_STYLES.protected
+      } else if (active && !selected && placed) {
+        mode = 'returnable'
+        style = BOARD_MARKER_STYLES.returnable
+      }
+    }
+    setBoardVisual(visual, mode, style)
+  }
+}
+
+function setBoardVisual(visual, mode, style) {
+  if (!style) {
+    if (visual.mode === 'idle') return
+    visual.mode = 'idle'
+    visual.signature = ''
+    visual.fill.visible = false
+    visual.ring.visible = false
+    visual.core.visible = false
+    visual.fill.material.opacity = 0
+    visual.ring.material.opacity = 0
+    visual.core.material.opacity = 0
+    return
+  }
+  const signature = `${mode}:${style.color}:${style.fill}:${style.ring}:${style.core}`
+  if (visual.signature === signature) return
+  visual.mode = mode
+  visual.signature = signature
+  visual.color = style.color
+  visual.fillOpacity = style.fill
+  visual.ringOpacity = style.ring
+  visual.coreOpacity = style.core
+  visual.pulse = style.pulse
+  for (const mesh of [visual.fill, visual.ring, visual.core]) mesh.material.color.setHex(style.color)
+  visual.fill.material.opacity = style.fill
+  visual.ring.material.opacity = style.ring
+  visual.core.material.opacity = style.core
+  visual.fill.visible = style.fill > 0
+  visual.ring.visible = style.ring > 0
+  visual.core.visible = style.core > 0
+}
+
+function updateBoardIndicators(dt) {
+  let expired = false
+  for (const [key, pulse] of boardCellPulses) {
+    pulse.ttl -= dt
+    if (pulse.ttl <= 0) { boardCellPulses.delete(key); expired = true }
+  }
+  if (expired) syncBoardCellVisuals()
+  const reduceMotion = Boolean(boardReduceMotion?.matches)
+  const t = performance.now() / 1000
+  for (const visual of boardCellVisuals.values()) {
+    if (visual.mode === 'idle') continue
+    const wave = reduceMotion ? 0 : Math.sin(t * 3.6 + visual.phase) * visual.pulse
+    visual.fill.material.opacity = visual.fillOpacity * (1 + wave * 0.28)
+    visual.ring.material.opacity = visual.ringOpacity * (1 + wave * 0.4)
+    visual.core.material.opacity = visual.coreOpacity * (1 + wave * 0.2)
+    const scale = 1 + Math.max(0, wave) * 0.035
+    visual.ring.scale.set(1.42 * scale, 1.08 * scale, 1)
+    if (!reduceMotion) visual.core.rotation.y += dt * 0.8
+  }
+}
+
+function pulsePlanTargets(team, color) {
+  if (G.phase !== 'plan') return
+  let found = false
+  for (const unit of units) {
+    if (unit.team !== team || !unit.alive || !unit.cell) continue
+    const key = boardCellKey(team, unit.cell.c, unit.cell.l)
+    const previous = boardCellPulses.get(key)
+    boardCellPulses.set(key, { color, ttl: Math.max(previous?.ttl || 0, 0.76) })
+    found = true
+  }
+  if (found) syncBoardCellVisuals()
 }
 
 /* =========================================================
@@ -1497,24 +2303,100 @@ function updateHUD() {
   const nc = $('nudgesChip'); if (nc) nc.textContent = fa(G.nudges)
   const sp = $('spellChip'); if (sp) sp.textContent = fa(G.spells.heal + G.spells.thunder + G.spells.freeze)
 
-  $('spinCnt').textContent = fa(G.spins)
+  const inPlan = G.phase === 'plan'
+  const actionBusy = spinning || nudging
+  const canSpin = inPlan && !actionBusy && (G.spins > 0 || G.coins >= SPIN_COST)
+  const spinState = spinning ? 'spinning' : nudging ? 'busy' : !inPlan ? 'phase' : G.spins > 0 ? 'free' : G.coins >= SPIN_COST ? 'paid' : 'unavailable'
+  const spinCount = G.spins > 0 ? G.spins : G.coins >= SPIN_COST ? SPIN_COST : 0
+  $('spinCnt').textContent = fa(spinCount)
+  $('spinUnit').textContent = G.spins > 0 ? 'مانده' : G.coins >= SPIN_COST ? 'سکه' : 'باقی'
+  $('spinTitle').textContent = spinning ? 'در حال چرخش…' : nudging ? 'در حال جابجایی…' : 'چرخاندن'
+  $('spinHint').textContent = spinning ? 'قرقره‌ها در حال چرخش‌اند' : nudging ? 'جابجایی در حال پایان است' : !inPlan ? G.phase === 'resolve' ? 'نبرد در جریان است' : 'در این فاز غیرفعال' : G.spins > 0 ? 'چرخش رایگان' : G.coins >= SPIN_COST ? `هزینه ${fa(SPIN_COST)} سکه` : `${fa(SPIN_COST)} سکه لازم است`
+  $('spinBtn').disabled = !canSpin
+  $('spinBtn').dataset.state = spinState
+  $('spinBtn').setAttribute('aria-busy', String(actionBusy))
+  const spinAriaLabel = spinning ? 'چرخاندن قرقره‌ها؛ چرخش در حال انجام است' : nudging ? 'چرخاندن قرقره‌ها؛ جابجایی در حال انجام است' : G.spins > 0 ? `چرخاندن قرقره‌ها؛ ${fa(G.spins)} چرخش رایگان باقی` : G.coins >= SPIN_COST ? `چرخاندن قرقره‌ها؛ هزینه ${fa(SPIN_COST)} سکه` : `چرخاندن قرقره‌ها؛ برای ادامه ${fa(SPIN_COST)} سکه لازم است`
+  $('spinBtn').setAttribute('aria-label', spinAriaLabel)
+
+  const lever = $('lever')
+  lever.disabled = !canSpin
+  lever.classList.toggle('busy', actionBusy)
+  lever.setAttribute('aria-busy', String(actionBusy))
+  lever.setAttribute('aria-label', spinning ? 'اهرم شروع چرخش؛ قرقره‌ها در حال چرخش‌اند' : nudging ? 'اهرم شروع چرخش؛ جابجایی در حال انجام است' : G.spins > 0 ? `اهرم شروع چرخش؛ ${fa(G.spins)} چرخش رایگان باقی` : G.coins >= SPIN_COST ? `اهرم شروع چرخش؛ هزینه ${fa(SPIN_COST)} سکه` : `اهرم شروع چرخش؛ ${fa(SPIN_COST)} سکه لازم است`)
+
+  const canNudge = inPlan && !actionBusy && G.nudges > 0
   $('nudgeCnt').textContent = fa(G.nudges)
-  $('spinBtn').disabled = G.phase !== 'plan' || spinning
-  $('nudgeBtn').disabled = G.phase !== 'plan' || spinning || G.nudges <= 0
-  $('riskBtn').disabled = G.phase !== 'plan' || spinning || !G.riskOpen
+  $('nudgeTitle').textContent = nudging ? 'در حال جابجایی…' : 'جابجایی'
+  $('nudgeHint').textContent = nudging ? `ستون ${fa((nudgingCol ?? 0) + 1)} در حال چرخش` : !inPlan ? 'در فاز نبرد غیرفعال' : G.nudges <= 0 ? 'جابجایی تمام' : selectedCol == null ? 'ستون تصادفی' : `ستون ${fa(selectedCol + 1)} انتخاب شد`
+  $('nudgeBtn').disabled = !canNudge
+  $('nudgeBtn').dataset.state = nudging ? 'busy' : !inPlan ? 'phase' : G.nudges <= 0 ? 'empty' : 'available'
+  const nudgeTargetLabel = nudging ? `ستون ${fa((nudgingCol ?? 0) + 1)} در حال جابجایی` : selectedCol == null ? 'ستون تصادفی' : `ستون ${fa(selectedCol + 1)}`
+  $('nudgeBtn').setAttribute('aria-label', `جابجایی نمادها؛ ${fa(G.nudges)} بار باقی؛ ${nudgeTargetLabel}`)
+
+  const canRisk = inPlan && !actionBusy && G.riskOpen && Boolean(G.lastGain)
+  const riskChance = Math.round(RISK_WIN_CHANCE * 100)
+  $('riskOdds').textContent = `${fa(riskChance)}٪ برد`
+  $('riskHint').textContent = canRisk ? 'برد = دوبرابر؛ باخت = صفر' : actionBusy ? 'پس از پایان حرکت' : !inPlan ? 'در این فاز غیرفعال' : 'پس از دریافت جایزه'
+  $('riskBtn').disabled = !canRisk
+  $('riskBtn').classList.toggle('is-ready', canRisk)
+  $('riskBtn').dataset.state = canRisk ? 'ready' : actionBusy ? 'busy' : !inPlan ? 'phase' : 'locked'
+  $('riskBtn').setAttribute('aria-label', canRisk ? `ریسک برای دوبرابر کردن جایزه؛ ${fa(riskChance)} درصد شانس برد، باخت جایزه را از بین می‌برد` : 'ریسک پس از دریافت جایزه‌ی اسپین فعال می‌شود')
+
+  const canReady = inPlan && !actionBusy
+  const bottom = $('bottom')
+  bottom.dataset.phase = G.phase
+  const readyBtn = $('readyBtn')
+  readyBtn.disabled = !canReady
+  readyBtn.dataset.state = canReady ? 'ready' : inPlan ? 'busy' : 'phase'
+  readyBtn.classList.toggle('is-ready', canReady)
+  readyBtn.setAttribute('aria-busy', String(actionBusy))
+  readyBtn.setAttribute('aria-label', canReady ? 'پایان چیدمان و آغاز نبرد' : spinning ? 'آغاز نبرد پس از پایان چرخش' : nudging ? 'آغاز نبرد پس از پایان جابجایی' : 'آغاز نبرد در فاز چیدمان در دسترس است')
+  $('readyTitle').textContent = canReady ? 'آماده' : actionBusy ? 'صبر کن' : 'آماده'
+  $('readyHintText').textContent = canReady ? 'آغاز نبرد' : spinning ? 'چرخش باید تمام شود' : nudging ? 'جابجایی باید تمام شود' : 'در دسترس نیست'
+
+  const reels = $('reels')
+  if (reels) {
+    reels.setAttribute('aria-busy', String(actionBusy))
+    for (const cell of reels.querySelectorAll('.cell')) cell.disabled = !inPlan || actionBusy
+    if (selectedCol == null) reels.removeAttribute('data-selected-col')
+    else reels.dataset.selectedCol = selectedCol
+    const frame = reels.closest('.reelFrame')
+    frame?.classList.toggle('is-spinning', spinning)
+    frame?.classList.toggle('is-nudging', nudging)
+  }
+  renderReelSelection()
+  const bench = $('bench')
+  for (const card of bench.querySelectorAll('[data-bench]')) {
+    const selected = Number(card.dataset.bench) === G.selected
+    card.disabled = !inPlan
+    card.setAttribute('aria-pressed', String(selected))
+  }
+
   const hero = HERO[G.playerHero]
   $('pAva').innerHTML = portrait(G.playerHero, 34)
   $('eAva').innerHTML = portrait(G.enemyHero, 34)
   $('pName').textContent = hero.name
+  const spellPhaseAllowed = inPlan || G.phase === 'resolve'
   for (const k of Object.keys(G.spells)) {
     const el = document.querySelector(`[data-spell="${k}"]`)
-    if (el) {
-      el.classList.toggle('off', G.spells[k] <= 0)
-      el.disabled = G.spells[k] <= 0
-    }
+    if (!el) continue
+    const charges = Math.max(0, G.spells[k] || 0)
+    const active = spellPhaseAllowed && !actionBusy && charges > 0
+    const spellState = charges <= 0 ? 'spent' : actionBusy ? 'busy' : spellPhaseAllowed ? 'ready' : 'locked'
+    const label = SPELL_LABELS[k] || k
+    const stateCopy = charges <= 0 ? 'مصرف شده' : actionBusy ? 'پس از پایان حرکت' : spellPhaseAllowed ? `${fa(charges)} بار باقی` : 'در این فاز غیرفعال'
+    el.disabled = !active
+    el.dataset.state = spellState
+    el.dataset.charges = String(charges)
+    el.classList.toggle('off', charges <= 0)
+    el.setAttribute('aria-label', `طلسم ${label}؛ ${stateCopy}`)
+    el.title = `طلسم ${label} — ${stateCopy}`
+    const charge = el.querySelector('.spellCharge')
+    if (charge) charge.textContent = fa(charges)
   }
   const timer = $('timerLabel')
   if (timer) timer.textContent = fa(Math.max(0, Math.ceil(G.phase === 'plan' ? G.timer : G.combatTime || 0))) + ' ثانیه'
+  syncBoardGrid()
 }
 
 let bannerTimer = null
@@ -1530,6 +2412,7 @@ const setPhaseTag = (t) => { $('phaseTag').textContent = t }
 
 function renderBench() {
   const el = $('bench')
+  const focusIndex = document.activeElement?.closest('#bench [data-bench]')?.dataset.bench
   const count = $('benchCount')
   if (count) count.textContent = fa(G.bench.length)
   if (!G.bench.length) {
@@ -1539,43 +2422,107 @@ function renderBench() {
   el.innerHTML = G.bench.map((b, i) => {
     const u = UNIT[b.type]
     const icon = Object.values(SYMBOLS).find((s) => s.unit === b.type && s.kind === 'unit')
-    return `<div class="chipCard ${G.selected === i ? 'sel' : ''}" data-bench="${i}">
-      ${b.star > 1 ? `<span class="st" title="رتبه ${fa(b.star)}">${fa(b.star)}</span>` : ''}
-      ${icon ? iconSvg(icon.icon) : ''}
-      <span style="font-size:8px;line-height:1;opacity:.85">${u.name}</span>
-    </div>`
+    const selected = G.selected === i
+    const arrival = b.summonAt && performance.now() - b.summonAt < 1500 ? ' summon-arrival' : ''
+    const rank = Math.max(1, b.star || 1)
+    return `<button class="chipCard ${selected ? 'sel' : ''}${arrival}" type="button" data-bench="${i}" aria-pressed="${selected}" aria-label="${u.name}، رتبه ${fa(rank)}${selected ? '، انتخاب‌شده' : ''}" ${G.phase !== 'plan' ? 'disabled' : ''}>
+      ${rank > 1 ? `<span class="st" aria-hidden="true">${fa(rank)}</span>` : ''}
+      ${icon ? `<span class="chipIcon" aria-hidden="true">${iconSvg(icon.icon)}</span>` : ''}
+      <span class="chipName">${u.name}</span>
+    </button>`
   }).join('')
   el.scrollLeft = 0
+  if (focusIndex != null) {
+    const focusTarget = el.querySelector(`[data-bench="${focusIndex}"]`)
+    if (focusTarget && !focusTarget.disabled) focusTarget.focus({ preventScroll: true })
+  }
 }
 
 /* =========================================================
    SPIN & REWARDS
    ========================================================= */
+const spinSymbolKeys = Object.keys(SYMBOLS)
+const spinReduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+
+function animateReels(finalGrid) {
+  const reels = $('reels')
+  const columns = [...reels.querySelectorAll('.reelColumn')]
+  const displayGrid = grid.slice()
+  if (spinReduceMotion?.matches) {
+    renderReels(new Set(), new Set(), finalGrid)
+    return new Promise((resolve) => setTimeout(resolve, 90))
+  }
+
+  const stopAt = [620, 820, 1030]
+  const start = performance.now()
+  const lastStep = [start, start, start]
+  const stopped = new Set()
+  for (const column of columns) {
+    column.classList.remove('is-stopped')
+    column.classList.add('is-rolling')
+  }
+
+  return new Promise((resolve) => {
+    const tick = (now) => {
+      let changed = false
+      const elapsed = now - start
+      columns.forEach((column, col) => {
+        if (elapsed >= stopAt[col]) {
+          if (!stopped.has(col)) {
+            for (let row = 0; row < 3; row++) displayGrid[col * 3 + row] = finalGrid[col * 3 + row]
+            stopped.add(col)
+            column.classList.remove('is-rolling')
+            column.classList.add('is-stopped')
+            changed = true
+          }
+        } else if (now - lastStep[col] >= 52 + col * 7) {
+          for (let row = 0; row < 3; row++) {
+            displayGrid[col * 3 + row] = spinSymbolKeys[Math.floor(Math.random() * spinSymbolKeys.length)]
+          }
+          lastStep[col] = now
+          changed = true
+        }
+      })
+      if (changed) renderReels(new Set(), new Set(), displayGrid)
+      if (elapsed < stopAt[2] + 150) requestAnimationFrame(tick)
+      else resolve()
+    }
+    requestAnimationFrame(tick)
+  })
+}
+
 function doSpin() {
-  if (G.phase !== 'plan' || spinning) return
-  if (G.spins <= 0 && G.coins < 40) { banner('اسپین تمام شد', '۴۰ سکه لازم است', 1100); return }
+  if (G.phase !== 'plan' || spinning || nudging) return false
+  if (G.spins <= 0 && G.coins < SPIN_COST) {
+    banner('اسپین تمام شد', `${fa(SPIN_COST)} سکه لازم است`, 1100)
+    updateHUD()
+    return false
+  }
   if (G.spins > 0) G.spins--
-  else { G.coins -= 40; }
+  else G.coins -= SPIN_COST
   spinning = true
   G.riskOpen = false
   G.lastGain = null
   paidWin = new Set()
   sfx.spin()
+  const reels = $('reels')
+  reels.classList.add('spinning')
+  for (const column of reels.querySelectorAll('.reelColumn')) {
+    column.classList.remove('is-stopped')
+  }
+  renderWinLines([])
   updateHUD()
-  $('reels').classList.add('spinning')
   const final = genGrid()
-  let ticks = 0
-  const iv = setInterval(() => {
-    for (let i = 0; i < 9; i++) grid[i] = Object.keys(SYMBOLS)[Math.floor(Math.random() * Object.keys(SYMBOLS).length)]
-    renderReels()
-    if (++ticks >= 10) {
-      clearInterval(iv)
-      grid = final
-      spinning = false
-      $('reels').classList.remove('spinning')
-      settle()
+  animateReels(final).then(() => {
+    grid = final
+    spinning = false
+    reels.classList.remove('spinning')
+    for (const column of reels.querySelectorAll('.reelColumn')) {
+      column.classList.remove('is-rolling', 'is-stopped')
     }
-  }, 55)
+    settle()
+  })
+  return true
 }
 
 function snapshotSpinState() {
@@ -1591,7 +2538,7 @@ function applySpinReward(reward, multiplier = 1) {
   if (reward.kind === 'unit') {
     let added = false
     for (let i = 0; i < multiplier && G.bench.length < MAX_BENCH; i++) {
-      G.bench.push({ type: reward.unitType, star: reward.star })
+      G.bench.push({ type: reward.unitType, star: reward.star, summonAt: performance.now() })
       added = true
     }
     return added
@@ -1605,6 +2552,7 @@ function applySpinReward(reward, multiplier = 1) {
 function settle() {
   const { wins, pairs, winCells, scatter } = evalGrid(grid)
   renderReels(winCells)
+  renderWinLines(wins)
   const snapshot = snapshotSpinState()
   const rewards = []
   const unitCount = {}
@@ -1658,32 +2606,42 @@ function settle() {
 }
 
 function nudge() {
-  if (G.phase !== 'plan' || G.nudges <= 0 || spinning) return
+  if (G.phase !== 'plan' || G.nudges <= 0 || spinning || nudging) return false
   G.riskOpen = false
   G.lastGain = null
+  renderWinLines([])
   const col = selectedCol == null ? Math.floor(Math.random() * 3) : selectedCol
   const a = grid[col * 3], b = grid[col * 3 + 1], c = grid[col * 3 + 2]
   grid[col * 3] = c; grid[col * 3 + 1] = a; grid[col * 3 + 2] = b
   G.nudges--
   selectedCol = null
-  document.querySelectorAll('.cell').forEach((el) => el.classList.remove('chosen'))
+  nudging = true
+  nudgingCol = col
+  const reels = $('reels')
+  reels.classList.add('nudging')
+  reels.querySelectorAll(`.cell[data-col="${col}"]`).forEach((el) => el.classList.add('nudged'))
   renderReels()
   sfx.land()
+  updateHUD()
   setTimeout(() => {
+    reels.classList.remove('nudging')
+    reels.querySelectorAll('.cell.nudged').forEach((el) => el.classList.remove('nudged'))
+    nudging = false
+    nudgingCol = null
     const { winCells } = evalGrid(grid)
     renderReels(winCells)
     settle()
-  }, 200)
-  updateHUD()
+  }, 260)
+  return true
 }
 
 function risk() {
-  if (!G.riskOpen || spinning) return
+  if (G.phase !== 'plan' || !G.riskOpen || !G.lastGain || spinning || nudging) return false
   G.riskOpen = false
   const pending = G.lastGain
   G.lastGain = null
-  if (!pending) { updateHUD(); return }
-  const won = Math.random() < 0.55
+  if (!pending) { updateHUD(); return false }
+  const won = Math.random() < RISK_WIN_CHANCE
   if (won) {
     for (const reward of pending.rewards) applySpinReward(reward)
     banner('RISK برنده!', 'جایزه دو برابر شد', 1400)
@@ -1697,37 +2655,94 @@ function risk() {
     beep(150, 0.25, 'sawtooth', 0.05)
   }
   renderBench(); updateHUD()
+  return won
 }
 
 /* =========================================================
    PLACEMENT
    ========================================================= */
 function selectBench(i) {
+  if (G.phase !== 'plan' || !G.bench[i]) return false
   G.selected = G.selected === i ? -1 : i
+  const selected = G.selected >= 0 ? G.bench[G.selected] : null
   renderBench()
+  syncBoardGrid()
+  announceBoard(selected
+    ? `${UNIT[selected.type]?.name || 'سرباز'} انتخاب شد؛ خانهٔ فیروزه‌ای را برای چیدن انتخاب کن`
+    : 'انتخاب سرباز لغو شد؛ سرباز چیده‌شده را می‌توانی به صف برگردانی')
+  return true
 }
 
 function placeAt(c, l) {
-  if (G.phase !== 'plan') return
-  const occupied = G.placed.find((p) => p.team === 0 && p.c === c && p.l === l)
+  if (G.phase !== 'plan') {
+    announceBoard('چیدمان فقط در فاز چیدمان در دسترس است')
+    return false
+  }
+  const occupied = placedAt(0, c, l)
   if (G.selected < 0) {
     if (occupied && occupied.type !== 'hero') {
-      const u = units.find((x) => x.team === 0 && x.cell.c === c && x.cell.l === l && !x.isHero)
-      if (u) { removeUnit(u); G.placed = G.placed.filter((p) => p !== occupied); G.bench.push({ type: occupied.type, star: occupied.star }); renderBench(); sfx.land() }
+      const unit = units.find((candidate) => candidate.team === 0 && candidate.cell.c === c && candidate.cell.l === l && !candidate.isHero)
+      if (unit) {
+        removeUnit(unit)
+        G.placed = G.placed.filter((item) => item !== occupied)
+        G.bench.push({ type: occupied.type, star: occupied.star })
+        renderBench()
+        sfx.land()
+        syncBoardGrid()
+        announceBoard(`${placedName(occupied)} به صف نیروها برگشت`)
+        return true
+      }
     }
-    return
+    announceBoard(occupied?.type === 'hero'
+      ? 'قهرمان روی این خانه ثابت است؛ یک سرباز از صف انتخاب کن'
+      : occupied
+        ? 'این سرباز در صف واحدها پیدا نشد'
+        : 'ابتدا یک سرباز را از صف نیروها انتخاب کن')
+    return false
   }
-  if (occupied) return
-  const item = G.bench.splice(G.selected, 1)[0]
+  if (occupied) {
+    announceBoard(`این خانه با ${placedName(occupied)} اشغال شده؛ یکی از خانه‌های خالی فیروزه‌ای را انتخاب کن`)
+    return false
+  }
+  const selectedIndex = G.selected
+  const item = G.bench.splice(selectedIndex, 1)[0]
+  if (!item) {
+    G.selected = -1
+    syncBoardGrid()
+    return false
+  }
   G.selected = -1
   G.placed.push({ team: 0, c, l, type: item.type, star: item.star })
-  spawnUnit(0, item.type, c, l, item.star)
-  ring(new THREE.Vector3(cellX(0, c), 0, laneZ(l)), 0x63e6be)
-  renderBench(); sfx.land()
+  const unit = spawnUnit(0, item.type, c, l, item.star)
+  startUnitSummon(unit, { duration: 0.68 })
+  renderBench()
+  sfx.land()
+  syncBoardGrid()
+  announceBoard(`${UNIT[item.type]?.name || 'سرباز'} در ${`ستون ${fa(c + 1)}، ردیف ${fa(l + 1)}`} چیده شد`)
+  return true
+}
+
+function disposeUnitResources(unit) {
+  const geometries = new Set()
+  const materials = new Set()
+  unit.mesh.traverse((object) => {
+    if (object.userData.ownedGeometry && object.geometry) geometries.add(object.geometry)
+    if (object.material) {
+      const list = Array.isArray(object.material) ? object.material : [object.material]
+      for (const material of list) if (material.userData?.ownedMaterial) materials.add(material)
+    }
+  })
+  for (const geometry of geometries) geometry.dispose()
+  for (const material of materials) material.dispose()
 }
 
 function removeUnit(u) {
+  if (u.summon) {
+    disposeSummonEffect(u.summon)
+    u.summon = null
+  }
   scene.remove(u.mesh)
+  disposeUnitResources(u)
   if (u === lobbyShowcaseUnit) lobbyShowcaseUnit = null
   u.pendingAttack = null
   for (let i = attackEffects.length - 1; i >= 0; i--) {
@@ -1745,10 +2760,11 @@ function removeUnit(u) {
    SPELLS
    ========================================================= */
 function castSpell(kind) {
-  if (G.spells[kind] <= 0) return
-  if (G.phase !== 'plan' && G.phase !== 'resolve') return
-  G.spells[kind] = 0
+  if (!Object.hasOwn(G.spells, kind) || G.spells[kind] <= 0) return false
+  if ((G.phase !== 'plan' && G.phase !== 'resolve') || spinning || nudging) return false
+  G.spells[kind]--
   if (kind === 'heal') {
+    pulsePlanTargets(0, 0x63e6be)
     for (const u of units) if (u.team === 0 && u.alive) {
       const amt = Math.round(u.maxHp * 0.35)
       u.hp = Math.min(u.maxHp, u.hp + amt)
@@ -1757,13 +2773,20 @@ function castSpell(kind) {
     }
     banner('درمان', 'سربازها جان گرفتند', 1100)
   } else if (kind === 'thunder') {
+    pulsePlanTargets(1, 0x8bd8ff)
     addShake(0.3, 0.45); sfx.boom()
     for (const u of units) if (u.team === 1 && u.alive) {
+      ring(u.mesh.position, 0x8bd8ff)
       damageUnit(u, 26, null); burst(u.mesh.position, 0x74c0fc, 8, 3)
     }
     banner('صاعقه', 'به همه‌ی دشمنان ۲۶ آسیب', 1100)
   } else if (kind === 'freeze') {
-    for (const u of units) if (u.team === 1 && u.alive) { u.slowT = 6; popText(u.mesh.position, 'کند', '#74c0fc', 0.8) }
+    pulsePlanTargets(1, 0x84c9ff)
+    for (const u of units) if (u.team === 1 && u.alive) {
+      u.slowT = 6
+      popText(u.mesh.position, 'کند', '#74c0fc', 0.8)
+      ring(u.mesh.position, 0x84c9ff)
+    }
     banner('انجماد', 'دشمنان کند شدند', 1100)
   }
   sfx.spell()
@@ -1782,6 +2805,7 @@ function castSpell(kind) {
     }
   }
   sfx.land(); updateHUD()
+  return true
 }
 
 /* =========================================================
@@ -1829,6 +2853,7 @@ function startPlanning() {
   G.phase = 'plan'
   G.timer = PLAN_TIME
   G.spins = 4 + (G.extraSpin ? 1 : 0); G.nudges = 2
+  spinning = false; nudging = false; nudgingCol = null; selectedCol = null
   G.bench = []; G.selected = -1; G.riskOpen = false; G.lastGain = null
   G.placed = G.placed.filter((p) => p.team === 1)
   for (const u of [...units]) if (u.team === 0) removeUnit(u)
@@ -1838,7 +2863,8 @@ function startPlanning() {
   buildReelDOM()
   renderBench()
   G.placed.push({ team: 0, c: 2, l: 2, type: 'hero', star: 1 })
-  spawnUnit(0, 'hero', 2, 2, 1, true, G.playerHero)
+  const playerHero = spawnUnit(0, 'hero', 2, 2, 1, true, G.playerHero)
+  startUnitSummon(playerHero, { duration: 0.92 })
   botPlan()
   updateHUD(); renderBench()
   $('readyBtn').classList.remove('hide')
@@ -1882,17 +2908,24 @@ function autoPlaceBench() {
     if (!G.placed.some((p) => p.team === 0 && p.c === c && p.l === l)) free.push({ c, l })
   }
   free.sort((a, b) => (b.c - a.c) + rand(-1, 1))
+  let arrival = 0
   while (G.bench.length && free.length) {
     const cell = free.pop()
     const item = G.bench.shift()
     G.placed.push({ team: 0, c: cell.c, l: cell.l, type: item.type, star: item.star })
-    spawnUnit(0, item.type, cell.c, cell.l, item.star)
+    const unit = spawnUnit(0, item.type, cell.c, cell.l, item.star)
+    startUnitSummon(unit, { delay: arrival * 0.06, duration: 0.74 })
+    arrival++
   }
   G.bench = []; G.selected = -1
 }
 
 function ready() {
   if (G.phase !== 'plan') return
+  if (spinning || nudging) {
+    banner('لحظه‌ای صبر کن', spinning ? 'چرخش هنوز تمام نشده' : 'جابجایی در حال انجام است', 900)
+    return
+  }
   autoPlaceBench()
   renderBench()
   G.phase = 'resolve'
@@ -1900,8 +2933,12 @@ function ready() {
   $('readyBtn').classList.add('hide')
   $('bottom').classList.add('dim')
   setPhaseTag('نبرد!')
+  let enemyArrival = 0
   for (const u of units) {
-    if (u.team === 1) u.mesh.visible = true
+    if (u.team === 1) {
+      startUnitSummon(u, { delay: enemyArrival * 0.075, duration: 0.72 })
+      enemyArrival++
+    }
     u.buff = u.team === 0 ? G.dmgBuff : G.eDmgBuff
   }
   banner('نبرد!', 'راند ' + fa(G.round), 1100)
@@ -1913,8 +2950,13 @@ function ready() {
 
 function endRound() {
   G.phase = 'roundEnd'
-  if (G.pCrystal <= 0 || G.eCrystal <= 0 || G.round >= G.rounds) { finishMatch(); return }
+  if (G.pCrystal <= 0 || G.eCrystal <= 0 || G.round >= G.rounds) {
+    updateHUD()
+    finishMatch()
+    return
+  }
   G.round++
+  updateHUD()
   showUpgrades()
 }
 
@@ -1932,7 +2974,7 @@ function showUpgrades() {
   const cards = [...MID_UPGRADES].sort(() => Math.random() - 0.5).slice(0, 3)
   $('upSub').textContent = 'راند ' + fa(G.round) + ' — یک کارت انتخاب کن'
   $('upCards').innerHTML = cards.map((c, i) =>
-    `<div class="upCard" data-up="${i}"><div class="ic2">${uiIcon(c.icon)}</div><b>${c.name}</b><span>${c.desc}</span></div>`).join('')
+    `<button class="upCard" type="button" data-up="${i}"><span class="ic2" aria-hidden="true">${uiIcon(c.icon)}</span><b>${c.name}</b><span>${c.desc}</span></button>`).join('')
   $('upCards').querySelectorAll('.upCard').forEach((el) => {
     el.onclick = () => {
       cards[Number(el.dataset.up)].apply()
@@ -2088,7 +3130,7 @@ function simulate(dt) {
 
 function stepSim(h) {
   for (const u of units) {
-    if (!u.alive) continue
+    if (!u.alive || u.summon) continue
     u.atkTimer = Math.max(0, u.atkTimer - h)
     if (u.slowT > 0) u.slowT -= h
     if (u.flash > 0) u.flash -= h
@@ -2184,6 +3226,7 @@ function updateUnitAnimation(unit, dt, time) {
 }
 
 function updateEffects(dt) {
+  updateSummonEffects(dt)
   // floaters
   for (let i = floaters.length - 1; i >= 0; i--) {
     const f = floaters[i]
@@ -2250,6 +3293,26 @@ function animateFlames(dt) {
     }
     if (o.userData && o.userData.spin) o.rotation.y += dt * o.userData.spin
   })
+  for (const unit of units) {
+    const fx = unit.blazeFx
+    if (!fx) continue
+    for (const mote of fx.motes) {
+      const seed = mote.userData.seed
+      const band = mote.userData.band
+      const orbit = t * (0.7 + band * 0.11) + seed
+      const radius = fx.height * (0.28 + band * 0.065)
+      mote.position.set(
+        Math.cos(orbit) * radius,
+        fx.height * (0.34 + band * 0.14) + Math.sin(t * 1.8 + seed) * 0.035,
+        Math.sin(orbit) * fx.height * 0.22 + 0.06
+      )
+      mote.rotation.set(t * 1.4 + seed, t * 1.8 + seed, t * 0.9 + seed)
+      const pulse = 0.74 + Math.sin(t * 3 + seed) * 0.2
+      mote.scale.setScalar(pulse)
+      mote.material.opacity = 0.7 + Math.sin(t * 2.7 + seed) * 0.18
+    }
+    fx.light.intensity = 0.38 + Math.sin(t * 2.1 + (unit.mesh.userData.phase || 0)) * 0.12
+  }
   for (const c of crystals) {
     if (!c) continue
     c.userData.gem.rotation.y += dt * 0.7
@@ -2262,6 +3325,7 @@ function animateFlames(dt) {
    META SCREENS
    ========================================================= */
 function renderHome() {
+  const focusKey = captureControlFocus('#homeScreen', ['hero'])
   $('heroStrip').innerHTML = Object.entries(HERO).map(([id, h]) => `
     <button class="hCard ${SAVE.heroId === id ? 'sel' : ''}" data-hero="${id}" type="button" aria-pressed="${SAVE.heroId === id}" aria-label="انتخاب ${h.name}">
       <span class="av" aria-hidden="true">${portrait(id, 42)}</span>
@@ -2289,6 +3353,7 @@ function renderHome() {
       sfx.click()
     }
   })
+  restoreControlFocus('#homeScreen', focusKey)
 }
 
 function requestCoinPurchase(packId) {
@@ -2563,9 +3628,10 @@ function confirmHeroPreview() {
 }
 
 function renderUpgrade() {
+  const focusKey = captureControlFocus('#upgScreen', ['uphero', 'up'])
   $('upCoins').textContent = fa(SAVE.coins)
   $('upgHeroPick').innerHTML = Object.entries(HERO).map(([id, h]) =>
-    `<button class="opt ${SAVE.heroId === id ? 'sel' : ''}" data-uphero="${id}"><span class="optPortrait">${portrait(id, 24)}</span>${h.name}</button>`).join('')
+    `<button class="opt ${SAVE.heroId === id ? 'sel' : ''}" type="button" data-uphero="${id}" aria-pressed="${SAVE.heroId === id}"><span class="optPortrait" aria-hidden="true">${portrait(id, 24)}</span>${h.name}</button>`).join('')
   $('upgHeroPick').querySelectorAll('[data-uphero]').forEach((el) => {
     el.onclick = () => { SAVE.heroId = el.dataset.uphero; saveGame(); renderUpgrade() }
   })
@@ -2595,22 +3661,24 @@ function renderUpgrade() {
       saveGame(); sfx.coin(); renderUpgrade(); renderHome()
     }
   })
+  restoreControlFocus('#upgScreen', focusKey)
 }
 
 function renderCustom() {
+  const focusKey = captureControlFocus('#customScreen', ['custhero', 'body', 'hair', 'acc'])
   $('custHeroPick').innerHTML = Object.entries(HERO).map(([id, h]) =>
-    `<button class="opt ${SAVE.heroId === id ? 'sel' : ''}" data-custhero="${id}"><span class="optPortrait">${portrait(id, 24)}</span>${h.name}</button>`).join('')
+    `<button class="opt ${SAVE.heroId === id ? 'sel' : ''}" type="button" data-custhero="${id}" aria-pressed="${SAVE.heroId === id}"><span class="optPortrait" aria-hidden="true">${portrait(id, 24)}</span>${h.name}</button>`).join('')
   $('custHeroPick').querySelectorAll('[data-custhero]').forEach((el) => {
     el.onclick = () => { SAVE.heroId = el.dataset.custhero; saveGame(); renderCustom(); renderHome() }
   })
   const skin = SAVE.heroes[SAVE.heroId].skin
   const hex = (n) => '#' + n.toString(16).padStart(6, '0')
-  $('swBody').innerHTML = BODY_COLORS.map((c) =>
-    `<button class="sw ${skin.body === c ? 'sel' : ''}" style="background:${hex(c)}" data-body="${c}"></button>`).join('')
-  $('swHair').innerHTML = HAIR_COLORS.map((c) =>
-    `<button class="sw ${skin.hair === c ? 'sel' : ''}" style="background:${hex(c)}" data-hair="${c}"></button>`).join('')
+  $('swBody').innerHTML = BODY_COLORS.map((c, i) =>
+    `<button class="sw ${skin.body === c ? 'sel' : ''}" type="button" style="background:${hex(c)}" data-body="${c}" aria-label="رنگ بدن ${fa(i + 1)} از ${fa(BODY_COLORS.length)}، ${hex(c)}" aria-pressed="${skin.body === c}"></button>`).join('')
+  $('swHair').innerHTML = HAIR_COLORS.map((c, i) =>
+    `<button class="sw ${skin.hair === c ? 'sel' : ''}" type="button" style="background:${hex(c)}" data-hair="${c}" aria-label="رنگ مو ${fa(i + 1)} از ${fa(HAIR_COLORS.length)}، ${hex(c)}" aria-pressed="${skin.hair === c}"></button>`).join('')
   $('swAcc').innerHTML = ACCESSORIES.map((a) =>
-    `<button class="opt accessoryOpt ${skin.acc === a.key ? 'sel' : ''}" type="button" data-acc="${a.key}" aria-label="${a.label}" title="${a.label}">${uiIcon(a.icon, 'accessoryGlyph')}<span>${a.label}</span></button>`).join('')
+    `<button class="opt accessoryOpt ${skin.acc === a.key ? 'sel' : ''}" type="button" data-acc="${a.key}" aria-label="${a.label}" aria-pressed="${skin.acc === a.key}" title="${a.label}">${uiIcon(a.icon, 'accessoryGlyph')}<span>${a.label}</span></button>`).join('')
   $('swBody').querySelectorAll('[data-body]').forEach((el) => {
     el.onclick = () => { skin.body = Number(el.dataset.body); saveGame(); renderCustom() }
   })
@@ -2620,6 +3688,7 @@ function renderCustom() {
   $('swAcc').querySelectorAll('[data-acc]').forEach((el) => {
     el.onclick = () => { skin.acc = el.dataset.acc; saveGame(); renderCustom() }
   })
+  restoreControlFocus('#customScreen', focusKey)
 }
 
 /* =========================================================
@@ -2628,6 +3697,25 @@ function renderCustom() {
 const ray = new THREE.Raycaster()
 const ndc = new THREE.Vector2()
 const canvas = renderer.domElement
+
+canvas.addEventListener('pointermove', (e) => {
+  if (G.phase !== 'plan') {
+    if (hoveredBoardCell) { hoveredBoardCell = null; syncBoardCellVisuals() }
+    return
+  }
+  const rect = canvas.getBoundingClientRect()
+  ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1
+  ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1
+  ray.setFromCamera(ndc, camera)
+  const hit = ray.intersectObjects(cellMeshes, false).find((intersection) => intersection.object.userData.cell.team === 0)
+  const cell = hit ? { ...hit.object.userData.cell } : null
+  if (cell?.team === hoveredBoardCell?.team && cell?.c === hoveredBoardCell?.c && cell?.l === hoveredBoardCell?.l) return
+  hoveredBoardCell = cell
+  syncBoardCellVisuals()
+})
+canvas.addEventListener('pointerleave', () => {
+  if (hoveredBoardCell) { hoveredBoardCell = null; syncBoardCellVisuals() }
+})
 
 canvas.addEventListener('pointerdown', (e) => {
   if (G.phase !== 'plan') return
@@ -2648,17 +3736,23 @@ $('bench').addEventListener('click', (e) => {
 })
 $('reels').addEventListener('click', (e) => {
   const cell = e.target.closest('.cell')
-  if (!cell || spinning) return
+  if (!cell || G.phase !== 'plan' || spinning || nudging) return
   selectedCol = selectedCol === Number(cell.dataset.col) ? null : Number(cell.dataset.col)
-  document.querySelectorAll('.cell').forEach((el) => el.classList.toggle('chosen', Number(el.dataset.col) === selectedCol))
+  updateHUD()
 })
-$('spinBtn').onclick = doSpin
-$('lever').onclick = () => {
-  const lv = $('lever')
-  lv.classList.add('pull')
-  setTimeout(() => lv.classList.remove('pull'), 260)
-  doSpin()
+let leverResetTimer = null
+function pullLever() {
+  if (!doSpin()) return false
+  const lever = $('lever')
+  clearTimeout(leverResetTimer)
+  lever.classList.remove('pull')
+  void lever.offsetHeight
+  lever.classList.add('pull')
+  leverResetTimer = setTimeout(() => lever.classList.remove('pull'), 280)
+  return true
 }
+$('spinBtn').onclick = pullLever
+$('lever').onclick = pullLever
 $('nudgeBtn').onclick = nudge
 $('riskBtn').onclick = risk
 $('readyBtn').onclick = ready
@@ -2741,15 +3835,29 @@ function resetToMenu() {
 
 addEventListener('keydown', (e) => {
   const target = e.target
+  if (e.key === 'Tab' && activeScreen) {
+    const focusables = screenFocusables(activeScreen)
+    if (focusables.length) {
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      const outside = !activeScreen.contains(document.activeElement)
+      if ((e.shiftKey && (outside || document.activeElement === first)) || (!e.shiftKey && (outside || document.activeElement === last))) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first).focus({ preventScroll: true })
+        return
+      }
+    }
+  }
   if (e.code === 'Escape') {
-    const openScreen = [...document.querySelectorAll('.screen.on')].find((screen) => screen.id !== 'homeScreen')
+    const openScreen = activeScreen?.id === 'homeScreen' ? null : activeScreen
     if (openScreen?.id === 'heroScreen') restoreHeroPreview()
-    if (openScreen) openScreen.classList.remove('on')
+    if (openScreen && !['upScreen', 'resultScreen'].includes(openScreen.id)) openScreen.classList.remove('on')
     return
   }
   if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return
+  if (target instanceof HTMLElement && target.closest('button,a,[role="button"],[role="link"]')) return
   if (G.phase === 'menu' || document.querySelector('.screen.on:not(#homeScreen)')) return
-  if (e.code === 'Space') { e.preventDefault(); doSpin() }
+  if (e.code === 'Space') { e.preventDefault(); pullLever() }
   if (e.code === 'Enter') ready()
   if (e.code === 'KeyN') nudge()
   if (e.code === 'KeyR') risk()
@@ -2774,6 +3882,7 @@ addEventListener('orientationchange', () => setTimeout(onResize, 250))
    BOOT
    ========================================================= */
 buildArena()
+buildBoardGrid()
 crystals[0] = buildCrystal(0)
 crystals[1] = buildCrystal(1)
 enterLobbyScene()
@@ -2813,6 +3922,7 @@ function animate() {
   updateCamera(dt)
   updateBars()
   updateEffects(dt)
+  updateBoardIndicators(dt)
   animateFlames(dt)
   renderer.render(scene, camera)
 }
@@ -2843,6 +3953,23 @@ window.__game = {
   modelStatus: (key) => ({ loaded: !!MODELS[key], animations: MODELS[key]?.animations?.length || 0 }),
   animationAudit,
   attackVfxCount: () => attackEffects.length,
+  summonVfxCount: () => summonEffects.length,
+  boardHover: () => hoveredBoardCell,
+  boardMarkers: () => [...boardCellVisuals].map(([key, visual]) => ({ key, mode: visual.mode })),
+  projectBoardCell: (team, c, l) => {
+    const point = new THREE.Vector3(cellX(team, c), 0.17, laneZ(l)).project(camera)
+    const rect = canvas.getBoundingClientRect()
+    return { x: rect.left + (point.x * 0.5 + 0.5) * rect.width, y: rect.top + (-point.y * 0.5 + 0.5) * rect.height }
+  },
+  boardRaycastAt: (x, y) => {
+    const rect = canvas.getBoundingClientRect()
+    ndc.x = ((x - rect.left) / rect.width) * 2 - 1
+    ndc.y = -((y - rect.top) / rect.height) * 2 + 1
+    ray.setFromCamera(ndc, camera)
+    return ray.intersectObjects(cellMeshes, false).slice(0, 4).map((hit) => hit.object.userData.cell)
+  },
+  activeSummons: () => units.filter((unit) => unit.summon).length,
+  summonStates: () => summonEffects.map(({ unit, wait, elapsed, duration, active }) => ({ team: unit.team, type: unit.type, heroKey: unit.isHero ? unit.heroKey : null, wait, elapsed, duration, active })),
   modelBounds: (heroKey) => {
     const u = units.find((x) => x.isHero && x.heroKey === heroKey && x.anim)
     if (!u) return null
@@ -2856,6 +3983,7 @@ window.__game = {
     attackStyle: u.attackStyle, animState: u.animState, attackSerial: u.attackSerial,
     attackProgress: u.atkAnimT > 0 ? +(1 - u.atkAnimT / u.atkAnimDuration).toFixed(2) : null,
     attackQueued: !!u.pendingAttack, hitProgress: u.hitT > 0 ? +(1 - u.hitT / u.hitDuration).toFixed(2) : null,
+    summoning: !!u.summon, blazeAura: !!u.blazeFx,
     deathProgress: !u.alive ? +(u.deathT / u.deathDuration).toFixed(2) : null,
     x: +u.mesh.position.x.toFixed(2), z: +u.mesh.position.z.toFixed(2), hp: Math.round(u.hp), al: u.alive, vis: u.mesh.visible, ln: u.cell && u.cell.l
   })),

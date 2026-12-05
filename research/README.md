@@ -21,8 +21,8 @@
 | `09-tech-and-liveops.md` | فنی، netcode، live-ops و analytics | وضعیت prototype واقعی ثبت شد؛ server, telemetry, targets, cadence, revenue و timeline `TBD` |
 | `10-abilities.md` | قابلیت‌ها | فهرست جداگانهٔ ۴۸ ایدهٔ تاریخی و اجرا‌نشده (نه draft ۴۰تایی DESIGN.md)؛ cost/cooldown/percentage فرضی و balance policy `TBD` |
 | `11-competitors.md` | کالبدشکافی Slotbound و ترجمه به محصول | مرجع اصلی و قواعد اقتباس؛ comparatorها فقط برای زیرسیستم‌های مشخص مرور شده‌اند |
-| `12-slotbound-evidence.md` | شواهد Slotbound، odds، UI و patch notes | پروندهٔ منبع‌دار؛ صفحهٔ Demo مرور شده ولی executable هنوز اجرا نشده |
-| `SOURCES.md` | منابع شماره‌دار | ۲۰۷ ردیف؛ S201–S224 شامل ۲۴ ردیف است؛ در ثبت audit مورخ ۲۰۲۶-۱۲-۰۱ فقط S220 به‌عنوان واکشی مستقیم ثبت است و بقیه به دورهای قبلی ارجاع دارند؛ ۵۰۰ منبع مستقل محقق نیست |
+| `12-slotbound-evidence.md` | شواهد Slotbound، odds، UI و patch notes | پروندهٔ منبع‌دار؛ صفحهٔ Demo مرور شده ولی executable هنوز اجرا نشده؛ مقایسهٔ محلی کنسول ۳×۳ و QA رابط در ۲۰۲۶-۱۲-۰۱ ثبت شد |
+| `SOURCES.md` | منابع شماره‌دار | ۲۰۸ ردیف؛ S201–S225 شامل ۲۵ ردیف است؛ در ثبت audit مورخ ۲۰۲۶-۱۲-۰۱، S220 و S225 مستقیماً واکشی شدند و بقیه به ثبت‌های قبلی ارجاع دارند؛ ۵۰۰ منبع مستقل محقق نیست |
 
 **نکتهٔ صداقت پژوهش:** ردیف‌های کاتالوگی با منبع مستقلِ fetch/اعتبارسنجی‌شده یکی نیستند. صفحات رسمی Slotbound، Demo، achievements و patchها مرور شده‌اند `[S11–S15][S201–S208]`؛ GameMeca و تصاویر شاهد مستقل/دیداری محدودند `[S12][C3]`. صفحهٔ Demo مرور شده اما فایل اجرایی تعاملی capture نشده؛ وزن‌ها، قیمت‌ها و timingهای ناشناخته `TBD` هستند. «Level 3» در این مخزن روش کاری داخلی (منبع + teardown + آزمون محلی) است، نه گواهی استاندارد؛ اعتبارسنجی محصول با بازیکنان زنده هنوز انجام نشده است. Build/headless smoke test فقط راستی‌آزمایی فنی است، نه playtest یا cohort.
 
