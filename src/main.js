@@ -16,7 +16,8 @@ import { OnlineClient } from './online-client.js'
 const $ = (id) => document.getElementById(id)
 const SCREEN_FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])'
 const screenReturnFocus = new WeakMap()
-const topActiveScreen = (screens = [...document.querySelectorAll('.screen')]) => screens.reduce((top, screen) => {
+const screenContainers = () => [...document.querySelectorAll('.screen'), ...document.querySelectorAll('#rotate')]
+const topActiveScreen = (screens = screenContainers()) => screens.reduce((top, screen) => {
   if (!screen.classList.contains('on')) return top
   const zIndex = Number.parseInt(getComputedStyle(screen).zIndex, 10) || 0
   return !top || zIndex >= top.zIndex ? { element: screen, zIndex } : top
@@ -41,7 +42,8 @@ const restoreControlFocus = (container, key) => {
 let activeScreen = topActiveScreen()
 function syncScreenInert() {
   const screens = [...document.querySelectorAll('.screen')]
-  const nextScreen = topActiveScreen(screens)
+  const rotate = $('rotate')
+  const nextScreen = topActiveScreen([...screens, ...(rotate ? [rotate] : [])])
   const previousScreen = activeScreen
   const changing = nextScreen !== previousScreen
   const returnTarget = changing && previousScreen ? screenReturnFocus.get(previousScreen) : null
@@ -50,6 +52,7 @@ function syncScreenInert() {
     screenReturnFocus.set(nextScreen, currentFocus)
   }
   for (const screen of screens) screen.inert = screen !== nextScreen
+  if (rotate) rotate.inert = Boolean(nextScreen && rotate !== nextScreen)
   const battle = $('battle')
   if (battle) battle.inert = Boolean(nextScreen)
   for (const trigger of document.querySelectorAll('[aria-controls]')) {
@@ -69,7 +72,7 @@ function syncScreenInert() {
   }
 }
 const screenInertObserver = new MutationObserver(syncScreenInert)
-for (const screen of document.querySelectorAll('.screen')) {
+for (const screen of screenContainers()) {
   screenInertObserver.observe(screen, { attributes: true, attributeFilter: ['class'] })
 }
 syncScreenInert()
@@ -3425,7 +3428,7 @@ function renderStore() {
       <div class="packTotal">${fa(total)} سکه در مجموع</div>
       <div class="packBonus">${pack.bonus ? `+ ${fa(pack.bonus)} سکهٔ هدیه` : 'بستهٔ پایه'}</div>
       <div class="packPrice">قیمت پس از اتصال درگاه</div>
-      <button class="buyPackBtn" type="button" data-buy-pack="${pack.id}">خرید سکه</button>
+      <button class="buyPackBtn" type="button" data-buy-pack="${pack.id}" aria-label="خرید سکه، ${pack.title}، مجموع ${fa(total)} سکه">خرید سکه</button>
     </article>`
   }).join('')
   $('storePacks').querySelectorAll('[data-buy-pack]').forEach((button) => {
@@ -3683,10 +3686,11 @@ function renderUpgrade() {
     const lvl = up[t.key]
     const cost = upCost(lvl)
     const maxed = lvl >= UPGRADE_MAX
+    const buttonLabel = maxed ? `حداکثر ${t.name}` : `ارتقا ${t.name}، هزینه ${fa(cost)} سکه`
     return `<div class="track">
       <div class="tt"><span class="trackName">${uiIcon(t.icon)} ${t.name} <small style="color:#c6b3ea">Lv ${fa(lvl)}</small></span><span style="color:#c6b3ea;font-size:11px">${t.per}</span></div>
       <div class="pips">${Array.from({ length: UPGRADE_MAX }, (_, i) => `<div class="pip ${i < lvl ? 'on' : ''}"></div>`).join('')}</div>
-      <button class="upBtn" ${maxed || SAVE.coins < cost ? 'disabled' : ''} data-up="${t.key}">
+      <button class="upBtn" aria-label="${buttonLabel}" ${maxed || SAVE.coins < cost ? 'disabled' : ''} data-up="${t.key}">
         ${maxed ? 'حداکثر' : `ارتقا · ${uiIcon('coin')} ${fa(cost)}`}</button>
     </div>`
   }).join('')
@@ -3891,7 +3895,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape') {
     const openScreen = activeScreen?.id === 'homeScreen' ? null : activeScreen
     if (openScreen?.id === 'heroScreen') restoreHeroPreview()
-    if (openScreen && !['upScreen', 'resultScreen'].includes(openScreen.id)) openScreen.classList.remove('on')
+    if (openScreen && !['upScreen', 'resultScreen', 'rotate'].includes(openScreen.id)) openScreen.classList.remove('on')
     return
   }
   if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return
