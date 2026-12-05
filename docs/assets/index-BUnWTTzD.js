@@ -4262,7 +4262,7 @@ void main() {
     </div>`).join(``)}function $_(){let e=Z_.trim().toLocaleLowerCase(),t=Object.keys(fm).filter(t=>{let n=fm[t],r=pm[t],i=X_===`all`||r.filter===X_,a=`${n.name} ${n.desc} ${r.role} ${r.focus}`.toLocaleLowerCase();return i&&(!e||a.includes(e))});X(`heroVisibleCount`).textContent=Z(String(t.length).padStart(2,`0`)),X(`heroRosterCount`).textContent=Z(String(Object.keys(fm).length).padStart(2,`0`)),X(`heroList`).innerHTML=t.length?t.map(e=>{let t=fm[e],n=pm[e],r=Am(e),i=Y_===e,a=Q.heroId===e;return`<button class="heroRosterCard ${i?`isPreview`:``} ${a?`isActive`:``}" type="button"
       data-pickhero="${e}" aria-pressed="${i}" style="--hero-accent:${n.accent}">
       <span class="heroCardMeta"><span class="heroCardRole"><i>${hm(n.icon)}</i>${n.role}</span><span class="heroCardActive">${a?`فعال`:``}</span></span>
-      <span class="heroCardPortrait"><span class="heroCardPortraitHalo"></span><span class="heroCardPortraitFace">${Cm(e,112)}</span><i class="heroCardCorner heroCardCornerTl"></i><i class="heroCardCorner heroCardCornerBr"></i></span>
+      <span class="heroCardPortrait" aria-hidden="true"><span class="heroCardPortraitHalo"></span><span class="heroCardPortraitFace">${Cm(e,112)}</span><i class="heroCardCorner heroCardCornerTl"></i><i class="heroCardCorner heroCardCornerBr"></i></span>
       <span class="heroCardInfo"><span class="heroCardName">${t.name}</span><span class="heroCardDesc">${t.desc}</span></span>
       <span class="heroCardStatline"><span>${hm(`heart`)} ${Z(r.hp)}</span><i></i><span>${hm(`sword`)} ${Z(r.dmg)}</span></span>
       <span class="heroCardSelectMark" aria-hidden="true">${hm(`check`)}</span>

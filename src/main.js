@@ -3612,7 +3612,7 @@ function renderHeroGrid() {
     return `<button class="heroRosterCard ${preview ? 'isPreview' : ''} ${active ? 'isActive' : ''}" type="button"
       data-pickhero="${id}" aria-pressed="${preview}" style="--hero-accent:${profile.accent}">
       <span class="heroCardMeta"><span class="heroCardRole"><i>${uiIcon(profile.icon)}</i>${profile.role}</span><span class="heroCardActive">${active ? 'فعال' : ''}</span></span>
-      <span class="heroCardPortrait"><span class="heroCardPortraitHalo"></span><span class="heroCardPortraitFace">${portrait(id, 112)}</span><i class="heroCardCorner heroCardCornerTl"></i><i class="heroCardCorner heroCardCornerBr"></i></span>
+      <span class="heroCardPortrait" aria-hidden="true"><span class="heroCardPortraitHalo"></span><span class="heroCardPortraitFace">${portrait(id, 112)}</span><i class="heroCardCorner heroCardCornerTl"></i><i class="heroCardCorner heroCardCornerBr"></i></span>
       <span class="heroCardInfo"><span class="heroCardName">${hero.name}</span><span class="heroCardDesc">${hero.desc}</span></span>
       <span class="heroCardStatline"><span>${uiIcon('heart')} ${fa(stats.hp)}</span><i></i><span>${uiIcon('sword')} ${fa(stats.dmg)}</span></span>
       <span class="heroCardSelectMark" aria-hidden="true">${uiIcon('check')}</span>

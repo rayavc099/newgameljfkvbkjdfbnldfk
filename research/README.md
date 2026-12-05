@@ -22,7 +22,7 @@
 | `10-abilities.md` | قابلیت‌ها | فهرست جداگانهٔ ۴۸ ایدهٔ تاریخی و اجرا‌نشده (نه draft ۴۰تایی DESIGN.md)؛ cost/cooldown/percentage فرضی و balance policy `TBD` |
 | `11-competitors.md` | کالبدشکافی Slotbound و ترجمه به محصول | مرجع اصلی و قواعد اقتباس؛ comparatorها فقط برای زیرسیستم‌های مشخص مرور شده‌اند |
 | `12-slotbound-evidence.md` | شواهد Slotbound، odds، UI و patch notes | پروندهٔ منبع‌دار؛ صفحهٔ Demo مرور شده ولی executable هنوز اجرا نشده؛ مقایسهٔ محلی کنسول ۳×۳ و QA رابط در ۲۰۲۶-۱۲-۰۱ ثبت شد |
-| `13-hero-roster-evidence.md` | شواهد طراحی و QA فهرست قهرمانان | baseline/final و مقایسهٔ محدود تصویری ثبت شد؛ portraitهای SVG اصیل؛ QA هدلس desktop، mobile، landscape و فیلتر/جست‌وجو؛ تست device/user انجام نشده |
+| `13-hero-roster-evidence.md` | شواهد طراحی و QA فهرست قهرمانان | baseline/final و مقایسهٔ محدود تصویری؛ QA هدلس desktop، mobile، landscape، فیلتر/جست‌وجو و مسیر keyboard dialog؛ Chrome AX tree نقص نام accessible ناشی از SVG تزئینی را آشکار کرد و `aria-hidden` اصلاح شد؛ screen reader، device و user test انجام نشده‌اند |
 | `14-battlefield-evidence.md` | شواهد طراحی و QA میدان نبرد | منابع auto-battler و grid تاکتیکی با baseline خود بازی مقایسه شدند؛ برچسب فاز به تایمر اضافه شد؛ QA placement/نبرد در desktop، landscape و touch emulation، و مسیر صفحه‌کلید Tab/جهت‌ها/Enter/Space/Escape با focus و live announcement ثبت شد؛ screenshotها در Git هستند؛ دستگاه فیزیکی، screen reader و playtest انسانی انجام نشده‌اند |
 | `SOURCES.md` | منابع شماره‌دار | ۲۱۳ ردیف؛ S201–S230 شامل ۳۰ ردیف است؛ S220، S225–S226 و S228–S230 در audit مورخ ۲۰۲۶-۱۲-۰۱ مستقیماً واکشی شدند؛ S227 فقط تصویر جست‌وجو شد و پست با 403 واکشی نشد؛ ۵۰۰ منبع مستقل محقق نیست |
 
