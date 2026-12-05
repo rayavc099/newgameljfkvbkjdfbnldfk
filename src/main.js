@@ -2328,6 +2328,14 @@ function updateHUD() {
   $('pCry').textContent = fa(Math.round(pPct)) + '٪'
   $('eCry').textContent = fa(Math.round(ePct)) + '٪'
   $('roundChip').textContent = fa(G.round) + '/' + fa(G.rounds)
+  const timerWrap = $('timerWrap')
+  const phaseLabel = G.phase === 'plan' ? 'چیدمان' : G.phase === 'resolve' ? 'نبرد' : G.phase === 'roundEnd' ? 'ارتقا' : 'زمان'
+  const timerPhase = $('timerPhase')
+  if (timerPhase) timerPhase.textContent = phaseLabel
+  if (timerWrap) {
+    timerWrap.dataset.phase = G.phase
+    timerWrap.setAttribute('aria-label', G.phase === 'plan' ? 'زمان باقی‌مانده برای چیدمان' : G.phase === 'resolve' ? 'زمان باقی‌ماندهٔ نبرد' : G.phase === 'roundEnd' ? 'مرحلهٔ ارتقا' : 'زمان باقی‌مانده')
+  }
   const pt = $('phaseTag')
   if (pt) pt.textContent = G.phase === 'plan' ? 'چیدمان' : G.phase === 'resolve' ? 'نبرد…' : G.phase === 'roundEnd' ? 'ارتقا' : ''
   const cc = $('coinsChip'); if (cc) cc.textContent = fa(G.coins)
