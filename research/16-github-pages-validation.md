@@ -1,0 +1,39 @@
+# ۱۶. شواهد استقرار و مسیر GitHub Pages
+
+> بازبینی: ۲۰۲۶-۱۲-۰۱ · دامنه: پیکربندی Pages، انتشار آخرین build تأییدشده و اجرای build زیر مسیر واقعی پروژه · روش: GitHub Pages/Deployments API به‌علاوهٔ هدلس روی نسخهٔ static buildشده؛ دریافت مستقیم دامنهٔ `github.io` از محیط این نشست ممکن نبود.
+
+## پیکربندی و وضعیت انتشار در زمان ممیزی
+
+GitHub Pages API برای مخزن `rayavc099/newgameljfkvbkjdfbnldfk` این وضعیت را برگرداند:
+
+| کلید | نتیجه |
+|---|---|
+| URL عمومی | `https://rayavc099.github.io/newgameljfkvbkjdfbnldfk/` |
+| وضعیت Pages | `built` |
+| منبع | شاخهٔ `arena/6e8c0003-newgameljfkvbkjdfbnldfk`، پوشهٔ `/docs` |
+| دسترسی / HTTPS | `public=true`، `https_enforced=true` |
+| deployment بررسی‌شده | شناسهٔ `8316914479`، `state=success`، URL محیط همان Pages |
+| commitِ آن deployment | `e12928a6f46ce5906ae8be8b3eadfdbfd71f8edb` |
+| workflow | اجرای `47577754825` روی همان SHA؛ `build`, `report-build-status` و `deploy` هر سه موفق |
+
+این بررسی metadata و وضعیت استقرار را از API رسمی GitHub خواند؛ `state=success` تأیید می‌کند job انتشار موفق بوده است، اما به‌تنهایی دریافت محتوای زنده از مرورگر بیرون از sandbox نیست.
+
+## آزمون path زیر نام پروژه
+
+در `vite.config.js` مقدار `base: './'` است، بنابراین HTML از URL نسبی `./assets/...` برای JavaScript/CSS استفاده می‌کند و مدل‌ها با مسیر نسبی `./models/...` لود می‌شوند. برای آزمودن همان قرارداد path که GitHub Pages به کار می‌برد، خروجی ساخته‌شدهٔ `docs/` با static HTTP harness روی مسیر زیر سرو شد:
+
+`http://127.0.0.1:5194/newgameljfkvbkjdfbnldfk/`
+
+Headless Chromium `158.0.8127.0` / SwiftShader و Puppeteer Core `24.43.1` در viewport `1280×720` اجرا شدند. مشاهده‌ها:
+
+- برنامه در `/newgameljfkvbkjdfbnldfk/` بالا آمد؛ `<canvas>` حاضر بود و فونت self-hosted Vazirmatn بار شد.
+- هر ۱۰ مدل قابل‌استفادهٔ بازی (`blaze`, `knight`, `barbarian`, `mage`, `rogue`, `hooded` و چهار skeleton) به وضعیت loaded رسیدند؛ دارایی‌های مدل و dungeon از `docs/models/` زیر همان prefix درخواست شدند.
+- ۴۱ درخواست HTTP(S) از ۴۰ مسیر یکتا ثبت شد؛ هرکدام روی همان origin و زیر `/newgameljfkvbkjdfbnldfk/` بود. هیچ درخواست HTTP بیرونی انجام نشد. ۲۳ URL با scheme `blob:` خروجی محلی GLTFLoader برای دادهٔ تعبیه‌شده‌اند و درخواست شبکهٔ جداگانه نیستند.
+- فروشگاه در همان path باز شد؛ AX name دکمهٔ صندوق جنگی «خرید سکه، صندوق جنگی، مجموع ۹۵۰ سکه» بود؛ `aria-modal=true`, inert لابی و `aria-expanded=true` مشاهده شدند. Escape، dialog را بست و focus به trigger بازگشت.
+- HTTP 4xx/5xx، فایل گمشده، `requestfailed`، console error و page error ثبت نشد.
+
+## مرز اطمینان
+
+محدودیت outbound این sandbox میزبان `github.io` را در allowlist ندارد؛ بنابراین URL عمومی Pages مستقیماً از این نشست fetch یا با Chromium باز نشد. آزمون path روی خود artifact نهایی و در prefix متناظر انجام شد و GitHub Pages API/latest deployment، public بودن، HTTPS و موفقیت انتشار را تأیید کردند. این شواهد نشان می‌دهند تنظیم base و فایل‌های لازم برای subpath درست‌اند، اما جای smoke نهایی از شبکهٔ عمومی/دستگاه کاربر را نمی‌گیرند. همچنین job مربوط به GitHub Pages، build/deploy artifact را می‌سنجد؛ آزمون تعاملی Puppeteer در workflow نیست.
+
+نتیجه و روش محلی در ردیف `[M15]` فایل `SOURCES.md` ثبت شده‌اند. هیچ تغییر path در برنامه لازم نشد؛ build فعلی از قبل از `base: './'` استفاده می‌کند.
