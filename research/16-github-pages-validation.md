@@ -43,7 +43,13 @@ Guard اکنون:
 - وجود ۱۰ مسیر `MODEL_FILES`، ۱۴ مدل dungeon در `PROP_FILES` و ۹ فایل صوتی یکتا در `docs/` را از روی فهرست‌های source بررسی می‌کند.
 - کنترل‌های قبلی فونت self-hosted، license، هفت texture اصلی UI، `.nojekyll` و نبود Google Fonts را حفظ می‌کند.
 
-پس از اضافه‌شدن این guard، اجرای محلی `npm run build` موفق شد و پیام تأیید را چاپ کرد. اجرای CI این guard به‌صورت GitHub Check روی PR گزارش می‌شود؛ وضعیت deploy Pages جداگانه در deployment check ثبت می‌شود. این تست بدون dependency مرورگر اجرا می‌شود و مکمل آزمون هدلس subpath است؛ جانشین browser-test، اتصال واقعی public site یا device-test نیست.
+پس از اضافه‌شدن این guard، اجرای محلی `npm run build` موفق شد و پیام تأیید را چاپ کرد. این تست بدون dependency مرورگر اجرا می‌شود و مکمل آزمون هدلس subpath است؛ جانشین browser-test، اتصال واقعی public site یا device-test نیست.
+
+## نتیجهٔ CI و انتشار commit اعتبارسنجی
+
+Commit `91ad44750964ed1e70645b9b0dd3fa49a3a70787` با workflow و به‌روزرسانی گزارش‌ها روی شاخهٔ کاری push شد. GitHub Check برای رویداد PR با run شمارهٔ `47706637712` و اجرای push با run شمارهٔ `47706633368` هر دو موفق شدند؛ job «Rebuild and verify docs/» گام‌های `npm ci`، `npm run build`، تطبیق `docs/` tracked و بررسی فایل‌های تولیدی untracked را با موفقیت گذراند.
+
+انتشار Pages به‌صورت مستقل در run `47706632202` انجام شد و jobهای `build`، `deploy` و `report-build-status` همگی موفق بودند. GitHub deployment شمارهٔ `8333262071` برای همان SHA (`91ad44750964ed1e70645b9b0dd3fa49a3a70787`) به `https://rayavc099.github.io/newgameljfkvbkjdfbnldfk/` با `state=success` رسید. Pages API وضعیت `built`، منبع شاخهٔ کاری `/docs`، `public=true` و HTTPS اجباری را گزارش کرد. PR شمارهٔ ۱ باز ماند. هشدار deprecation مربوط به Node.js 20 در actionها annotation غیرمسدودکننده بود و runها را ناموفق نکرد.
 
 ## مرز اطمینان
 
