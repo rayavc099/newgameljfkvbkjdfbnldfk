@@ -3214,3 +3214,248 @@ button { font-family: inherit; }
   #homeSide.lobbyDock .navIcon { width:25px; height:25px; padding:5px; }
   #homeSide.lobbyDock .navCopy b { font-size:8px; }
 }
+
+/* Animated cartoon arcade cabinet: enamel shell, brass hardware, glass and chasing bulbs. */
+#cab {
+  border:2px solid #d7a04b;
+  border-radius:28px 9px 30px 12px;
+  background:
+    radial-gradient(ellipse at 50% 27%,#f8c85b1c,#0000 34%),
+    linear-gradient(90deg,#f0c46c 0 2px,#612d3a 2px 7px,#261629 7px calc(100% - 7px),#733744 calc(100% - 7px) calc(100% - 2px),#f0c46c calc(100% - 2px)),
+    linear-gradient(160deg,#422237 0%,#21192c 42%,#101824 100%);
+  box-shadow:0 28px 70px #000b,inset 0 2px #fff4,inset 0 0 0 5px #ffd8780d,inset 0 -18px 30px #0005,8px 0 0 #070910,0 0 26px #ffb5410b;
+  transform-style:preserve-3d;
+}
+#cab:after {
+  inset:6px;
+  border-color:#f8d99150;
+  border-radius:21px 4px 23px 7px;
+  box-shadow:inset 0 0 0 1px #ffffff08,0 0 0 1px #321c2b;
+}
+#cab .cabTop {
+  min-height:55px;
+  padding:5px 4px 11px;
+  border-color:#ffdc8f62;
+  background:linear-gradient(105deg,#fff2,#ffffff04 42%,#ffcf6320);
+  box-shadow:inset 0 1px #fff3,0 5px 10px #0003;
+}
+#cab .cabTop .gem {
+  border-radius:12px 4px 12px 4px;
+  animation:gemPurr 3.8s ease-in-out infinite;
+}
+#cab .cabTitle { text-shadow:0 1px #6c452a,0 0 12px #ffd46b85; }
+#cab .cabStatus { box-shadow:inset 0 1px #ffffff19,0 0 12px #41d6b530; }
+#cab .cabIntro {
+  margin:0;
+  padding:7px 8px 6px;
+  align-items:center;
+  border:1px solid #e8c56c57;
+  border-radius:8px 3px 10px 3px;
+  border-left:3px solid #f2c25d;
+  background:linear-gradient(105deg,#ffcf691b,#301c2d 56%,#101925);
+  box-shadow:inset 0 1px #fff2,0 5px 9px #0003;
+}
+#cab .cabIntro b { text-shadow:0 1px #000; }
+#cab .cabHint { color:#eed9a7; }
+#cab .reelFrame {
+  isolation:isolate;
+  border:2px solid #e0b75d;
+  border-radius:18px 5px 20px 6px;
+  padding:12px;
+  background:
+    linear-gradient(115deg,#ffffff13 0 12%,transparent 23% 74%,#f5bb4520 87%,transparent),
+    linear-gradient(150deg,#453044 0%,#1a1b2b 38%,#0a111a 100%);
+  box-shadow:inset 0 2px #fff5,inset 0 -10px 22px #000a,inset 0 0 0 5px #f4c96b11,0 12px 22px #0008,0 0 18px #ffc45620;
+}
+#cab .reelFrame:before {
+  border:2px solid #ffe6a4a6;
+  border-radius:12px 3px 14px 4px;
+  inset:5px;
+  box-shadow:0 0 0 1px #5a382b,inset 0 0 0 1px #ffffff20;
+}
+#cab .reelColumn {
+  border:1px solid #dec2767a;
+  border-radius:10px 3px 11px 4px;
+  background:linear-gradient(180deg,#211c2d,#0c111a 48%,#302435);
+  box-shadow:inset 0 1px #fff2,inset 0 -8px 15px #000b,0 4px 6px #0008;
+}
+#cab .reelColumn:after {
+  content:"";
+  z-index:0;
+  position:absolute;
+  top:3px;
+  right:3px;
+  bottom:3px;
+  width:3px;
+  border-radius:5px;
+  background:linear-gradient(180deg,#fff5,#f1c96b50 18% 82%,#fff2);
+  opacity:.5;
+  pointer-events:none;
+}
+#cab #reels .cell {
+  border:1px solid color-mix(in srgb,var(--symbol-color,#ffd36c) 52%,#70583b);
+  border-radius:8px 3px 9px 4px;
+  background:linear-gradient(155deg,#fff8e8 0%,#e9d3aa 46%,#ae865c 100%);
+  box-shadow:inset 0 2px #fff,inset 0 -5px #51392158,0 3px #483324,0 5px 7px #0008;
+  transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .16s,box-shadow .16s;
+}
+#cab #reels .cell:active:not(:disabled) { transform:translateY(2px) scale(.98); }
+#cab #reels .cell svg { filter:drop-shadow(0 2px 1px #2c1a2199); }
+#cab #reels .cell.win {
+  border-color:#fff2b2;
+  background:linear-gradient(145deg,#fff8cf,#ffc95c 58%,#e97642);
+  box-shadow:inset 0 2px #fff9d9,0 3px #8d4d2b,0 0 0 2px #fff1a966,0 0 26px #ffb844d9;
+  animation:slotWin 420ms ease-in-out infinite alternate,slotWinBounce 680ms cubic-bezier(.2,.75,.3,1) both;
+}
+#cab .glass {
+  display:block;
+  z-index:3;
+  position:absolute;
+  inset:11px;
+  overflow:hidden;
+  border-radius:11px 3px 12px 4px;
+  pointer-events:none;
+  background:linear-gradient(180deg,#fff1 0%,transparent 15% 79%,#05080e12 100%);
+}
+#cab .glass:before {
+  content:"";
+  position:absolute;
+  inset:-25% auto -25% -62%;
+  width:35%;
+  background:linear-gradient(90deg,transparent,#fff2 48%,transparent);
+  transform:skewX(-18deg);
+  animation:slotGlassSweep 7.2s ease-in-out infinite;
+}
+#cab .glass:after {
+  content:"";
+  position:absolute;
+  top:0;
+  left:4%;
+  width:39%;
+  height:29%;
+  border-radius:0 0 100% 15%;
+  background:linear-gradient(145deg,#fff2,transparent 73%);
+  opacity:.6;
+}
+.machineLamps {
+  z-index:5;
+  position:absolute;
+  inset:3px 17px auto;
+  height:7px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  pointer-events:none;
+}
+.machineLamps i {
+  width:clamp(4px,.48vw,7px);
+  height:clamp(4px,.48vw,7px);
+  flex:0 0 auto;
+  border:1px solid #fff0b5;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,#fffbd5,#ffcf59 58%,#c75a37);
+  box-shadow:0 0 4px #ffca63,0 0 9px #ff9d4266,inset 0 1px #fff;
+  animation:machineBulb 1.85s ease-in-out infinite;
+}
+.machineLamps i:nth-child(3n+1) { animation-delay:-.22s; }
+.machineLamps i:nth-child(3n+2) { animation-delay:-.82s; }
+.machineLamps i:nth-child(3n) { animation-delay:-1.42s; }
+#cab .cabFoot:after {
+  content:"";
+  width:30px;
+  height:7px;
+  flex:0 0 auto;
+  border:1px solid #dec27b66;
+  border-radius:5px;
+  background:linear-gradient(180deg,#05080d,#20212a 55%,#090b11);
+  box-shadow:inset 0 1px #fff3,0 1px 4px #0008;
+}
+#cab .cabFoot kbd { margin-inline-start:auto; }
+#cab .cabFoot:before {
+  content:"";
+  width:4px;
+  height:4px;
+  position:absolute;
+  inset-inline-end:48px;
+  border-radius:50%;
+  background:#ffcf63;
+  box-shadow:0 0 6px #ffb63d;
+}
+#lever:not(:disabled):not(.pull) .knob { animation:leverWiggle 3.4s ease-in-out infinite; }
+#lever.pull .knob { animation:none; }
+#spinBtn {
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 7px #693f2d,0 13px 24px #e5a64742,inset 0 2px #fff8df,inset 0 -5px #9b502d33;
+}
+#spinBtn:after {
+  content:"";
+  position:absolute;
+  inset:-60% auto -60% -38%;
+  width:23%;
+  transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,#fff8,transparent);
+  animation:buttonShine 4.2s ease-in-out infinite;
+  pointer-events:none;
+}
+#cab.machine-spinning .reelFrame { animation:reelFrameRattle 105ms linear infinite; }
+#cab.machine-spinning .machineLamps i { animation-duration:.34s; filter:brightness(1.35); }
+#cab.machine-spinning .cabTop .gem { animation-duration:.42s; }
+#cab.machine-nudging .reelFrame { animation:reelFrameNudge 220ms ease-in-out infinite; }
+#cab.machine-nudging .machineLamps i { background:radial-gradient(circle at 35% 30%,#ebfffa,#49e7d2 60%,#147b88); box-shadow:0 0 10px #49e7d2; }
+#cab.machine-win .reelFrame,
+#cab.machine-risk-win .reelFrame {
+  border-color:#fff0a0;
+  box-shadow:inset 0 2px #fff9,inset 0 -10px 22px #0008,0 0 0 3px #ffc75455,0 0 38px #ffb640a8;
+  animation:jackpotCabinetGlow .46s ease-in-out 3;
+}
+#cab.machine-jackpot .reelFrame {
+  border-color:#fff7bd;
+  box-shadow:inset 0 2px #fff,inset 0 -10px 22px #0008,0 0 0 4px #ffd15c88,0 0 56px #ff8e3bd1;
+  animation:jackpotCabinetGlow .24s ease-in-out 8;
+}
+#cab.machine-win .machineLamps i,
+#cab.machine-jackpot .machineLamps i,
+#cab.machine-risk-win .machineLamps i { animation-duration:.24s; filter:brightness(1.45); }
+#cab.machine-miss .machineLamps i,
+#cab.machine-risk-loss .machineLamps i { filter:saturate(.48) brightness(.7); }
+#cab.machine-risk-win #riskBtn { animation:riskWinPop .48s cubic-bezier(.2,.8,.3,1.2) 2; }
+#cab.machine-risk-loss #riskBtn { animation:riskLossShake .24s ease-in-out 3; }
+@keyframes machineBulb { 0%,100% { opacity:.68; transform:scale(.84); } 52% { opacity:1; transform:scale(1.18); } }
+@keyframes gemPurr { 0%,100% { filter:brightness(1); } 50% { filter:brightness(1.12) drop-shadow(0 0 6px #ffd36c66); } }
+@keyframes leverWiggle { 0%,90%,100% { transform:translateY(0); } 94% { transform:translateY(2px); } 97% { transform:translateY(-1px); } }
+@keyframes slotGlassSweep { 0%,22% { left:-62%; opacity:0; } 34% { opacity:.9; } 62% { left:140%; opacity:.48; } 70%,100% { left:140%; opacity:0; } }
+@keyframes buttonShine { 0%,62% { left:-38%; opacity:0; } 68% { opacity:.8; } 84%,100% { left:140%; opacity:0; } }
+@keyframes reelFrameRattle { 0% { transform:translate(0,0) rotate(0); } 25% { transform:translate(1px,-1px) rotate(.16deg); } 50% { transform:translate(-1px,1px) rotate(-.16deg); } 75% { transform:translate(1px,1px) rotate(.1deg); } 100% { transform:translate(0,0) rotate(0); } }
+@keyframes reelFrameNudge { 0%,100% { transform:translateX(0); } 30% { transform:translateX(2px); } 70% { transform:translateX(-2px); } }
+@keyframes jackpotCabinetGlow { 0%,100% { filter:brightness(1); } 50% { filter:brightness(1.22) saturate(1.2); } }
+@keyframes slotWinBounce { 0% { transform:translateY(-1px) scale(.98); } 65% { transform:translateY(-3px) scale(1.035); } 100% { transform:translateY(-2px) scale(1); } }
+@keyframes riskWinPop { 0%,100% { transform:translateY(0) scale(1); } 42% { transform:translateY(-5px) scale(1.045); } }
+@keyframes riskLossShake { 0%,100% { transform:translateX(0); } 30% { transform:translateX(-3px); } 65% { transform:translateX(3px); } }
+@media (prefers-reduced-motion:reduce) {
+  .machineLamps i,#cab .glass:before,#spinBtn:after,#cab .cabTop .gem,
+  #lever:not(:disabled):not(.pull) .knob,#cab.machine-spinning .reelFrame,
+  #cab.machine-nudging .reelFrame,#cab.machine-win .reelFrame,
+  #cab.machine-jackpot .reelFrame,#cab.machine-risk-win .reelFrame,
+  #cab.machine-risk-win #riskBtn,#cab.machine-risk-loss #riskBtn {
+    animation-duration:1ms!important;
+    animation-iteration-count:1!important;
+  }
+  #cab #reels .cell.win { animation:none!important; }
+}
+
+@media (width<=940px) and (orientation:landscape) {
+  #cab .cabTop { min-height:41px; padding:4px 4px 8px; }
+}
+@media (width<=820px) and (orientation:landscape) and (height<=500px) {
+  #cab .cabTop { min-height:34px; padding:3px 4px 4px; }
+}
+@media (orientation:portrait) {
+  #cab .cabTop { min-height:42px; padding:4px 4px 7px; }
+}
+@media (orientation:portrait) and (width<=380px) {
+  #cab .cabTop { min-height:38px; padding:3px 3px 6px; }
+}
+@media (orientation:portrait) and (height<=700px) {
+  #cab .cabTop { min-height:35px; padding:3px 4px 5px; }
+}

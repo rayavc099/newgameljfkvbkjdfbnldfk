@@ -680,11 +680,53 @@ const MODEL_FILES = {
 const ENEMY_OF = { knight: 'sk_warrior', barbarian: 'sk_warrior', mage: 'sk_mage', rogue: 'sk_rogue', hooded: 'sk_minion' }
 const MODELS = {}
 const gltfLoader = new GLTFLoader()
+const HERO_SPRITE_FILES = Object.freeze({
+  blaze: './sprites/heroes/blaze.png',
+  volt: './sprites/heroes/volt.png',
+  bruno: './sprites/heroes/bruno.png'
+})
+const HERO_SPRITES = {}
+const heroSpriteLoader = new THREE.TextureLoader()
+const HERO_SPRITE_FACING = Object.freeze({ blaze: 1, volt: -1, bruno: 1 })
+const HERO_SPRITE_HEIGHT = Object.freeze({ blaze: 1.82, volt: 1.88, bruno: 1.76 })
 
 function loadModels() {
   return Promise.all(Object.entries(MODEL_FILES).map(([key, url]) => new Promise((res) => {
     gltfLoader.load(url, (g) => { MODELS[key] = g; res(key) }, undefined, () => res(null))
   })))
+}
+
+function loadHeroSprites() {
+  return Promise.all(Object.entries(HERO_SPRITE_FILES).map(([hero, url]) => new Promise((resolve) => {
+    heroSpriteLoader.load(url, (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace
+      texture.generateMipmaps = true
+      texture.minFilter = THREE.LinearMipmapLinearFilter
+      texture.magFilter = THREE.LinearFilter
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+      HERO_SPRITES[hero] = texture
+      resolve(hero)
+    }, undefined, () => resolve(null))
+  })))
+}
+
+let spriteShadowTexture = null
+function getSpriteShadowTexture() {
+  if (spriteShadowTexture) return spriteShadowTexture
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 128
+  const ctx = canvas.getContext('2d')
+  const gradient = ctx.createRadialGradient(64, 64, 6, 64, 64, 62)
+  gradient.addColorStop(0, 'rgba(6, 8, 14, 0.48)')
+  gradient.addColorStop(0.46, 'rgba(6, 8, 14, 0.24)')
+  gradient.addColorStop(1, 'rgba(6, 8, 14, 0)')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, 128, 128)
+  spriteShadowTexture = new THREE.CanvasTexture(canvas)
+  spriteShadowTexture.generateMipmaps = true
+  spriteShadowTexture.minFilter = THREE.LinearMipmapLinearFilter
+  spriteShadowTexture.magFilter = THREE.LinearFilter
+  return spriteShadowTexture
 }
 
 const TEAM_TINT = { 0: new THREE.Color(0xffffff), 1: new THREE.Color(0xff6f86) }
@@ -1280,7 +1322,32 @@ function applyUnitPose(unit, time) {
     scale *= 1 - 0.12 * fall
   }
 
-  if (root === unit.mesh) {
+  if (unit.sprite) {
+    const showcase = Boolean(unit.mesh.userData.lobbyShowcase)
+    const idleFloat = Math.sin(cycle) * (showcase ? 0.035 : 0.022)
+    root.position.copy(rest.position)
+    root.position.y += idleFloat - (deathProgress == null ? 0 : smooth(deathProgress) * 0.055)
+    root.position.z += advance
+    root.rotation.set(0, 0, rest.rotation.z + roll + twist * 0.22 + (showcase ? Math.sin(time * 0.72 + phase) * 0.035 : 0))
+    root.scale.copy(rest.scale).multiplyScalar(scale)
+    if (attackProgress != null) {
+      const windup = 1 - smooth(attackProgress / 0.27)
+      const strike = Math.sin(Math.PI * smooth((attackProgress - 0.18) / 0.56))
+      root.scale.x *= 1 + 0.12 * strike
+      root.scale.y *= 1 - 0.07 * windup + 0.09 * strike
+      root.position.y += 0.11 * strike - 0.035 * windup
+    }
+    if (deathProgress != null) {
+      const fall = smooth(deathProgress)
+      root.scale.y *= 1 - 0.24 * fall
+      root.rotation.z += (unit.hitSide || 1) * 0.42 * fall
+      root.material.opacity = 1 - fall
+    } else {
+      const flash = unit.flash > 0 ? clamp(unit.flash / 0.14, 0, 1) : 0
+      root.material.color.setRGB(1, 1 - flash * 0.16, 1 - flash * 0.3)
+      root.material.opacity = 1
+    }
+  } else if (root === unit.mesh) {
     root.rotation.x = rest.rotation.x + pitch
     root.rotation.z = rest.rotation.z + roll
     root.scale.copy(rest.scale).multiplyScalar(scale)
@@ -1634,11 +1701,42 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   let bodyColor = isHero ? skin.body : def.color
   if (!isHero && team === 1) bodyColor = new THREE.Color(def.color).lerp(new THREE.Color(0xc2255c), 0.34).getHex()
   const cfg = isHero ? (HERO_MODEL[heroKey] || HERO_MODEL.blaze) : (UNIT_MODEL[type] || UNIT_MODEL.sword)
-  const inst = instantiateModel(cfg.key, team)
+  const spriteTexture = isHero ? HERO_SPRITES[heroKey] : null
+  const inst = spriteTexture ? null : instantiateModel(cfg.key, team)
   let mesh
   let visualRoot
+  let sprite = null
   let mixer = null, anim = null
-  if (inst) {
+  if (spriteTexture) {
+    mesh = new THREE.Group()
+    mesh.userData = { phase: Math.random() * Math.PI * 2, spriteCharacter: true }
+    const spriteMaterial = new THREE.SpriteMaterial({
+      map: spriteTexture, color: 0xffffff, transparent: true, alphaTest: 0.06,
+      depthTest: true, depthWrite: false, toneMapped: false
+    })
+    spriteMaterial.userData.ownedMaterial = true
+    sprite = new THREE.Sprite(spriteMaterial)
+    sprite.center.set(0.5, 0)
+    const height = HERO_SPRITE_HEIGHT[heroKey] || 1.82
+    const aspect = spriteTexture.image.width / spriteTexture.image.height
+    const facing = (team === 0 ? 1 : -1) * (HERO_SPRITE_FACING[heroKey] || 1)
+    sprite.scale.set(height * aspect * facing, height, 1)
+    sprite.position.y = 0.035
+    sprite.renderOrder = 4
+    sprite.userData.spriteActor = true
+    mesh.add(sprite)
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.48), new THREE.MeshBasicMaterial({
+      map: getSpriteShadowTexture(), transparent: true, opacity: 0.8,
+      depthWrite: false, toneMapped: false
+    }))
+    shadow.rotation.x = -Math.PI / 2
+    shadow.position.y = 0.022
+    shadow.renderOrder = 1
+    shadow.userData.ownedGeometry = true
+    shadow.material.userData.ownedMaterial = true
+    mesh.add(shadow)
+    visualRoot = sprite
+  } else if (inst) {
     mesh = new THREE.Group()
     mesh.userData = { phase: Math.random() * Math.PI * 2 }
     const s = isHero ? (cfg.scale ?? 0.62) : (def.big ? 0.56 : 0.50)
@@ -1675,7 +1773,8 @@ function spawnUnit(team, type, c, l, star = 1, isHero = false, heroKey = 'blaze'
   }
   const unit = {
     team, type: isHero ? 'hero' : type, isHero, heroKey,
-    mesh, star, mixer, anim, cfg, modelKey: inst?.modelKey || null, visualRoot, visualRest, rig: inst?.rig || null,
+    mesh, star, mixer, anim, cfg, modelKey: sprite ? `sprite:${heroKey}` : inst?.modelKey || null,
+    visualRoot, visualRest, sprite, rig: inst?.rig || null,
     blazeFx: inst?.blazeFx || null, summon: null,
     attackStyle: cfg.style || (isHero ? heroKey : type), atkAnimDuration: cfg.duration || 0.62,
     animState: 'idle', atkAnimT: 0, attackSerial: 0, attackReleaseAt: 0, attackReleased: true, pendingAttack: null,
@@ -2592,8 +2691,20 @@ function renderBench() {
    ========================================================= */
 const spinSymbolKeys = Object.keys(SYMBOLS)
 const spinReduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+const CABINET_STATES = ['machine-spinning', 'machine-nudging', 'machine-win', 'machine-jackpot', 'machine-miss', 'machine-risk-win', 'machine-risk-loss']
+let cabinetStateTimer = null
+function setCabinetState(state, duration = 0) {
+  const cabinet = $('cab')
+  if (!cabinet) return
+  clearTimeout(cabinetStateTimer)
+  cabinet.classList.remove(...CABINET_STATES)
+  if (!state) return
+  cabinet.classList.add(state)
+  if (duration > 0) cabinetStateTimer = setTimeout(() => cabinet.classList.remove(state), duration)
+}
 
 function animateReels(finalGrid) {
+  setCabinetState('machine-spinning')
   const reels = $('reels')
   const columns = [...reels.querySelectorAll('.reelColumn')]
   const displayGrid = grid.slice()
@@ -2735,6 +2846,8 @@ function discardPendingSpinRisk() {
 
 function settle() {
   const { wins, pairs, winCells, scatter } = evalGrid(grid)
+  const cabinetWon = wins.length > 0 || pairs.length > 0 || scatter.coinBonus > 0 || scatter.jackpot
+  setCabinetState(scatter.jackpot ? 'machine-jackpot' : cabinetWon ? 'machine-win' : 'machine-miss', scatter.jackpot ? 2400 : 1850)
   renderReels(winCells)
   renderWinLines(wins)
   const snapshot = snapshotSpinState()
@@ -2815,6 +2928,7 @@ function nudge() {
   selectedCol = null
   nudging = true
   nudgingCol = col
+  setCabinetState('machine-nudging')
   const reels = $('reels')
   reels.classList.add('nudging')
   reels.querySelectorAll(`.cell[data-col="${col}"]`).forEach((el) => el.classList.add('nudged'))
@@ -2841,10 +2955,12 @@ function risk() {
   if (!pending) { updateHUD(); return false }
   const won = Math.random() < RISK_WIN_CHANCE
   if (won) {
+    setCabinetState('machine-risk-win', 1450)
     for (const reward of pending.rewards) applySpinReward(reward)
     banner('RISK برنده!', 'جایزه دو برابر شد', 1400)
     sfx.jackpot(); addShake(0.16, 0.25)
   } else {
+    setCabinetState('machine-risk-loss', 1450)
     for (const unit of [...units]) {
       if (unit.team === 0 && !pending.snapshot.units.includes(unit)) removeUnit(unit)
     }
@@ -3991,6 +4107,7 @@ $('playBtn').onclick = async () => {
     if (document.documentElement.requestFullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen()
     if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape')
   } catch (e) { /* not supported — rotate card handles it */ }
+  await heroSpritesReady
   $('homeScreen').classList.remove('on')
   checkOrientation()
   startMatch()
@@ -4155,11 +4272,14 @@ function animate() {
   renderer.render(scene, camera)
 }
 
+const heroSpritesReady = loadHeroSprites().then(() => {
+  if (G.phase === 'menu') refreshLobbyShowcase(SAVE.heroId)
+})
 renderHome()
 buildReelDOM()
 onResize()
 animate()
-Promise.all([loadModels(), loadProps()]).then(() => {
+Promise.all([loadModels(), loadProps(), heroSpritesReady]).then(() => {
   const missingClips = animationAudit()
   if (missingClips.length) console.warn('Character animation audit:', missingClips)
   decorateArena()
@@ -4179,6 +4299,7 @@ window.__game = {
   giveUnits: (n = 6) => { const t = ['sword','shield','archer','mage','bomber','prism']; for (let i = 0; i < n; i++) G.bench.push({ type: t[i % t.length], star: 1 + (i % 2) }); renderBench() },
   box: () => { const u = units.find(x => x.mixer); if (!u) return 'no model unit'; const b = new THREE.Box3().setFromObject(u.mesh); const sz = b.getSize(new THREE.Vector3()); return { size: [sz.x.toFixed(2), sz.y.toFixed(2), sz.z.toFixed(2)], minY: b.min.y.toFixed(2), pos: [u.mesh.position.x.toFixed(2), u.mesh.position.y.toFixed(2), u.mesh.position.z.toFixed(2)], visible: u.mesh.visible } },
   modelStatus: (key) => ({ loaded: !!MODELS[key], animations: MODELS[key]?.animations?.length || 0 }),
+  spriteStatus: (hero) => ({ loaded: !!HERO_SPRITES[hero], width: HERO_SPRITES[hero]?.image.width || 0, height: HERO_SPRITES[hero]?.image.height || 0 }),
   animationAudit,
   attackVfxCount: () => attackEffects.length,
   summonVfxCount: () => summonEffects.length,
@@ -4207,7 +4328,7 @@ window.__game = {
   },
   toggleAudio, unitsDump: () => units.map((u) => ({
     t: u.team, ty: u.type, heroKey: u.isHero ? u.heroKey : null,
-    modelKey: u.modelKey || u.cfg.key, modelLoaded: !!u.anim, animated: !!u.mixer, rigged: !!u.rig,
+    modelKey: u.modelKey || u.cfg.key, modelLoaded: !!u.anim, sprite: !!u.sprite, animated: !!u.mixer, rigged: !!u.rig,
     attackStyle: u.attackStyle, animState: u.animState, attackSerial: u.attackSerial,
     attackProgress: u.atkAnimT > 0 ? +(1 - u.atkAnimT / u.atkAnimDuration).toFixed(2) : null,
     attackQueued: !!u.pendingAttack, hitProgress: u.hitT > 0 ? +(1 - u.hitT / u.hitDuration).toFixed(2) : null,
