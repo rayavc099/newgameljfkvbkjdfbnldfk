@@ -32,8 +32,19 @@ Headless Chromium `158.0.8127.0` / SwiftShader و Puppeteer Core `24.43.1` در 
 - فروشگاه در همان path باز شد؛ AX name دکمهٔ صندوق جنگی «خرید سکه، صندوق جنگی، مجموع ۹۵۰ سکه» بود؛ `aria-modal=true`, inert لابی و `aria-expanded=true` مشاهده شدند. Escape، dialog را بست و focus به trigger بازگشت.
 - HTTP 4xx/5xx، فایل گمشده، `requestfailed`، console error و page error ثبت نشد.
 
+## محافظ خودکار build برای Pages
+
+برای تکرارپذیرشدن همین قرارداد در هر deploy، `tools/validate-build.js` گسترش یافت و همچنان بخشی از `npm run build` است؛ بنابراین workflow Pages هم آن را اجرا می‌کند. Guard اکنون:
+
+- `base: './'` را در `vite.config.js` الزام می‌کند؛ URLهای `src`/`href` در HTML buildشده و URLهای محلی CSS باید نسبی و موجود باشند.
+- کپی‌شدن همهٔ ۵۴ فایل `public/` به `docs/` را بررسی می‌کند.
+- وجود ۱۰ مسیر `MODEL_FILES`، ۱۴ مدل dungeon در `PROP_FILES` و ۹ فایل صوتی یکتا در `docs/` را از روی فهرست‌های source بررسی می‌کند.
+- کنترل‌های قبلی فونت self-hosted، license، هفت texture اصلی UI، `.nojekyll` و نبود Google Fonts را حفظ می‌کند.
+
+پس از اضافه‌شدن این guard، اجرای محلی `npm run build` موفق شد و همین گزارش تأیید را چاپ کرد. این تست بدون dependency مرورگر اجرا می‌شود و complement آزمون headed/هدلس subpath است؛ جانشین browser-test، اتصال واقعی public site یا device-test نیست.
+
 ## مرز اطمینان
 
 محدودیت outbound این sandbox میزبان `github.io` را در allowlist ندارد؛ بنابراین URL عمومی Pages مستقیماً از این نشست fetch یا با Chromium باز نشد. آزمون path روی خود artifact نهایی و در prefix متناظر انجام شد و GitHub Pages API/latest deployment، public بودن، HTTPS و موفقیت انتشار را تأیید کردند. این شواهد نشان می‌دهند تنظیم base و فایل‌های لازم برای subpath درست‌اند، اما جای smoke نهایی از شبکهٔ عمومی/دستگاه کاربر را نمی‌گیرند. همچنین job مربوط به GitHub Pages، build/deploy artifact را می‌سنجد؛ آزمون تعاملی Puppeteer در workflow نیست.
 
-نتیجه و روش محلی در ردیف `[M15]` فایل `SOURCES.md` ثبت شده‌اند. هیچ تغییر path در برنامه لازم نشد؛ build فعلی از قبل از `base: './'` استفاده می‌کند.
+نتیجه و روش محلی در ردیف‌های `[M15–M16]` فایل `SOURCES.md` ثبت شده‌اند. هیچ تغییر path در برنامه لازم نشد؛ build فعلی از `base: './'` استفاده می‌کند.
