@@ -463,9 +463,9 @@ h1,#logo{letter-spacing:-.5px}
     </div>
 
     <div id="bottom">
-      <section id="benchPanel" aria-label="صف نیروها">
-        <div class="benchHead"><div><b>صف نیروها</b><small>انتخاب کن و یک خانه از زمین را بزن</small></div><span id="benchCount">۰</span></div>
-        <div id="bench" role="group" aria-label="سربازهای آماده‌ی چیدن"><span class="empty">هنوز سربازی نداری — اول اسلات را بچرخان</span></div>
+      <section id="benchPanel" aria-label="ذخیرهٔ نیروها">
+        <div class="benchHead"><div><b>ذخیرهٔ نیروها</b><small>برد اسلات، نیروی تازه را مستقیم در میدان احضار می‌کند</small></div><span id="benchCount">۰</span></div>
+        <div id="bench" role="group" aria-label="نیروهای ذخیره یا بازگردانده‌شده"><span class="empty">هر خط برد، نیرو را مستقیم روی میدان احضار می‌کند</span></div>
       </section>
       <div id="actBox">
         <div class="spellGroup">
@@ -480,7 +480,7 @@ h1,#logo{letter-spacing:-.5px}
       </div>
     </div>
     <div id="boardGrid" class="srOnly" role="grid" aria-label="خانه‌های زمین بازیکن" aria-rowcount="5" aria-colcount="4" aria-describedby="boardGridInstructions"></div>
-    <p id="boardGridInstructions" class="srOnly">در فاز چیدمان، با کلیدهای جهت بین خانه‌ها حرکت کن. Enter یا Space خانه را فعال می‌کند؛ خانهٔ خالی با سرباز انتخاب‌شده چیده می‌شود و سرباز چیده‌شده به صف برمی‌گردد. Escape انتخاب صف را لغو می‌کند.</p>
+    <p id="boardGridInstructions" class="srOnly">در فاز چیدمان، با کلیدهای جهت بین خانه‌ها حرکت کن. Enter یا Space خانه را فعال می‌کند؛ پاداش نیروی اسلات فوراً روی خانهٔ خالی احضار می‌شود، سرباز ذخیره با انتخاب در میدان چیده می‌شود و سرباز چیده‌شده به ذخیره برمی‌گردد. Escape انتخاب صف را لغو می‌کند.</p>
     <div id="boardGridHint" aria-hidden="true" data-mode="inspect">
       <span class="boardHintDot"></span><span id="boardGridMode">یک سرباز از صف انتخاب کن</span>
       <span class="boardGridKeys"><kbd>← ↑ ↓ →</kbd><span>حرکت</span><kbd>Enter</kbd><span>انتخاب</span></span>
@@ -494,6 +494,13 @@ h1,#logo{letter-spacing:-.5px}
 <!-- ============ FULL-SCREEN GAME LOBBY ============ -->
 <div class="screen on" id="homeScreen">
   <div id="homeWrap">
+    <aside class="menuHeroStage" id="menuHeroStage" aria-hidden="true">
+      <span class="menuHeroPortal"></span>
+      <span class="menuHeroFloorSigil"></span>
+      <span class="menuHeroPortrait" id="menuHeroPortrait"></span>
+      <span class="menuHeroPlinth"></span>
+      <span class="menuHeroSeal"><i></i><b id="menuHeroTitle">BLAZE</b><i></i></span>
+    </aside>
     <header id="lobbyTopbar" class="lobbyTopbar" aria-label="وضعیت بازیکن">
       <div class="lobbyBrand">
         <span class="brandMark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 23 23 7l2 2L9 25H7zM8 8l16 16M6 13l7-7m6 20 7-7"/><path d="m21 5 6 6M5 21l6 6"/></svg></span>
@@ -547,7 +554,7 @@ h1,#logo{letter-spacing:-.5px}
         <span class="heroIdentityCopy"><span class="heroIdentityEyebrow">جنگجوی منتخب</span><h1 id="hpName">Blaze</h1><span id="hpDesc">دمیج بالا</span></span>
         <span class="heroIdentityMark" aria-hidden="true">01</span>
       </div>
-      <div id="tagline">اسلات را بچرخان، ارتش بساز و آرنا را فتح کن.</div>
+      <div id="tagline">اسلات را بچرخان؛ هر نیروی برنده همان لحظه وارد میدان می‌شود. ارتش بساز و آرنا را فتح کن.</div>
       <div class="rosterHeading"><div><b>انتخاب جنگجو</b><span>قهرمانت را برای نبرد بردار</span></div><span class="rosterTag">FIGHTERS <i>03</i></span></div>
       <div id="heroStrip" aria-label="انتخاب سریع قهرمان"></div>
       <div class="homeActions">
@@ -703,7 +710,7 @@ h1,#logo{letter-spacing:-.5px}
     <div class="pHead"><div class="pTitle" id="howScreenTitle">راهنمای بازی</div><button class="xBtn" type="button" data-close aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <div class="pBody howGuideList">
       <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m6-16v16M3 9h18m-18 6h18"/></svg></span><span>هر راند ۴ اسپین داری. شبکهٔ اسلات ۳×۳ با ۸ خط پرداخت است.</span></div>
-      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><path d="m5 4 15 15m-6-15 6 6m-3-4 3-3M4 20l5-5m-4-3 7 7"/></svg></span><span>سه نماد هم‌شکل در یک خط، نیرو می‌دهد؛ چند خط هم‌نوع، رتبهٔ نیروی تازه را بالاتر می‌برد. جفت‌ها سکه می‌دهند.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><path d="m5 4 15 15m-6-15 6 6m-3-4 3-3M4 20l5-5m-4-3 7 7"/></svg></span><span>سه نماد هم‌شکل در یک خط، نیرو می‌دهد؛ چند خط هم‌نوع رتبه‌اش را بالا می‌برد. نیرو همان لحظه روی خانهٔ خالی میدان احضار می‌شود؛ فقط اگر میدان پر باشد به ذخیره می‌رود. جفت‌ها سکه می‌دهند.</span></div>
       <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="14" height="18" rx="2" transform="rotate(-7 4 3)"/><path d="m14 9 2 2 2-2m-4 5h4"/></svg></span><span>جوکر جای هر نمادی را می‌گیرد. چهار جوکر در شبکه جایزهٔ ویژهٔ پریزم رتبهٔ ۳ می‌دهد.</span></div>
       <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.9-1.2-3.5-1.2-1.9 0-3.2.9-3.2 2.2s1.2 2 3.2 2.4 3.2 1.1 3.2 2.5-1.3 2.4-3.2 2.4c-1.6 0-2.9-.5-3.8-1.5M12 5.5v13"/></svg></span><span>سه یا چند سکهٔ پراکنده پاداش سکه می‌دهد؛ نماد نیرو ستاره‌ای دمیج را زیاد می‌کند و معجون اسپین می‌دهد.</span></div>
       <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 2v3m10 7h-3M12 22v-3M2 12h3"/><circle cx="12" cy="12" r="3"/></svg></span><span>ریسک پس از پاداش اسپین، با شانس ۵۵٪ آن را دوبرابر می‌کند؛ در غیر این صورت همان پاداش را از دست می‌دهی.</span></div>

@@ -197,16 +197,27 @@ export function poseBlaze(rig, motion) {
   const b = rig.bones
   for (const bone of rig.boneList) bone.rotation.set(0, 0, 0)
 
-  const cycle = motion.time * (motion.moving ? 10.5 : 1.8) + motion.phase
-  b.spine.rotation.x = Math.sin(cycle * 0.5) * (motion.moving ? 0.055 : 0.022)
-  b.chest.rotation.x = Math.sin(cycle) * (motion.moving ? 0.035 : 0.025)
-  b.head.rotation.z = Math.sin(cycle * 0.72) * 0.018
-  b.upperArmL.rotation.y = Math.sin(cycle) * (motion.moving ? 0.22 : 0.035)
-  b.upperArmR.rotation.y = -Math.sin(cycle) * (motion.moving ? 0.22 : 0.035)
-  b.thighL.rotation.x = Math.sin(cycle) * (motion.moving ? 0.34 : 0.015)
-  b.thighR.rotation.x = -Math.sin(cycle) * (motion.moving ? 0.34 : 0.015)
+  const showcase = Boolean(motion.showcase)
+  const cycle = motion.time * (motion.moving ? 10.5 : showcase ? 1.45 : 1.8) + motion.phase
+  b.spine.rotation.x = Math.sin(cycle * 0.5) * (motion.moving ? 0.055 : showcase ? 0.04 : 0.022)
+  b.chest.rotation.x = Math.sin(cycle) * (motion.moving ? 0.035 : showcase ? 0.052 : 0.025)
+  b.head.rotation.z = Math.sin(cycle * 0.72) * (showcase ? 0.038 : 0.018)
+  b.upperArmL.rotation.y = Math.sin(cycle) * (motion.moving ? 0.22 : showcase ? 0.11 : 0.035)
+  b.upperArmR.rotation.y = -Math.sin(cycle) * (motion.moving ? 0.22 : showcase ? 0.11 : 0.035)
+  b.thighL.rotation.x = Math.sin(cycle) * (motion.moving ? 0.34 : showcase ? 0.025 : 0.015)
+  b.thighR.rotation.x = -Math.sin(cycle) * (motion.moving ? 0.34 : showcase ? 0.025 : 0.015)
   b.shinL.rotation.x = Math.max(0, -Math.sin(cycle)) * (motion.moving ? 0.25 : 0)
   b.shinR.rotation.x = Math.max(0, Math.sin(cycle)) * (motion.moving ? 0.25 : 0)
+
+  if (showcase && !motion.moving) {
+    const flourish = Math.pow(Math.max(0, Math.sin(motion.time * 0.48 + motion.phase)), 10)
+    b.spine.rotation.y += Math.sin(cycle * 0.34) * 0.14
+    b.chest.rotation.y += Math.sin(cycle * 0.34) * 0.10
+    b.upperArmL.rotation.z -= 0.10 + Math.sin(cycle * 0.52) * 0.045
+    b.upperArmR.rotation.z += 0.11 - flourish * 0.72
+    b.forearmR.rotation.y -= flourish * 0.52
+    b.head.rotation.x += Math.sin(cycle * 0.68) * 0.026
+  }
 
   if (motion.attackProgress != null && motion.attackProgress >= 0) {
     const p = THREE.MathUtils.clamp(motion.attackProgress, 0, 1)

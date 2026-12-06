@@ -463,6 +463,12 @@ function buildArena() {
   const targetFillGeo = new THREE.PlaneGeometry(TILE_X * 0.66, TILE_Z * 0.62)
   const targetRingGeo = new THREE.RingGeometry(0.42, 0.48, 32)
   const targetCoreGeo = new THREE.OctahedronGeometry(0.082, 0)
+  const tileRuneGeo = new THREE.RingGeometry(0.285, 0.31, 12)
+  const tileRuneMat = zoneAccent.map((color) => new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0.34, side: THREE.DoubleSide,
+    depthWrite: false, toneMapped: false
+  }))
+  const tileCoreGeo = new THREE.OctahedronGeometry(0.043, 0)
   const targetMaterial = (opacity) => new THREE.MeshBasicMaterial({
     color: 0x57e8d3, transparent: true, opacity, side: THREE.DoubleSide,
     depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending
@@ -508,6 +514,15 @@ function buildArena() {
         face.position.set(x, 0.157, z)
         face.receiveShadow = true
         boardGroup.add(face)
+
+        // Etched faction sigils make the empty cells read as a designed battleground, not blank UI tiles.
+        const rune = new THREE.Mesh(tileRuneGeo, tileRuneMat[team])
+        rune.rotation.x = -Math.PI / 2
+        rune.position.set(x, 0.173, z)
+        boardGroup.add(rune)
+        const runeCore = new THREE.Mesh(tileCoreGeo, pipMat[team])
+        runeCore.position.set(x, 0.203, z)
+        boardGroup.add(runeCore)
 
         // Tiny paired lamps are built into the forward lip of every cell, like a live tactical console.
         for (const side of [-1, 1]) {
@@ -721,16 +736,16 @@ function recolorBlazeGeometry(geometry) {
         g = clamp(light * 0.82 + 0.045, 0, 1)
         b = clamp(light * 0.34 + 0.012, 0, 1)
       } else if (y > 0.7) {
-        // The face gets a soft ember-lit skin tone instead of the model's grey clay.
-        r = clamp(light * 1.13 + 0.025, 0, 1)
-        g = clamp(light * 0.85 + 0.015, 0, 1)
-        b = clamp(light * 0.70 + 0.01, 0, 1)
+        // Warm the sculpt's clay-grey face to a clearly readable ember-lit skin tone.
+        r = clamp(light * 1.18 + 0.045, 0, 1)
+        g = clamp(light * 0.82 + 0.02, 0, 1)
+        b = clamp(light * 0.62 + 0.015, 0, 1)
       } else {
-        // Keep cloth and boots distinct as cool, darker forged steel.
-        const armor = y < 0.2 ? 0.48 : 0.62
-        r = clamp(light * armor + 0.012, 0, 1)
-        g = clamp(light * armor * 0.98 + 0.02, 0, 1)
-        b = clamp(light * armor * 1.18 + 0.035, 0, 1)
+        // Neutral armor becomes dark volcanic iron so the orange cloth and gold regalia read as Blaze.
+        const armor = y < 0.2 ? 0.40 : 0.56
+        r = clamp(light * armor + 0.024, 0, 1)
+        g = clamp(light * armor * 0.63 + 0.016, 0, 1)
+        b = clamp(light * armor * 0.72 + 0.025, 0, 1)
       }
     } else {
       const [h, saturation, value] = toHsv(r, g, b)
@@ -817,9 +832,19 @@ function createBlazeRegalia(root, rig, team) {
   const crestSpark = ownMesh(new THREE.OctahedronGeometry(height * 0.025, 0), ember, crest)
   crestSpark.position.set(0, -height * 0.015, height * 0.071)
 
+  // Paired ember pauldrons give the generated model a readable, unmistakably fiery silhouette.
+  for (const side of [-1, 1]) {
+    const shoulder = rig?.bones[side < 0 ? 'upperArmL' : 'upperArmR'] || root
+    const plate = ownMesh(new THREE.SphereGeometry(height * 0.105, 10, 8), gold, shoulder)
+    plate.position.set(side * height * 0.04, rig ? -height * 0.02 : height * 0.72, rig ? height * 0.07 : height * 0.13)
+    plate.scale.set(1.24, 0.72, 0.82)
+    const flame = ownMesh(new THREE.ConeGeometry(height * 0.043, height * 0.16, 5), ember, shoulder)
+    flame.position.set(side * height * 0.06, rig ? height * 0.075 : height * 0.84, rig ? height * 0.10 : height * 0.14)
+    flame.rotation.z = side * -0.25
+  }
 
   const motes = new THREE.Group()
-  const moteGeometry = new THREE.TetrahedronGeometry(height * 0.034, 0)
+  const moteGeometry = new THREE.TetrahedronGeometry(height * 0.044, 0)
   const moteMats = [
     new THREE.MeshBasicMaterial({ color: emberColor, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }),
     new THREE.MeshBasicMaterial({ color: coreColor, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending })
@@ -827,7 +852,7 @@ function createBlazeRegalia(root, rig, team) {
   for (const material of moteMats) material.userData.ownedMaterial = true
   root.add(motes)
   const motesList = []
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 7; i++) {
     const mote = ownMesh(moteGeometry, moteMats[i % moteMats.length], motes)
     mote.userData.seed = (i / 5) * Math.PI * 2
     mote.userData.band = i % 3
@@ -946,7 +971,9 @@ function prop(name, x, y, z, rotY = 0, sc = 1) {
     if (!m.isMesh) return
     m.castShadow = true
     m.receiveShadow = true
-    const tint = name === 'wall' ? 0x9995bd : name === 'pillar' || name === 'column' ? 0xa89aa9 : null
+    const tint = name === 'wall' ? 0x9995bd
+      : name === 'pillar' || name === 'column' ? 0xa89aa9
+        : name.startsWith('floor_tile') ? 0x827d91 : null
     m.material = Array.isArray(m.material) ? m.material.map((material) => material.clone()) : m.material.clone()
     const materials = Array.isArray(m.material) ? m.material : [m.material]
     for (const material of materials) {
@@ -964,6 +991,18 @@ function decorateArena() {
   if (boardGroup.userData.decorated || !PROPS.wall) return
   boardGroup.userData.decorated = true
   const FZ = -HALF_Z, BZ = HALF_Z
+
+  // Extend the dais into a tiled, low-poly tournament floor so the field never floats in empty black space.
+  for (const z of [BZ + 2.45, BZ + 5.55]) {
+    for (const x of [-9.3, -6.2, -3.1, 0, 3.1, 6.2, 9.3]) {
+      prop('floor_tile_large', x, -0.34, z, 0, 0.78)
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (const z of [-3.1, 0, 3.1]) prop('floor_tile_large', side * 12.0, -0.34, z, Math.PI / 2, 0.78)
+    prop('crates_stacked', side * 12.35, -0.22, -0.85, 0, 0.43)
+    prop('barrel_large', side * 12.35, -0.28, 2.25, 0, 0.39)
+  }
 
   // A continuous low backdrop gives the arena a composed silhouette without broken wall seams.
   for (let i = -3; i <= 3; i++) prop('wall', i * 3.2, -0.45, FZ - 2.1, 0, 0.82)
@@ -1258,6 +1297,7 @@ function applyUnitPose(unit, time) {
       time,
       phase,
       moving,
+      showcase: Boolean(unit.mesh.userData.lobbyShowcase),
       attackProgress,
       hitProgress,
       hitSide: unit.hitSide,
@@ -1443,6 +1483,7 @@ let crystals = [null, null]
 let lobbyShowcaseUnit = null
 let lobbyPodium = null
 let lobbyPodiumRing = null
+let lobbyPortal = null
 
 const WEAPON_OF = { sword: 'sword', shield: 'shield', archer: 'bow', mage: 'staff', bomber: 'bomb', prism: 'sword' }
 
@@ -1698,9 +1739,63 @@ function ensureLobbyPodium() {
   lobbyPodium = stage
 }
 
+function ensureLobbyPortal() {
+  if (lobbyPortal) return
+  const group = new THREE.Group()
+  group.name = 'LobbyChampionPortal'
+  const ringMaterial = (color, opacity) => new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity, side: THREE.DoubleSide,
+    depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending
+  })
+  const outer = new THREE.Mesh(new THREE.TorusGeometry(1.68, 0.045, 8, 96), ringMaterial(0xff713d, 0.82))
+  outer.position.set(0, 2.05, -1.58)
+  outer.scale.set(1.02, 1.28, 1)
+  group.add(outer)
+  const inner = new THREE.Mesh(new THREE.TorusGeometry(1.43, 0.022, 6, 96), ringMaterial(0xffd17a, 0.72))
+  inner.position.set(0, 2.05, -1.54)
+  inner.scale.set(1.02, 1.29, 1)
+  group.add(inner)
+  const core = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.012, 5, 80), ringMaterial(0x59d9d0, 0.42))
+  core.position.set(0, 2.05, -1.51)
+  core.scale.set(1.02, 1.3, 1)
+  group.add(core)
+  const shards = []
+  for (let i = 0; i < 8; i++) {
+    const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), ringMaterial(i % 2 ? 0xffd17a : 0xff713d, 0.92))
+    const angle = (i / 8) * Math.PI * 2
+    shard.position.set(Math.cos(angle) * 1.73, 2.05 + Math.sin(angle) * 2.16, -1.45)
+    shard.rotation.set(0.3, angle, 0.2)
+    shard.userData.orbitSeed = angle
+    shards.push(shard)
+    group.add(shard)
+  }
+  const light = new THREE.PointLight(0xff713d, 0.48, 7.5, 2)
+  light.position.set(0, 2.05, -0.92)
+  group.add(light)
+  group.userData = { outer, inner, core, shards, light }
+  scene.add(group)
+  lobbyPortal = group
+}
+
+function setLobbyPortalPalette(heroId = SAVE.heroId) {
+  if (!lobbyPortal) return
+  const palette = {
+    blaze: [0xff713d, 0xffd17a, 0x59d9d0],
+    volt: [0x4bc8ff, 0xc3f6ff, 0x7b78ff],
+    bruno: [0x71d28b, 0xe5df92, 0x68cbb9]
+  }[heroId] || [0xff713d, 0xffd17a, 0x59d9d0]
+  const { outer, inner, core, shards, light } = lobbyPortal.userData
+  outer.material.color.setHex(palette[0])
+  inner.material.color.setHex(palette[1])
+  core.material.color.setHex(palette[2])
+  shards.forEach((shard, index) => shard.material.color.setHex(palette[index % 2 ? 1 : 0]))
+  light.color.setHex(palette[0])
+}
+
 function placeLobbyShowcase() {
   if (!lobbyShowcaseUnit) return
   ensureLobbyPodium()
+  ensureLobbyPortal()
   const { w, h } = stageSize()
   const portraitLayout = w / h < 0.78
   const x = portraitLayout ? 0 : 2.35
@@ -1710,6 +1805,9 @@ function placeLobbyShowcase() {
   lobbyShowcaseUnit.mesh.scale.setScalar(portraitLayout ? 1.28 : 1.9)
   lobbyPodium.position.set(x, 0, z)
   lobbyPodium.scale.setScalar(portraitLayout ? 0.74 : 1)
+  lobbyPortal.position.set(x, 0, z)
+  lobbyPortal.scale.setScalar(portraitLayout ? 0.80 : 1)
+  setLobbyPortalPalette(lobbyShowcaseUnit.heroKey)
 }
 
 function refreshLobbyShowcase(heroId = SAVE.heroId) {
@@ -1962,7 +2060,15 @@ const SVG = {
   joker: '<svg viewBox="0 0 24 24"><rect x="2.6" y="4.4" width="12.8" height="16" rx="2.4" fill="#fff" stroke="#2b2140" stroke-width="1.4" transform="rotate(-9 9 12)"/><path d="M17 8l2 4 2-4" fill="#ff8fab"/><text x="8.4" y="16.6" font-size="10" font-weight="bold" fill="#e64980">J</text></svg>',
   crown: '<svg viewBox="0 0 24 24"><path d="M3 7.5l4 3.5 5-6 5 6 4-3.5-2 10.5H5z" fill="#ffd43b" stroke="#8a6100" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="19" r="1.3" fill="#ff6b81"/><circle cx="17" cy="19" r="1.3" fill="#63e6be"/></svg>'
 }
-const iconSvg = (name) => SVG[name] || ''
+const CHARACTER_SLOT_SVG = {
+  sword: `<svg viewBox="0 0 48 48" focusable="false" aria-hidden="true"><path d="M7 46c1-8 6-12 17-12s16 4 17 12z" fill="#91364a" stroke="#291d32" stroke-width="2"/><path d="m13 38 11-5 11 5-5 8H18z" fill="#d8554c" stroke="#291d32" stroke-width="1.7"/><path d="M13 22c0-8 5-13 11-13s11 5 11 13v6l-5 7H18l-5-7z" fill="#f2c8a0" stroke="#291d32" stroke-width="2"/><path d="m10 22 3-11 8-5 2 5 5-7 8 9 2 9-6-4-3-4-4 5-5-4-4 7z" fill="#d7dbe3" stroke="#291d32" stroke-width="2" stroke-linejoin="round"/><path d="m20 8 4-7 4 8" fill="#ff794c" stroke="#8c3544" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 25h4m6 0h4" stroke="#291d32" stroke-width="2.4" stroke-linecap="round"/><path d="m36 26 7-9 2 2-6 10-2 4-3-2z" fill="#fff1c7" stroke="#805537" stroke-width="1.2"/></svg>`,
+  shield: `<svg viewBox="0 0 48 48" focusable="false" aria-hidden="true"><path d="M6 46c1-8 7-12 18-12s17 4 18 12z" fill="#254767" stroke="#182638" stroke-width="2"/><path d="m12 39 12-5 12 5-5 7H17z" fill="#4d8fc1" stroke="#182638" stroke-width="1.7"/><path d="M13 21c0-8 5-13 11-13s11 5 11 13v7l-5 7H18l-5-7z" fill="#f0d2b0" stroke="#182638" stroke-width="2"/><path d="m11 20 2-10 8-5 3 5 7-4 7 10v7l-7-4-4 4-5-4-5 4-6-3z" fill="#8fc7e8" stroke="#182638" stroke-width="2" stroke-linejoin="round"/><path d="M17 25h4m6 0h4" stroke="#17304a" stroke-width="2.4" stroke-linecap="round"/><path d="m24 15 4 4-4 4-4-4z" fill="#ffd878" stroke="#725336" stroke-width="1.2"/></svg>`,
+  bow: `<svg viewBox="0 0 48 48" focusable="false" aria-hidden="true"><path d="M6 46c1-8 7-12 18-12s17 4 18 12z" fill="#274c3e" stroke="#1b2930" stroke-width="2"/><path d="m12 39 12-5 12 5-5 7H17z" fill="#4e9162" stroke="#1b2930" stroke-width="1.7"/><path d="M13 21c0-8 5-13 11-13s11 5 11 13v7l-5 7H18l-5-7z" fill="#edc8a7" stroke="#1b2930" stroke-width="2"/><path d="M9 24 10 12l9-8 7 3 8-3 6 10-1 10-6-6-5-7-7 5-6 7z" fill="#407e56" stroke="#1b2930" stroke-width="2" stroke-linejoin="round"/><path d="m20 9 4-7 4 8" fill="#b7e078" stroke="#31563f" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 25h4m6 0h4" stroke="#1b2930" stroke-width="2.4" stroke-linecap="round"/><path d="M38 21q8 5 0 12m-2-6h10m0 0-4-3m4 3-4 3" fill="none" stroke="#c9e8a1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  orb: `<svg viewBox="0 0 48 48" focusable="false" aria-hidden="true"><path d="M6 46c1-8 7-12 18-12s17 4 18 12z" fill="#463276" stroke="#241d38" stroke-width="2"/><path d="m12 39 12-5 12 5-5 7H17z" fill="#7651ae" stroke="#241d38" stroke-width="1.7"/><path d="M13 22c0-8 5-13 11-13s11 5 11 13v6l-5 7H18l-5-7z" fill="#f0c9ac" stroke="#241d38" stroke-width="2"/><path d="m9 19 6-4 3-11 7 7 5-8 4 12 6 4-7 1-4-3-5 4-6-3z" fill="#8064d4" stroke="#241d38" stroke-width="2" stroke-linejoin="round"/><path d="M17 25h4m6 0h4" stroke="#241d38" stroke-width="2.4" stroke-linecap="round"/><path d="m24 29 3 3-3 3-3-3z" fill="#f3d57c" stroke="#694c87" stroke-width="1"/><circle cx="39" cy="12" r="5" fill="#c7adff" stroke="#5c3ca2" stroke-width="1.5"/><circle cx="37.5" cy="10.5" r="1.3" fill="#fff1bd"/></svg>`,
+  skull: `<svg viewBox="0 0 48 48" focusable="false" aria-hidden="true"><path d="M6 46c1-8 7-12 18-12s17 4 18 12z" fill="#5a3031" stroke="#2a202a" stroke-width="2"/><path d="m13 39 11-5 11 5-5 7H18z" fill="#c45e37" stroke="#2a202a" stroke-width="1.7"/><path d="M11 24c0-11 5-17 13-17s13 6 13 17v7l-6 5H17l-6-5z" fill="#803d31" stroke="#2a202a" stroke-width="2"/><path d="M16 24c0-6 3-10 8-10s8 4 8 10v5l-4 4h-8l-4-4z" fill="#f2e8d4" stroke="#2a202a" stroke-width="1.8"/><circle cx="20" cy="24" r="2.4" fill="#332535"/><circle cx="28" cy="24" r="2.4" fill="#332535"/><path d="m24 25-1.5 3h3z" fill="#df7850"/><path d="M20 31h8m-6 0v3m4-3v3" stroke="#76534b" stroke-width="1.5" stroke-linecap="round"/><path d="m13 17-5 5 6 1m21-6 5 5-6 1" fill="#ff9b4b" stroke="#693634" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+  prism: `<svg viewBox="0 0 48 48" focusable="false" aria-hidden="true"><path d="M5 46c1-8 8-12 19-12s18 4 19 12z" fill="#244a57" stroke="#1b2933" stroke-width="2"/><path d="m12 39 12-5 12 5-5 7H17z" fill="#4d9aa0" stroke="#1b2933" stroke-width="1.7"/><path d="M13 22c0-8 5-13 11-13s11 5 11 13v6l-5 7H18l-5-7z" fill="#d9e9df" stroke="#1b2933" stroke-width="2"/><path d="m11 20 4-10 6 3 3-9 5 9 7-4 3 11-7-3-5 5-5-5-6 5z" fill="#64d4d3" stroke="#1b2933" stroke-width="2" stroke-linejoin="round"/><path d="M17 25h4m6 0h4" stroke="#1b2933" stroke-width="2.4" stroke-linecap="round"/><path d="m24 14 4 5-4 6-4-6z" fill="#f2d982" stroke="#795f4a" stroke-width="1.2"/></svg>`
+}
+const iconSvg = (name) => CHARACTER_SLOT_SVG[name] || SVG[name] || ''
 
 function buildReelDOM() {
   const wrap = $('reels')
@@ -2128,8 +2234,8 @@ function syncBoardGrid() {
         : G.bench.length
           ? 'یک سرباز را از صف انتخاب کن؛ سرباز چیده‌شده را برای بازگرداندن انتخاب کن'
           : hasPlacedUnits
-            ? 'اسلات را بچرخان یا سرباز چیده‌شده را به صف برگردان'
-            : 'ابتدا اسلات را بچرخان تا سربازی به صف اضافه شود'
+            ? 'اسلات را بچرخان تا نیروی تازه مستقیم وارد میدان شود؛ سربازها را هم می‌توانی به ذخیره برگردانی'
+            : 'اسلات را بچرخان؛ سربازِ جایزه فوراً روی خانهٔ خالی میدان احضار می‌شود'
       : G.phase === 'resolve'
         ? 'نبرد در جریان است — چیدمان قفل شده'
         : 'مرحلهٔ چیدمان پس از ارتقا باز می‌شود'
@@ -2459,7 +2565,7 @@ function renderBench() {
   const count = $('benchCount')
   if (count) count.textContent = fa(G.bench.length)
   if (!G.bench.length) {
-    el.innerHTML = '<span class="empty">هنوز سربازی نداری — اسپین بزن</span>'
+    el.innerHTML = '<span class="empty">هر خط برد، نیرو را مستقیم روی میدان احضار می‌کند</span>'
     return
   }
   el.innerHTML = G.bench.map((b, i) => {
@@ -2568,9 +2674,26 @@ function doSpin() {
   return true
 }
 
+function nextOpenPlayerCell() {
+  const cells = []
+  for (let c = 0; c < COLS; c++) {
+    for (let l = 0; l < LANES; l++) {
+      if (placedAt(0, c, l)) continue
+      // Build from the forward edge toward the center, keeping the middle lanes readable first.
+      const score = c * 1.5 - Math.abs(l - (LANES - 1) / 2) * 0.34
+      cells.push({ c, l, score })
+    }
+  }
+  cells.sort((a, b) => b.score - a.score || a.l - b.l)
+  return cells[0] || null
+}
+
 function snapshotSpinState() {
   return {
     bench: G.bench.map((item) => ({ ...item })),
+    placed: G.placed.map((item) => ({ ...item })),
+    units: units.filter((unit) => unit.team === 0).slice(),
+    selected: G.selected,
     coins: G.coins,
     dmgBuff: G.dmgBuff,
     spins: G.spins
@@ -2579,16 +2702,34 @@ function snapshotSpinState() {
 
 function applySpinReward(reward, multiplier = 1) {
   if (reward.kind === 'unit') {
-    let added = false
-    for (let i = 0; i < multiplier && G.bench.length < MAX_BENCH; i++) {
-      G.bench.push({ type: reward.unitType, star: reward.star, summonAt: performance.now() })
-      added = true
+    const result = { added: 0, field: 0, reserve: 0 }
+    for (let i = 0; i < multiplier; i++) {
+      const cell = nextOpenPlayerCell()
+      if (cell) {
+        G.placed.push({ team: 0, c: cell.c, l: cell.l, type: reward.unitType, star: reward.star })
+        const unit = spawnUnit(0, reward.unitType, cell.c, cell.l, reward.star)
+        unit.mesh.userData.slotSummoned = true
+        startUnitSummon(unit, { duration: 0.9 })
+        result.added++
+        result.field++
+      } else if (G.bench.length < MAX_BENCH) {
+        G.bench.push({ type: reward.unitType, star: reward.star, summonAt: performance.now(), reserveOnly: true })
+        result.added++
+        result.reserve++
+      }
     }
-    return added
+    return result
   }
   if (reward.kind === 'coins') G.coins += reward.amount * multiplier
   else if (reward.kind === 'damage') G.dmgBuff += reward.amount * multiplier
   else if (reward.kind === 'spins') G.spins += reward.amount * multiplier
+  return { added: 1, field: 0, reserve: 0 }
+}
+
+function discardPendingSpinRisk() {
+  if (!G.riskOpen && !G.lastGain) return false
+  G.riskOpen = false
+  G.lastGain = null
   return true
 }
 
@@ -2620,27 +2761,41 @@ function settle() {
   if (scatter.coinBonus) rewards.push({ kind: 'coins', amount: scatter.coinBonus })
   if (scatter.jackpot) rewards.push({ kind: 'unit', unitType: 'prism', star: 3 })
 
-  const accepted = rewards.filter((reward) => applySpinReward(reward))
+  const outcomes = rewards.map((reward) => ({ reward, result: applySpinReward(reward) }))
+  const accepted = outcomes.filter(({ result }) => result.added > 0).map(({ reward }) => reward)
+  const fieldSummons = outcomes.reduce((sum, outcome) => sum + outcome.result.field, 0)
+  const reserveSummons = outcomes.reduce((sum, outcome) => sum + outcome.result.reserve, 0)
   if (accepted.length) sfx.land()
 
   const coinTotal = accepted.filter((reward) => reward.kind === 'coins').reduce((sum, reward) => sum + reward.amount, 0)
-  const unitNames = [...new Set(accepted.filter((reward) => reward.kind === 'unit').map((reward) => UNIT[reward.unitType].name))]
+  const unitCounts = accepted.filter((reward) => reward.kind === 'unit').reduce((counts, reward) => {
+    counts[reward.unitType] = (counts[reward.unitType] || 0) + 1
+    return counts
+  }, {})
+  const unitNames = Object.entries(unitCounts).map(([type, count]) => `${UNIT[type].name}${count > 1 ? ` ×${fa(count)}` : ''}`)
   const rewardSummary = [
     ...unitNames,
+    fieldSummons ? `${fa(fieldSummons)} احضار در میدان` : '',
+    reserveSummons ? `${fa(reserveSummons)} در ذخیره` : '',
     coinTotal ? `+${fa(coinTotal)} سکه` : '',
     accepted.some((reward) => reward.kind === 'damage') ? 'دمیج بیشتر' : '',
     accepted.some((reward) => reward.kind === 'spins') ? 'اسپین اضافه' : ''
   ].filter(Boolean).join(' · ')
 
   if (scatter.jackpot) {
-    banner('JACKPOT!', accepted.some((reward) => reward.kind === 'unit' && reward.unitType === 'prism') ? '۴ جوکر — پریزم رتبه ۳' : '۴ جوکر — صف نیروها پر است', 1900)
+    const prismAccepted = accepted.some((reward) => reward.kind === 'unit' && reward.unitType === 'prism')
+    const jackpotCopy = prismAccepted
+      ? fieldSummons ? '۴ جوکر — پریزم رتبه ۳ همین حالا وارد میدان شد' : '۴ جوکر — پریزم رتبه ۳ به ذخیره رفت'
+      : '۴ جوکر — میدان و ذخیره‌ها پر است'
+    banner('JACKPOT!', jackpotCopy, 1900)
     sfx.jackpot(); addShake(0.3, 0.5)
   } else if (wins.length >= 3) {
-    banner('خط بزرگ!', fa(wins.length) + ' خط برد', 1300); sfx.jackpot()
+    banner('خط بزرگ!', rewardSummary || `${fa(wins.length)} خط برد`, 1500); sfx.jackpot()
   } else if (accepted.length) {
-    banner(wins.length ? 'خط!' : 'پاداش پراکنده', rewardSummary || 'پاداش گرفتی', 1200)
+    banner(wins.length ? 'خط!' : 'پاداش پراکنده', rewardSummary || 'پاداش گرفتی', 1500)
   } else {
-    banner('بدون پاداش', G.bench.length >= MAX_BENCH ? 'صف نیروها پر است' : 'شانس بعدی', 1000)
+    const full = !nextOpenPlayerCell() && G.bench.length >= MAX_BENCH
+    banner('بدون پاداش', full ? 'میدان و ذخیرهٔ نیروها پر است' : 'شانس بعدی', 1100)
   }
 
   G.lastGain = accepted.length ? { snapshot, rewards: accepted } : null
@@ -2690,11 +2845,16 @@ function risk() {
     banner('RISK برنده!', 'جایزه دو برابر شد', 1400)
     sfx.jackpot(); addShake(0.16, 0.25)
   } else {
+    for (const unit of [...units]) {
+      if (unit.team === 0 && !pending.snapshot.units.includes(unit)) removeUnit(unit)
+    }
+    G.placed = pending.snapshot.placed.map((item) => ({ ...item }))
     G.bench = pending.snapshot.bench.map((item) => ({ ...item }))
+    G.selected = pending.snapshot.selected
     G.coins = pending.snapshot.coins
     G.dmgBuff = pending.snapshot.dmgBuff
     G.spins = pending.snapshot.spins
-    banner('RISK باخت', 'پاداش اسپین از دست رفت', 1200)
+    banner('RISK باخت', 'نیروهای این اسپین از میدان برگشتند؛ پاداش از دست رفت', 1400)
     beep(150, 0.25, 'sawtooth', 0.05)
   }
   renderBench(); updateHUD()
@@ -2706,9 +2866,11 @@ function risk() {
    ========================================================= */
 function selectBench(i) {
   if (G.phase !== 'plan' || !G.bench[i]) return false
+  discardPendingSpinRisk()
   G.selected = G.selected === i ? -1 : i
   const selected = G.selected >= 0 ? G.bench[G.selected] : null
   renderBench()
+  updateHUD()
   syncBoardGrid()
   announceBoard(selected
     ? `${UNIT[selected.type]?.name || 'سرباز'} انتخاب شد؛ خانهٔ فیروزه‌ای را برای چیدن انتخاب کن`
@@ -2726,11 +2888,13 @@ function placeAt(c, l) {
     if (occupied && occupied.type !== 'hero') {
       const unit = units.find((candidate) => candidate.team === 0 && candidate.cell.c === c && candidate.cell.l === l && !candidate.isHero)
       if (unit) {
+        discardPendingSpinRisk()
         removeUnit(unit)
         G.placed = G.placed.filter((item) => item !== occupied)
         G.bench.push({ type: occupied.type, star: occupied.star })
         renderBench()
         sfx.land()
+        updateHUD()
         syncBoardGrid()
         announceBoard(`${placedName(occupied)} به صف نیروها برگشت`)
         return true
@@ -2754,12 +2918,14 @@ function placeAt(c, l) {
     syncBoardGrid()
     return false
   }
+  discardPendingSpinRisk()
   G.selected = -1
   G.placed.push({ team: 0, c, l, type: item.type, star: item.star })
   const unit = spawnUnit(0, item.type, c, l, item.star)
   startUnitSummon(unit, { duration: 0.68 })
   renderBench()
   sfx.land()
+  updateHUD()
   syncBoardGrid()
   announceBoard(`${UNIT[item.type]?.name || 'سرباز'} در ${`ستون ${fa(c + 1)}، ردیف ${fa(l + 1)}`} چیده شد`)
   return true
@@ -2863,6 +3029,7 @@ function enterLobbyScene() {
   boardGroup.visible = false
   for (const crystal of crystals) if (crystal) crystal.visible = false
   if (lobbyPodium) lobbyPodium.visible = true
+  if (lobbyPortal) lobbyPortal.visible = true
 }
 
 function enterBattleScene() {
@@ -2873,11 +3040,13 @@ function enterBattleScene() {
   boardGroup.visible = true
   for (const crystal of crystals) if (crystal) crystal.visible = true
   if (lobbyPodium) lobbyPodium.visible = false
+  if (lobbyPortal) lobbyPortal.visible = false
 }
 
 function startMatch() {
   G.round = 1; G.pCrystal = CRYSTAL_HP; G.eCrystal = CRYSTAL_HP
   G.coins = 0; G.dmgBuff = 1; G.eDmgBuff = 1; G.crystalDmg = 1
+  G.bench = []; G.selected = -1
   G.extraSpin = false
   G.riskOpen = false; G.lastGain = null
   G.spells = { heal: 1, thunder: 1, freeze: 1 }
@@ -2897,7 +3066,7 @@ function startPlanning() {
   G.timer = PLAN_TIME
   G.spins = 4 + (G.extraSpin ? 1 : 0); G.nudges = 2
   spinning = false; nudging = false; nudgingCol = null; selectedCol = null
-  G.bench = []; G.selected = -1; G.riskOpen = false; G.lastGain = null
+  G.selected = -1; G.riskOpen = false; G.lastGain = null
   G.placed = G.placed.filter((p) => p.team === 1)
   for (const u of [...units]) if (u.team === 0) removeUnit(u)
   G.placed = G.placed.filter((p) => p.team === 1)
@@ -2946,21 +3115,18 @@ function botPlan() {
 }
 
 function autoPlaceBench() {
-  const free = []
-  for (let c = 0; c < COLS; c++) for (let l = 0; l < LANES; l++) {
-    if (!G.placed.some((p) => p.team === 0 && p.c === c && p.l === l)) free.push({ c, l })
-  }
-  free.sort((a, b) => (b.c - a.c) + rand(-1, 1))
   let arrival = 0
-  while (G.bench.length && free.length) {
-    const cell = free.pop()
+  while (G.bench.length) {
+    const cell = nextOpenPlayerCell()
+    if (!cell) break
     const item = G.bench.shift()
     G.placed.push({ team: 0, c: cell.c, l: cell.l, type: item.type, star: item.star })
     const unit = spawnUnit(0, item.type, cell.c, cell.l, item.star)
     startUnitSummon(unit, { delay: arrival * 0.06, duration: 0.74 })
     arrival++
   }
-  G.bench = []; G.selected = -1
+  // If every tile is occupied, keep overflow in reserve for the next planning phase.
+  G.selected = -1
 }
 
 function ready() {
@@ -2973,6 +3139,7 @@ function ready() {
   renderBench()
   G.phase = 'resolve'
   G.riskOpen = false
+  G.lastGain = null
   $('readyBtn').classList.add('hide')
   $('bottom').classList.add('dim')
   setPhaseTag('نبرد!')
@@ -3328,6 +3495,19 @@ function updateEffects(dt) {
 function animateFlames(dt) {
   const t = performance.now() / 1000
   if (lobbyPodiumRing) lobbyPodiumRing.rotation.y += dt * 0.22
+  if (lobbyPortal) {
+    const { outer, inner, core, shards, light } = lobbyPortal.userData
+    outer.rotation.z = Math.sin(t * 0.12) * 0.035
+    inner.rotation.z = -t * 0.09
+    core.rotation.z = t * 0.13
+    for (const shard of shards) {
+      const angle = shard.userData.orbitSeed + t * 0.12
+      shard.position.set(Math.cos(angle) * 1.73, 2.05 + Math.sin(angle) * 2.16, -1.45)
+      shard.rotation.x += dt * 0.8
+      shard.rotation.y -= dt * 1.05
+    }
+    light.intensity = 0.38 + Math.sin(t * 1.8) * 0.10
+  }
   boardGroup.traverse((o) => {
     if (o.userData && o.userData.flame) {
       const s = 1 + Math.sin(t * 9 + o.userData.seed) * 0.18
@@ -3376,6 +3556,10 @@ function renderHome() {
       <span class="heroCardCheck" aria-hidden="true">${SAVE.heroId === id ? uiIcon('check') : ''}</span>
     </button>`).join('')
   const h = HERO[SAVE.heroId]
+  const heroStage = $('menuHeroStage')
+  if (heroStage) heroStage.dataset.hero = SAVE.heroId
+  const heroSeal = $('menuHeroTitle')
+  if (heroSeal) heroSeal.textContent = h.name.toUpperCase()
   $('hpEmoji').innerHTML = portrait(SAVE.heroId, 42)
   $('homeHeroAvatar').innerHTML = portrait(SAVE.heroId, 72)
   $('hpName').textContent = h.name
