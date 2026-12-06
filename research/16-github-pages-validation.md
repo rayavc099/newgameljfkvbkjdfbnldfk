@@ -49,7 +49,9 @@ Guard اکنون:
 
 Commit `91ad44750964ed1e70645b9b0dd3fa49a3a70787` با workflow و به‌روزرسانی گزارش‌ها روی شاخهٔ کاری push شد. GitHub Check برای رویداد PR با run شمارهٔ `47706637712` و اجرای push با run شمارهٔ `47706633368` هر دو موفق شدند؛ job «Rebuild and verify docs/» گام‌های `npm ci`، `npm run build`، تطبیق `docs/` tracked و بررسی فایل‌های تولیدی untracked را با موفقیت گذراند.
 
-انتشار Pages به‌صورت مستقل در run `47706632202` انجام شد و jobهای `build`، `deploy` و `report-build-status` همگی موفق بودند. GitHub deployment شمارهٔ `8333262071` برای همان SHA (`91ad44750964ed1e70645b9b0dd3fa49a3a70787`) به `https://rayavc099.github.io/newgameljfkvbkjdfbnldfk/` با `state=success` رسید. Pages API وضعیت `built`، منبع شاخهٔ کاری `/docs`، `public=true` و HTTPS اجباری را گزارش کرد. PR شمارهٔ ۱ باز ماند. هشدار deprecation مربوط به Node.js 20 در actionها annotation غیرمسدودکننده بود و runها را ناموفق نکرد.
+انتشار Pages به‌صورت مستقل در run `47706632202` انجام شد و jobهای `build`، `deploy` و `report-build-status` همگی موفق بودند. GitHub deployment شمارهٔ `8333262071` برای همان SHA (`91ad44750964ed1e70645b9b0dd3fa49a3a70787`) به `https://rayavc099.github.io/newgameljfkvbkjdfbnldfk/` با `state=success` رسید. Pages API وضعیت `built`، منبع شاخهٔ کاری `/docs`، `public=true` و HTTPS اجباری را گزارش کرد.
+
+پس از ثبت این نتیجه‌ها، commit گزارش‌محور `83880dbcde37ffc9d4baf80104ed8cb5bc41b3df` نیز در PR دوباره اعتبارسنجی و deploy شد: PR Check شمارهٔ `47706780122` برای `Rebuild and verify docs/` موفق بود؛ run انتشار `47706776113` با jobهای `build`، `deploy` و `report-build-status` همگی موفق پایان یافت. deployment شمارهٔ `8333280704` برای همین SHA به URL Pages با `state=success` رسید و Pages API دوباره `built`، منبع شاخهٔ کاری `/docs`، `public=true` و HTTPS اجباری را تأیید کرد. این commit فقط گزارش‌های پژوهش را تغییر داد؛ build و artifact زیر `docs/` تغییر نکردند. PR شمارهٔ ۱ باز ماند. هشدار deprecation مربوط به Node.js 20 در actionها annotation غیرمسدودکننده بود و runها را ناموفق نکرد.
 
 ## مرز اطمینان
 
