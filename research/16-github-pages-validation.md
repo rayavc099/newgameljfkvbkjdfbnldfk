@@ -34,14 +34,16 @@ Headless Chromium `158.0.8127.0` / SwiftShader و Puppeteer Core `24.43.1` در 
 
 ## محافظ خودکار build برای Pages
 
-برای تکرارپذیرشدن همین قرارداد در هر deploy، `tools/validate-build.js` گسترش یافت و همچنان بخشی از `npm run build` است؛ بنابراین workflow Pages هم آن را اجرا می‌کند. Guard اکنون:
+برای تکرارپذیرشدن همین قرارداد در CI، `tools/validate-build.js` گسترش یافت و بخشی از `npm run build` شد. workflow تازهٔ `.github/workflows/pages-validation.yml` روی تغییر فایل‌های برنامه، دارایی‌ها یا پیکربندی Pages اجرا می‌شود؛ `npm ci`، سپس `npm run build` را انجام می‌دهد و با `git diff --exit-code -- docs` بررسی می‌کند که خروجی commitشدهٔ Pages دقیقاً با build تازه هم‌خوان باشد. این workflow اعتبارسنجی build است؛ انتشار native GitHub Pages همچنان منبع branch `/docs` را deploy می‌کند.
+
+Guard اکنون:
 
 - `base: './'` را در `vite.config.js` الزام می‌کند؛ URLهای `src`/`href` در HTML buildشده و URLهای محلی CSS باید نسبی و موجود باشند.
 - کپی‌شدن همهٔ ۵۴ فایل `public/` به `docs/` را بررسی می‌کند.
 - وجود ۱۰ مسیر `MODEL_FILES`، ۱۴ مدل dungeon در `PROP_FILES` و ۹ فایل صوتی یکتا در `docs/` را از روی فهرست‌های source بررسی می‌کند.
 - کنترل‌های قبلی فونت self-hosted، license، هفت texture اصلی UI، `.nojekyll` و نبود Google Fonts را حفظ می‌کند.
 
-پس از اضافه‌شدن این guard، اجرای محلی `npm run build` موفق شد و همین گزارش تأیید را چاپ کرد. این تست بدون dependency مرورگر اجرا می‌شود و complement آزمون headed/هدلس subpath است؛ جانشین browser-test، اتصال واقعی public site یا device-test نیست.
+پس از اضافه‌شدن این guard، اجرای محلی `npm run build` موفق شد و پیام تأیید را چاپ کرد. اجرای CI این guard به‌صورت GitHub Check روی PR گزارش می‌شود؛ وضعیت deploy Pages جداگانه در deployment check ثبت می‌شود. این تست بدون dependency مرورگر اجرا می‌شود و مکمل آزمون هدلس subpath است؛ جانشین browser-test، اتصال واقعی public site یا device-test نیست.
 
 ## مرز اطمینان
 
