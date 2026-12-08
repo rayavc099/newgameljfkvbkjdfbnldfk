@@ -404,8 +404,9 @@ h1,#logo{letter-spacing:-.5px}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h3l4-4v12l-4-4H4z"/><path d="M15 9a4 4 0 010 6m2.5-8.5a7.5 7.5 0 010 11"/></svg>
       </button>
     </div>
-    <div class="cabIntro">
-      <div><span class="machineEyebrow">TACTICAL REELS / 03</span><b>ترکیب نیرو</b></div>
+    <div class="cabIntro machineMarquee">
+      <div><span class="machineEyebrow">CASINO SLOT · 03 REELS</span><b>JACKPOT</b></div>
+      <span class="marquee777" aria-hidden="true"><i>★</i>777<i>★</i></span>
       <span class="cabHint">۳×۳ · ۸ خط</span>
     </div>
     <div class="cabMid">
@@ -418,6 +419,11 @@ h1,#logo{letter-spacing:-.5px}
       <button id="lever" type="button" title="اهرم را بکش" aria-label="اهرم شروع چرخش" aria-describedby="spinHint" aria-controls="reels" disabled><span class="lvtrack" aria-hidden="true"></span><span class="knob" aria-hidden="true"></span></button>
     </div>
     <div class="cabFoot machineFoot"><span>چرخش سریع</span><kbd>SPACE</kbd></div>
+    <div class="machinePaytable" role="group" aria-label="راهنمای پرداخت">
+      <span class="paytableLight" aria-hidden="true"></span>
+      <span class="paytableCopy"><b>PAY TABLE</b><small>خط برد · جفت · پراکنده</small></span>
+      <span class="paytable777" aria-hidden="true">777</span>
+    </div>
     <div class="cabBtns">
       <button class="sBtn" id="spinBtn" type="button" aria-label="چرخاندن قرقره‌ها" aria-describedby="spinHint" disabled>
         <span class="actionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0112-2L20 9M4 15l2.4 2a7 7 0 0012-2"/></svg></span>
@@ -445,6 +451,34 @@ h1,#logo{letter-spacing:-.5px}
 
   <div id="stage">
     <div id="app"></div>
+    <div id="arenaThemeDock" class="arena-theme-dock" dir="rtl">
+      <button id="arenaThemeToggle" class="arena-theme-toggle" type="button" aria-expanded="false" aria-controls="arenaThemeOptions" aria-label="انتخاب تم زمین؛ اکنون جنگل">
+        <span id="arenaThemeCurrentSwatch" class="arena-theme-current-swatch" data-theme="forest" aria-hidden="true">
+          <svg class="theme-mark forest" viewBox="0 0 24 24"><path d="M19.5 4.5C12 4.8 6.2 7.1 5.1 12.2c-.8 3.5 1.7 6.2 5.1 6.2 5.5 0 8.6-6 9.3-13.9Z"/><path d="M4 21c2.1-5.2 6-8.7 11.2-11.2"/></svg>
+          <svg class="theme-mark stone" viewBox="0 0 24 24"><path d="m3 18 2-8 5-5 5 2 5-1 2 12H3Z"/><path d="m5 13 5 2 4-4 6 2M10 5l1 5m4-3 1 6"/></svg>
+          <svg class="theme-mark volcanic" viewBox="0 0 24 24"><path d="m2.5 18 5.1-8 3.2 2.8 3.8-7.2 6.9 12.4H2.5Z"/><path d="m10.5 19 1-3 1.6 1.1 1-2.4"/></svg>
+        </span>
+        <span class="arena-theme-toggle-copy"><small>زمین نبرد</small><b id="arenaThemeCurrent">جنگل</b></span>
+        <svg class="arena-theme-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+      </button>
+      <div id="arenaThemeOptions" class="arena-theme-options" role="group" aria-label="تم‌های زمین" hidden>
+        <button class="arena-theme-option" type="button" data-arena-theme-choice="forest" aria-pressed="true">
+          <span class="arena-theme-option-swatch forest" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 4C11 4 6 7 5 12c-.6 3.2 1.6 5.5 4.6 5.5C15 17.5 18 11 19 4Z"/><path d="M4 21c2-4.8 5.5-8 10-10"/></svg></span>
+          <span class="arena-theme-option-copy"><b>جنگل</b><small>سنگ خزه‌بسته</small></span>
+          <span class="arena-theme-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="arena-theme-option" type="button" data-arena-theme-choice="stone" aria-pressed="false">
+          <span class="arena-theme-option-swatch stone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 18 2-8 5-5 5 2 5-1 2 12H3Z"/><path d="m5 13 5 2 4-4 6 2M10 5l1 5m4-3 1 6"/></svg></span>
+          <span class="arena-theme-option-copy"><b>سنگی</b><small>حیاط سنگ‌تراش</small></span>
+          <span class="arena-theme-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="arena-theme-option" type="button" data-arena-theme-choice="volcanic" aria-pressed="false">
+          <span class="arena-theme-option-swatch volcanic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m2.5 18 5.1-8 3.2 2.8 3.8-7.2 6.9 12.4H2.5Z"/><path d="m10.5 19 1-3 1.6 1.1 1-2.4"/></svg></span>
+          <span class="arena-theme-option-copy"><b>آتشفشانی</b><small>بازالت و گدازه</small></span>
+          <span class="arena-theme-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+    </div>
     <div id="hud" aria-label="وضعیت نبرد">
       <div class="side me">
         <div class="ava" id="pAva" aria-label="قهرمان بازیکن"></div>
