@@ -3219,11 +3219,11 @@ function nextReelVisualSymbol() {
   return spinSymbolKeys[reelVisualSeed % spinSymbolKeys.length]
 }
 
-function makeReelPreview(col, symbolKey) {
+function makeReelPreview(col, symbolKey, row = null) {
   const preview = document.createElement('div')
   preview.className = 'cell reelPreview'
   preview.setAttribute('aria-hidden', 'true')
-  paintReelSymbol(preview, symbolKey, col, null)
+  paintReelSymbol(preview, symbolKey, col, row)
   return preview
 }
 
@@ -3233,28 +3233,32 @@ async function spinReelColumn(column, col, finalGrid) {
   const visible = [...track.querySelectorAll(':scope > button.cell')].slice(0, 3)
   if (visible.length !== 3) return
 
-  const firstRect = visible[0].getBoundingClientRect()
-  const secondRect = visible[1].getBoundingClientRect()
-  const pitch = Math.max(1, secondRect.top - firstRect.top)
-  const fillerCounts = [5, 7, 9]
-  const stopAt = [620, 820, 1030]
+  // offsetTop measures the strip's layout pitch before the 3D row transforms distort its visual bounds.
+  const pitch = Math.max(1, visible[1].offsetTop - visible[0].offsetTop)
+  const fillerCounts = [14, 18, 22]
+  const stopAt = [1080, 1360, 1640]
   const fillerCount = fillerCounts[col]
   const finalSymbols = [0, 1, 2].map((row) => finalGrid[col * 3 + row])
-  const fillers = Array.from({ length: fillerCount }, () => makeReelPreview(col, nextReelVisualSymbol()))
-  const landings = finalSymbols.map((symbolKey) => makeReelPreview(col, symbolKey))
+  const fillers = Array.from({ length: fillerCount }, (_, index) => makeReelPreview(col, nextReelVisualSymbol(), index % 3))
+  const landings = finalSymbols.map((symbolKey, row) => makeReelPreview(col, symbolKey, row))
   track.replaceChildren(...visible, ...fillers, ...landings)
   track.style.transition = 'none'
   track.style.transform = 'translate3d(0, 0, 0)'
 
   // The result row is pre-seeded by genGrid; only transient symbols use the visual-only RNG.
   const endY = -(3 + fillerCount) * pitch
-  const cruiseY = endY * 0.78
+  const rampY = endY * 0.09
+  const cruiseY = endY * 0.74
+  const overshootY = endY - pitch * 0.035
   const endTransform = `translate3d(0, ${endY.toFixed(3)}px, 0)`
   const duration = stopAt[col]
   const animation = track.animate([
-    { transform: 'translate3d(0, 0, 0)', offset: 0, easing: 'linear' },
-    { transform: `translate3d(0, ${cruiseY.toFixed(3)}px, 0)`, offset: 0.74, easing: 'linear' },
-    { transform: endTransform, offset: 1, easing: 'cubic-bezier(.48,.55,.75,1)' }
+    { transform: 'translate3d(0, 0, 0)', offset: 0, easing: 'cubic-bezier(.42,0,1,1)' },
+    { transform: `translate3d(0, ${rampY.toFixed(3)}px, 0)`, offset: 0.09, easing: 'linear' },
+    { transform: `translate3d(0, ${cruiseY.toFixed(3)}px, 0)`, offset: 0.74, easing: 'cubic-bezier(.5,.5,.75,1)' },
+    { transform: endTransform, offset: 0.965, easing: 'cubic-bezier(.42,0,.7,.45)' },
+    { transform: `translate3d(0, ${overshootY.toFixed(3)}px, 0)`, offset: 0.98, easing: 'cubic-bezier(.35,.8,.65,1)' },
+    { transform: endTransform, offset: 1 }
   ], { duration, easing: 'linear', fill: 'forwards' })
   const anticipationTimer = setTimeout(() => column.classList.add('is-anticipating'), duration * 0.74)
   try {
@@ -3294,8 +3298,8 @@ async function animateReels(finalGrid) {
   })
 
   await Promise.all(columns.map((column, col) => spinReelColumn(column, col, finalGrid)))
-  // Leave a short, visible settle after the last reel lands; no result or payout waits on symbol sampling.
-  await new Promise((resolve) => setTimeout(resolve, 220))
+  // Let the last reel's spring-back finish before revealing the result and settling its rewards.
+  await new Promise((resolve) => setTimeout(resolve, 520))
 }
 
 function doSpin() {

@@ -4084,3 +4084,135 @@ button { font-family: inherit; }
   #cab #spinBtn { min-height: 41px; }
   #cab .invSlot { min-height: 25px; }
 }
+
+/* 3D reel depth: raised bezel, curved symbol faces, parallax columns and a
+   tuned acceleration / cruise / brake / rebound cycle on the real reel strip. */
+#cab .cabMid {
+  perspective: 1050px;
+  perspective-origin: 54% 48%;
+  transform-style: preserve-3d;
+}
+#cab .reelFrame {
+  transform: translateZ(8px) rotateY(-3.6deg) rotateX(.9deg);
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  box-shadow: inset 0 2px #fff7,inset 0 -10px 20px #000c,inset 0 0 0 4px #a36df515,0 0 0 1px #fff3,0 16px 30px #000b,0 0 25px #ae78ff4b;
+}
+#cab #reels {
+  perspective: 500px;
+  perspective-origin: 50% 48%;
+  transform-style: preserve-3d;
+}
+#cab .reelColumn {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform .24s cubic-bezier(.18,.78,.25,1),filter .24s,box-shadow .24s;
+}
+#cab .reelColumn:hover:not(.is-rolling) { transform: translateZ(5px); }
+#cab .reelWindow {
+  perspective: 390px;
+  transform-style: preserve-3d;
+  box-shadow: inset 0 0 18px #000d,0 0 0 1px #e2caff33,0 1px #ffffff24;
+}
+#cab .reelWindow::before {
+  content: "";
+  z-index: 2;
+  position: absolute;
+  inset: 0;
+  border: 1px solid #ffffff22;
+  border-radius: inherit;
+  background: linear-gradient(90deg,#080a17b8 0%,#ffffff0a 10%,transparent 26% 74%,#ffffff0a 90%,#080a17b8 100%),linear-gradient(180deg,#080a1780,transparent 18% 82%,#080a1791),radial-gradient(ellipse at 50% 50%,transparent 38%,#05071054 100%);
+  box-shadow: inset 0 0 12px #0009,inset 0 1px #ffffff20;
+  pointer-events: none;
+}
+#cab .reelTrack {
+  perspective: 440px;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+}
+#cab .reelTrack > .cell {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform,filter;
+}
+#cab .reelTrack > .cell[data-row="0"] {
+  transform: translateZ(2px) rotateX(9deg);
+  transform-origin: 50% 100%;
+}
+#cab .reelTrack > .cell[data-row="1"] { transform: translateZ(11px) scale(1.012); }
+#cab .reelTrack > .cell[data-row="2"] {
+  transform: translateZ(2px) rotateX(-9deg);
+  transform-origin: 50% 0%;
+}
+#cab .reelColumn.is-rolling .reelTrack > .cell {
+  filter: saturate(1.2) brightness(1.12) blur(.28px);
+}
+#cab .reelColumn.is-rolling .reelWindow::after {
+  content: "";
+  z-index: 3;
+  position: absolute;
+  inset: -44% 0;
+  opacity: .25;
+  background: repeating-linear-gradient(180deg,transparent 0 15px,#d8c4ff39 16px 17px,transparent 18px 30px),linear-gradient(180deg,transparent 30%,#fff3 48%,transparent 64%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: slotReelStreak .17s linear infinite;
+}
+#cab .reelColumn.is-anticipating { transform: translateZ(7px); }
+#cab .reelColumn.is-stopped {
+  animation: reelStopFlash .48s cubic-bezier(.18,.82,.22,1) both;
+}
+#cab #reels .cell.win { animation: reelWinGlow .58s ease-in-out 3 alternate; }
+#cab .sBtn,#cab .cabIcon,#cab .invSlot,#cab .machinePaytable {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+#cab .sBtn:hover:not(:disabled) { transform: translateY(-3px) translateZ(7px); }
+#cab .sBtn:active:not(:disabled) { transform: translateY(2px) translateZ(1px) scale(.99); }
+#cab #spinBtn:hover:not(:disabled) { box-shadow: 0 10px #793a2c,0 18px 30px #e5a64758,inset 0 2px #fff9df,inset 0 -5px #9b502d55,0 0 22px #ffcf5d70; }
+#cab #lever { transform-style: preserve-3d; perspective: 540px; }
+#cab #lever .knob { transform: translateZ(8px); }
+#cab #lever.pull .knob { transform: translateZ(8px) scale(.96); }
+#cab.machine-spinning .reelFrame { animation: reelFrameRattle 180ms ease-in-out infinite; }
+#cab.machine-nudging .reelFrame { animation: reelFrameNudge 260ms ease-in-out infinite; }
+@keyframes slotReelStreak {
+  from { transform: translateY(-13%); }
+  to { transform: translateY(13%); }
+}
+@keyframes reelStopFlash {
+  0% { transform: translateZ(0) scale(1); filter: brightness(1); box-shadow: inset 0 1px #fff2,0 4px 8px #0008; }
+  35% { transform: translateZ(13px) rotateX(-2deg) scale(1.045); filter: brightness(1.3) saturate(1.18); box-shadow: inset 0 1px #fff9,0 0 22px #ffd36c9c,0 12px 18px #000b; }
+  62% { transform: translateZ(-2px) rotateX(1deg) scale(.99); filter: brightness(.98); }
+  100% { transform: translateZ(0) scale(1); filter: brightness(1); box-shadow: inset 0 1px #ffffff12,inset 0 -7px 15px #00000054,0 3px 8px #00000048; }
+}
+@keyframes reelWinGlow {
+  from { filter: brightness(1.02) saturate(1.05); box-shadow: inset 0 2px #fff9d9,0 2px #943829,0 0 0 2px #fff1a966,0 0 14px #ffbb4280; }
+  to { filter: brightness(1.3) saturate(1.28); box-shadow: inset 0 2px #fffbd8,0 2px #943829,0 0 0 3px #fff1a9bb,0 0 29px #ffbb42; }
+}
+@keyframes reelFrameRattle {
+  0%,100% { transform: translate3d(0,0,8px) rotateY(-3.6deg) rotateX(.9deg); }
+  25% { transform: translate3d(1px,-1px,8px) rotateY(-3.9deg) rotateX(1deg) rotateZ(.12deg); }
+  50% { transform: translate3d(-1px,1px,8px) rotateY(-3.3deg) rotateX(.8deg) rotateZ(-.12deg); }
+  75% { transform: translate3d(1px,1px,8px) rotateY(-3.7deg) rotateX(1deg) rotateZ(.08deg); }
+}
+@keyframes reelFrameNudge {
+  0%,100% { transform: translate3d(0,0,8px) rotateY(-3.6deg) rotateX(.9deg); }
+  30% { transform: translate3d(2px,0,8px) rotateY(-4.3deg) rotateX(.5deg); }
+  70% { transform: translate3d(-2px,0,8px) rotateY(-2.9deg) rotateX(1.3deg); }
+}
+@media (width <= 820px) and (orientation: landscape) {
+  #cab .reelFrame { transform: translateZ(4px) rotateY(-2.2deg) rotateX(.6deg); }
+  #cab #reels { perspective: 460px; }
+}
+@media (orientation: portrait) {
+  #cab .reelFrame { transform: none; }
+  #cab .reelTrack > .cell[data-row="0"] { transform: translateZ(1px) rotateX(4deg); }
+  #cab .reelTrack > .cell[data-row="1"] { transform: translateZ(5px); }
+  #cab .reelTrack > .cell[data-row="2"] { transform: translateZ(1px) rotateX(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cab .reelColumn.is-rolling .reelWindow::after { animation: none; }
+  #cab.machine-spinning .reelFrame,#cab.machine-nudging .reelFrame { animation: none; }
+}
