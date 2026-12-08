@@ -4216,3 +4216,125 @@ button { font-family: inherit; }
   #cab .reelColumn.is-rolling .reelWindow::after { animation: none; }
   #cab.machine-spinning .reelFrame,#cab.machine-nudging .reelFrame { animation: none; }
 }
+
+/* Real-time Three.js cabinet shell; the DOM remains the accessible control surface. */
+#cab {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#cabinetModel {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 18px #000b) saturate(1.08);
+}
+#cab > :not(.cabinetModel) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Full-bleed battle composition: arena first, cabinet and combat HUD mounted into it. */
+#battle:not(.lobby-mode) {
+  gap: 0;
+  padding: 0;
+  background: radial-gradient(ellipse at 74% 47%,#24382b 0%,#141a17 72%,#080b11 100%);
+}
+#cab {
+  border-inline-end: 0;
+  padding-block: 10px;
+}
+#cab .cabTop {
+  border-bottom: 0;
+  padding-bottom: 5px;
+  background: linear-gradient(180deg,#080b16b8,#080b1600);
+}
+#stage {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#stage:before {
+  background: linear-gradient(180deg,#080b14a8 0%,#080b1433 10%,transparent 25% 74%,#080b1466 100%),radial-gradient(ellipse at 57% 48%,transparent 53%,#060a0a55 100%);
+}
+#hud {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 74px;
+  padding: 9px 22px 12px;
+  border: 0;
+  border-bottom: 1px solid #e2d5b41c;
+  border-radius: 0;
+  background: linear-gradient(180deg,#070a13e8,#0a0e1759 72%,transparent);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#timerWrap {
+  border-color: #d8c18a68;
+  border-radius: 4px;
+  background: linear-gradient(180deg,#1e1a26d9,#11131add);
+  box-shadow: inset 0 1px #fff2,0 4px 14px #0007;
+}
+#bottom {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 122px;
+  gap: 18px;
+  padding: 12px 20px 14px;
+  background: linear-gradient(0deg,#080b12e8 0%,#080b1270 62%,transparent 100%);
+}
+#benchPanel,#actBox {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#benchPanel {
+  padding: 4px 0 0;
+  border-top: 1px solid #c7b3784a;
+}
+#actBox { gap: 10px; padding: 0; }
+.benchHead b { color: #f5e8c8; text-shadow: 0 1px 8px #000; }
+.benchHead small { color: #c4c0ad; }
+.actionLabel { color: #e0d4b6; text-shadow: 0 1px 5px #000; }
+@media (orientation: portrait) {
+  #cab { padding-block: 6px; }
+  #hud { height: 62px; padding: 6px 12px 8px; }
+  #bottom { height: 106px; gap: 9px; padding: 9px 10px 10px; }
+}
+@media (orientation: landscape) {
+  #cab { height: 100%; max-height: none; }
+}
+@media (width <= 700px) and (orientation: landscape) {
+  #cab { padding-block: 5px; }
+  #hud { height: 58px; padding: 5px 12px 8px; }
+  #bottom { height: 96px; gap: 8px; padding: 8px 10px; }
+}
+#cab.cabinet-3d-fallback {
+  border: 3px solid #c99549;
+  border-radius: 22px;
+  background: linear-gradient(145deg,#30203b,#100e19 55%,#1e1724);
+  box-shadow: inset 0 0 0 4px #ffe0a01a,0 18px 44px #000b;
+}
+#cab.cabinet-3d-fallback #cabinetModel { display: none; }
+#cab.machine-spinning #cabinetModel { animation: cabinetSpinGlow .34s ease-in-out infinite alternate; }
+#cab.machine-win #cabinetModel,#cab.machine-jackpot #cabinetModel,#cab.machine-risk-win #cabinetModel {
+  filter: drop-shadow(0 0 13px #ffca5570) drop-shadow(0 16px 18px #000b) saturate(1.25) brightness(1.08);
+}
+@keyframes cabinetSpinGlow {
+  from { filter: drop-shadow(0 0 5px #a474ff40) drop-shadow(0 16px 18px #000b) saturate(1.05) brightness(.98); }
+  to { filter: drop-shadow(0 0 17px #ffcf6588) drop-shadow(0 16px 18px #000b) saturate(1.27) brightness(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cab.machine-spinning #cabinetModel { animation: none; }
+}

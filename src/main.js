@@ -359,6 +359,288 @@ scene.fog = new THREE.Fog(0x111821, 42, 96)
 
 const camera = new THREE.PerspectiveCamera(Number(new URLSearchParams(location.search).get('fov') || 36), 16 / 9, 0.1, 300)
 
+/* A small, real Three.js machine shell sits behind the interactive reel glass.
+   It is rendered only on resize; reel motion stays in the DOM for crisp input. */
+let slotCabinet3D = null
+function makeCabinetSignTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 1024
+  canvas.height = 384
+  const ctx = canvas.getContext('2d')
+  const bg = ctx.createLinearGradient(0, 0, 0, canvas.height)
+  bg.addColorStop(0, '#46152e')
+  bg.addColorStop(.46, '#171126')
+  bg.addColorStop(1, '#090d19')
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  const halo = ctx.createRadialGradient(512, 145, 8, 512, 145, 450)
+  halo.addColorStop(0, '#8c3ed36e')
+  halo.addColorStop(.55, '#39246c40')
+  halo.addColorStop(1, '#090d1900')
+  ctx.fillStyle = halo
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.strokeStyle = '#f5d788'
+  ctx.lineWidth = 13
+  ctx.strokeRect(22, 20, canvas.width - 44, canvas.height - 40)
+  ctx.strokeStyle = '#ffffff50'
+  ctx.lineWidth = 3
+  ctx.strokeRect(38, 36, canvas.width - 76, canvas.height - 72)
+  // Keep the physical marquee as a lit, blank surface; live DOM lettering sits above it.
+  ctx.shadowColor = '#ffcc58'
+  ctx.shadowBlur = 22
+  ctx.fillStyle = '#ffdf87'
+  for (let i = 0; i < 9; i++) {
+    const x = 150 + i * 90
+    ctx.beginPath()
+    ctx.arc(x, 192, i === 4 ? 7 : 4, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.shadowBlur = 0
+  ctx.strokeStyle = '#ffe09b88'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(185, 246)
+  ctx.lineTo(839, 246)
+  ctx.stroke()
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
+  return texture
+}
+
+function createSlotCabinet3D() {
+  const host = $('cab')
+  const canvas = $('cabinetModel')
+  if (!host || !canvas || slotCabinet3D) return
+  try {
+    const cabinetRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' })
+    cabinetRenderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5))
+    cabinetRenderer.setClearColor(0x000000, 0)
+    cabinetRenderer.outputColorSpace = THREE.SRGBColorSpace
+    cabinetRenderer.toneMapping = THREE.ACESFilmicToneMapping
+    cabinetRenderer.toneMappingExposure = 1.14
+
+    const cabinetScene = new THREE.Scene()
+    cabinetScene.background = null
+    cabinetScene.add(new THREE.HemisphereLight(0xffe4bd, 0x160c25, 2.0))
+    const warmKey = new THREE.DirectionalLight(0xffd58c, 3.2)
+    warmKey.position.set(-4.5, 8.5, 8)
+    cabinetScene.add(warmKey)
+    const violetFill = new THREE.PointLight(0x9b55ff, 16, 15, 2)
+    violetFill.position.set(-1.4, 6.4, 3.8)
+    cabinetScene.add(violetFill)
+    const tealRim = new THREE.PointLight(0x55e0cc, 7, 12, 2)
+    tealRim.position.set(3.2, 2.2, -1.5)
+    cabinetScene.add(tealRim)
+
+    const materials = {
+      shell: new THREE.MeshStandardMaterial({ color: 0x261426, metalness: .68, roughness: .3 }),
+      front: new THREE.MeshStandardMaterial({ color: 0x321b35, metalness: .58, roughness: .26 }),
+      panel: new THREE.MeshStandardMaterial({ color: 0x171321, metalness: .55, roughness: .24 }),
+      brass: new THREE.MeshStandardMaterial({ color: 0xc8974d, metalness: .84, roughness: .22 }),
+      paleBrass: new THREE.MeshStandardMaterial({ color: 0xf2d58b, metalness: .7, roughness: .18 }),
+      chrome: new THREE.MeshStandardMaterial({ color: 0xb8b4bf, metalness: .9, roughness: .17 }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x080b14, metalness: .35, roughness: .2 }),
+      red: new THREE.MeshStandardMaterial({ color: 0x9d293d, metalness: .42, roughness: .2, emissive: 0x340710, emissiveIntensity: .48 }),
+      teal: new THREE.MeshStandardMaterial({ color: 0x35cdb9, metalness: .32, roughness: .2, emissive: 0x07564d, emissiveIntensity: .65 })
+    }
+    const cabinet = new THREE.Group()
+    cabinet.rotation.y = -.018
+    cabinetScene.add(cabinet)
+    const rounded = (width, height, depth, material, x, y, z, radius = .07, segments = 5) => {
+      const bevel = Math.max(.008, Math.min(radius, width * .44, height * .44, depth * .44))
+      const mesh = new THREE.Mesh(new RoundedBoxGeometry(width, height, depth, segments, bevel), material)
+      mesh.position.set(x, y, z)
+      mesh.castShadow = true
+      mesh.receiveShadow = true
+      cabinet.add(mesh)
+      return mesh
+    }
+
+    // Rounded cast shell, inset face plate and metal rails give the object a real side profile.
+    rounded(2.62, 7.72, 1.08, materials.shell, 0, 3.86, 0, .19, 7)
+    rounded(2.43, 7.5, .15, materials.front, 0, 3.86, .51, .14, 7)
+    rounded(2.27, 7.32, .045, materials.panel, 0, 3.86, .61, .1, 6)
+    for (const side of [-1, 1]) {
+      rounded(.075, 7.02, .075, materials.brass, side * 1.16, 3.86, .67, .03, 4)
+      rounded(.022, 6.82, .03, materials.paleBrass, side * 1.16, 3.86, .719, .01, 3)
+    }
+    rounded(2.4, .18, .13, materials.brass, 0, 7.48, .65, .06, 5)
+    rounded(2.36, .16, .13, materials.brass, 0, .25, .65, .06, 5)
+    rounded(2.54, .36, 1.18, materials.shell, 0, .16, 0, .1, 5)
+    rounded(2.35, .12, .98, materials.brass, 0, .39, .02, .05, 4)
+
+    // Physical marquee backing and a lit, textured sign (the DOM copy remains selectable).
+    rounded(2.15, .92, .18, materials.brass, 0, 6.94, .67, .12, 6)
+    rounded(2.02, .78, .1, materials.dark, 0, 6.94, .79, .09, 5)
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.92, .68), new THREE.MeshBasicMaterial({ map: makeCabinetSignTexture(), toneMapped: false }))
+    sign.position.set(0, 6.94, .85)
+    cabinet.add(sign)
+
+    // Recessed, bevelled reel well behind the three live HTML reels.
+    rounded(2.18, 2.98, .19, materials.brass, 0, 4.98, .68, .11, 6)
+    rounded(2.03, 2.83, .13, materials.dark, 0, 4.98, .81, .09, 6)
+    rounded(1.91, 2.68, .045, materials.panel, 0, 4.98, .9, .07, 5)
+    const cabinetBulbs = []
+    for (let i = 0; i < 11; i++) {
+      const x = -1.02 + i * .204
+      const bulbMat = new THREE.MeshStandardMaterial({ color: 0xffd775, emissive: i % 2 ? 0x8a4313 : 0xb34a1a, emissiveIntensity: 1.25, metalness: .14, roughness: .16 })
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(.053, 12, 8), bulbMat)
+      bulb.position.set(x, 6.52, .83)
+      cabinet.add(bulb)
+      cabinetBulbs.push(bulbMat)
+    }
+
+    // The 3D lever shares the DOM lever's pull rhythm while retaining a physical hinge.
+    const leverAssembly = new THREE.Group()
+    leverAssembly.position.set(1.13, 4.45, .79)
+    cabinet.add(leverAssembly)
+    const leverSocket = new THREE.Mesh(new THREE.TorusGeometry(.19, .045, 12, 24), materials.paleBrass)
+    leverAssembly.add(leverSocket)
+    const leverRod = new THREE.Mesh(new THREE.CylinderGeometry(.035, .048, 1.38, 14), materials.chrome)
+    leverRod.position.set(0, .69, -.03)
+    leverAssembly.add(leverRod)
+    const leverKnob = new THREE.Mesh(new THREE.SphereGeometry(.19, 20, 14), materials.red)
+    leverKnob.position.set(0, 1.43, 0)
+    leverAssembly.add(leverKnob)
+    // Lower speaker grille and coin return give the long cabinet face real hardware detail.
+    rounded(1.22, .42, .095, materials.brass, 0, 1.53, .67, .07, 5)
+    rounded(1.10, .30, .055, materials.dark, 0, 1.53, .735, .05, 4)
+    for (let i = 0; i < 7; i++) {
+      const x = -.36 + i * .12
+      rounded(.024, .21, .018, materials.paleBrass, x, 1.53, .773, .01, 3)
+    }
+    rounded(.36, .075, .035, materials.paleBrass, 0, .87, .72, .03, 4)
+    rounded(.27, .022, .025, materials.dark, 0, .87, .75, .008, 3)
+    for (const x of [-1.07, 1.07]) {
+      for (const y of [.64, 1.53, 2.78, 4.05, 5.78, 7.18]) {
+        const rivet = new THREE.Mesh(new THREE.SphereGeometry(.032, 12, 8), materials.paleBrass)
+        rivet.position.set(x, y, .73)
+        cabinet.add(rivet)
+      }
+    }
+    rounded(2.08, 1.22, .13, materials.brass, 0, 2.1, .68, .11, 6)
+    rounded(1.96, 1.08, .13, materials.front, 0, 2.1, .78, .08, 5)
+    const mainButton = new THREE.Mesh(new THREE.CylinderGeometry(.27, .3, .13, 32), materials.brass)
+    mainButton.rotation.x = Math.PI / 2
+    mainButton.position.set(-.57, 2.24, .9)
+    cabinet.add(mainButton)
+    const mainButtonCap = new THREE.Mesh(new THREE.SphereGeometry(.205, 20, 12), materials.red)
+    mainButtonCap.position.set(-.57, 2.24, .99)
+    cabinet.add(mainButtonCap)
+    for (const [x, material] of [[.34, materials.teal], [.91, materials.red]]) {
+      const button = new THREE.Mesh(new THREE.CylinderGeometry(.115, .14, .09, 24), materials.brass)
+      button.rotation.x = Math.PI / 2
+      button.position.set(x, 2.2, .9)
+      cabinet.add(button)
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 10), material)
+      cap.position.set(x, 2.2, .965)
+      cabinet.add(cap)
+    }
+
+    const camera3D = new THREE.PerspectiveCamera(38, 1, .1, 40)
+    const cabinetMotionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    let cabinetMotion = 'idle'
+    let cabinetMotionFrame = 0
+    let cabinetMotionLastRender = 0
+    const renderMachineMotion = (now) => {
+      if (cabinetMotion === 'idle') return
+      const seconds = now / 1000
+      const spinning = cabinetMotion === 'machine-spinning' || cabinetMotion === 'machine-nudging'
+      const celebrating = ['machine-win', 'machine-jackpot', 'machine-risk-win'].includes(cabinetMotion)
+      const losing = ['machine-miss', 'machine-risk-loss'].includes(cabinetMotion)
+      if (spinning) {
+        const pull = .5 - .5 * Math.cos(seconds * (cabinetMotion === 'machine-spinning' ? 12 : 20))
+        leverAssembly.scale.y = 1 - .28 * pull
+        cabinetBulbs.forEach((material, index) => {
+          material.emissiveIntensity = .4 + 1.8 * (.5 + .5 * Math.sin(seconds * 22 - index * .82))
+        })
+        violetFill.intensity = 10 + 18 * (.5 + .5 * Math.sin(seconds * 17))
+        tealRim.intensity = 4 + 9 * (.5 + .5 * Math.sin(seconds * 14 + .7))
+      } else if (celebrating) {
+        leverAssembly.scale.y = 1
+        const pulse = .5 + .5 * Math.sin(seconds * (cabinetMotion === 'machine-jackpot' ? 15 : 9))
+        cabinetBulbs.forEach((material, index) => {
+          const chase = .5 + .5 * Math.sin(seconds * 12 - index * .95)
+          material.emissiveIntensity = cabinetMotion === 'machine-jackpot' ? 1.2 + 2.6 * chase : 1.1 + 1.9 * Math.max(pulse, chase)
+        })
+        violetFill.intensity = 15 + 20 * pulse
+        tealRim.intensity = 7 + 13 * (1 - pulse)
+      } else if (losing) {
+        leverAssembly.scale.y = 1
+        cabinetBulbs.forEach((material, index) => {
+          material.emissiveIntensity = index % 3 === Math.floor(seconds * 3) % 3 ? .95 : .18
+        })
+        violetFill.intensity = 3
+        tealRim.intensity = 1.5
+      }
+      cabinetRenderer.render(cabinetScene, camera3D)
+    }
+    const setCabinetMotion = (state = 'idle') => {
+      cabinetMotion = state || 'idle'
+      if (cabinetMotionFrame) cancelAnimationFrame(cabinetMotionFrame)
+      cabinetMotionFrame = 0
+      if (cabinetMotion === 'idle' || cabinetMotionPreference?.matches) {
+        const celebrating = ['machine-win', 'machine-jackpot', 'machine-risk-win'].includes(cabinetMotion)
+        const losing = ['machine-miss', 'machine-risk-loss'].includes(cabinetMotion)
+        leverAssembly.scale.y = 1
+        cabinetBulbs.forEach((material) => { material.emissiveIntensity = celebrating ? 1.8 : losing ? .42 : 1.25 })
+        violetFill.intensity = celebrating ? 24 : losing ? 3 : 16
+        tealRim.intensity = celebrating ? 12 : losing ? 2 : 7
+        cabinetRenderer.render(cabinetScene, camera3D)
+        return
+      }
+      const animateMachine = (now) => {
+        cabinetMotionFrame = 0
+        if (cabinetMotion === 'idle') return
+        if (now - cabinetMotionLastRender >= 1000 / 24) {
+          cabinetMotionLastRender = now
+          renderMachineMotion(now)
+        }
+        cabinetMotionFrame = requestAnimationFrame(animateMachine)
+      }
+      cabinetMotionLastRender = 0
+      cabinetMotionFrame = requestAnimationFrame(animateMachine)
+    }
+    const resize = () => {
+      const rect = host.getBoundingClientRect()
+      if (rect.width < 2 || rect.height < 2) return
+      const pixelRatio = Math.min(devicePixelRatio || 1, 1.5)
+      if (cabinetRenderer.getPixelRatio() !== pixelRatio) cabinetRenderer.setPixelRatio(pixelRatio)
+      const aspect = rect.width / rect.height
+      const pixelWidth = Math.floor(rect.width * pixelRatio)
+      const pixelHeight = Math.floor(rect.height * pixelRatio)
+      if (canvas.width === pixelWidth && canvas.height === pixelHeight && Math.abs(camera3D.aspect - aspect) < .001) return
+      const verticalFit = clamp(.34 / aspect, .48, 1)
+      cabinet.scale.y = verticalFit
+      const distance = 12 * verticalFit
+      camera3D.aspect = aspect
+      camera3D.position.set(2.35 * verticalFit, 4.72 * verticalFit, distance)
+      camera3D.lookAt(0, 3.86 * verticalFit, 0)
+      camera3D.updateProjectionMatrix()
+      cabinetRenderer.setSize(rect.width, rect.height, false)
+      cabinetRenderer.render(cabinetScene, camera3D)
+    }
+    slotCabinet3D = { renderer: cabinetRenderer, scene: cabinetScene, camera: camera3D, group: cabinet, resize, setMotion: setCabinetMotion }
+    if ('ResizeObserver' in window) {
+      slotCabinet3D.observer = new ResizeObserver(resize)
+      slotCabinet3D.observer.observe(host)
+    }
+    // Keep the model's drawing buffer in lockstep with both layout and visual-viewport changes.
+    addEventListener('resize', resize, { passive: true })
+    window.visualViewport?.addEventListener('resize', resize, { passive: true })
+    addEventListener('orientationchange', () => setTimeout(resize, 320), { passive: true })
+    resize()
+  } catch (error) {
+    canvas.dataset.fallback = 'true'
+    host.classList.add('cabinet-3d-fallback')
+    console.warn('3D slot cabinet fallback:', error)
+  }
+}
+function resizeSlotCabinet3D() {
+  slotCabinet3D?.resize()
+}
+
 const key = new THREE.DirectionalLight(0xfff1df, 2.55)
 key.position.set(-6, 16, 9)
 key.castShadow = true
@@ -3207,9 +3489,16 @@ function setCabinetState(state, duration = 0) {
   if (!cabinet) return
   clearTimeout(cabinetStateTimer)
   cabinet.classList.remove(...CABINET_STATES)
-  if (!state) return
+  if (!state) {
+    slotCabinet3D?.setMotion('idle')
+    return
+  }
   cabinet.classList.add(state)
-  if (duration > 0) cabinetStateTimer = setTimeout(() => cabinet.classList.remove(state), duration)
+  slotCabinet3D?.setMotion(state)
+  if (duration > 0) cabinetStateTimer = setTimeout(() => {
+    cabinet.classList.remove(state)
+    slotCabinet3D?.setMotion('idle')
+  }, duration)
 }
 
 let reelVisualSeed = 0x5a17c9e3
@@ -4713,7 +5002,7 @@ $('homeBtn').onclick = () => {
   $('resultScreen').classList.remove('on')
   resetToMenu()
 }
-$('rotSkip').onclick = () => { $('rotate').classList.remove('on'); document.body.dataset.rotSkip = '1'; fitCamera() }
+$('rotSkip').onclick = () => { $('rotate').classList.remove('on'); document.body.dataset.rotSkip = '1'; fitCamera(); resizeSlotCabinet3D() }
 
 function resetToMenu() {
   G.phase = 'menu'
@@ -4768,6 +5057,7 @@ function onResize() {
   const st = stageSize()
   renderer.setSize(st.w, st.h, false)
   fitCamera()
+  resizeSlotCabinet3D()
   checkOrientation()
 }
 addEventListener('resize', onResize)
@@ -4824,6 +5114,7 @@ function animate() {
 
 renderHome()
 buildReelDOM()
+createSlotCabinet3D()
 onResize()
 animate()
 const gameAssetsReady = Promise.all([loadModels(), loadProps()]).then(() => {
