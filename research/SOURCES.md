@@ -1,7 +1,7 @@
 # SOURCES — فهرست منابع شماره‌دار
 
 > ادعاهای عددیِ بیرونی باید به شناسه‌های منبع ارجاع دهند؛ اندازه‌گیری‌های کد/محاسبات محلی باید روش و artifact خود را مشخص کنند (مانند `[M#]`).
-> تاریخ ثبت بازبینی: ۲۰۲۶-۱۲-۰۱. هدف قدیمی: ۵۰۰ منبع مستقل و قابل‌ردیابی (هدف آرشیوی، نه معیار کیفیت/قبولی؛ بدون پرکردن مصنوعی). وضعیت واقعی: **۲۱۳ ردیف شماره‌دار**؛ این عدد مساوی با منابع مستقل fetch/اعتبارسنجی‌شده نیست. گروه H و بخش‌هایی از گروه I فقط کاتالوگ URL هستند و تا بررسی محتوا، شاهد سطح ۳ محسوب نمی‌شوند. S11–S15 و S201–S219 و S221–S224 بر پایهٔ واکشی‌های ثبت‌شده در دورهای پیشین‌اند؛ در این بازبینی S220 (صفحهٔ Steam بازی Balatro)، S225 (صفحهٔ دیداری slot «Fantasy»)، S226 (صفحهٔ screenshot فهرست Marvel Rivals)، S228–S229 (صفحهٔ فروشگاه Setr's Auto Battler و راهنمای Into the Breach) و S230 (راهنمای Teamfight Tactics در Dignitas) مستقیماً واکشی شدند. S227 از جست‌وجوی تصویری دیده شد، اما واکشی پست Reddit با 403 رد شد. خود Slotbound و patch notes آن چند URL از یک ناشر/توسعه‌دهنده‌اند، پس منابع مستقلِ جداگانه محسوب نمی‌شوند.
+> تاریخ ثبت بازبینی: ۲۰۲۶-۱۲-۰۱. هدف آرشیوی قدیمی: ۵۰۰ ردیف؛ این هدف معیار کیفیت/قبولی نیست. وضعیت فعلی: **۲۷۶ ردیف شماره‌دار** پس از افزودن S231–S293؛ این شمار نه تعداد URLهای یکتای deduplicate‌شده است و نه تعداد منابع مستقلِ واکشی/اعتبارسنجی‌شده. گروه H و بخش‌هایی از گروه I کاتالوگ هستند و تا بررسی کامل، شاهد سطح ۳ محسوب نمی‌شوند. در این نوبت S231–S248 (چهار patch رقبا، ده صفحهٔ WAI و چهار سند فنی multiplayer)، S249–S259 (یازده مقاله/صفحهٔ پژوهشی)، S260–S269 (ده راهنمای WAI)، S270–S281 (دوازده صفحهٔ پژوهشی تکمیل‌شده: ده انتشار اولیهٔ تجربی و دو مرور شواهد، یکی نظام‌مند/meta-analysis) و S282–S293 (دوازده راهنمای WAI تکمیل‌شده) با همهٔ chunkهای گزارش‌شدهٔ صفحات ثبت‌شده واکشی شدند. دفتر 17 اکنون ۱۰۲ URL کامل و یکتای صریحاً ثبت‌شده دارد؛ در شمار پژوهش، ۲۰ انتشار اولیهٔ تجربی/داده‌محور، دو مرور شواهد (یکی مرور نظام‌مند/meta-analysis) و یک پیش‌چاپ شبیه‌سازی/روش‌شناختی از هم جدا هستند؛ مطالعهٔ انسانی روی SlotBrawl همچنان انجام نشده است. S11/S12/S201/S202، S209–S212، S214–S220 و منابع فنی S32/S35/S65 نیز دوباره/برای نخستین‌بار با همهٔ chunkها خوانده شدند؛ S204–S208 در refetch فعلی فقط shell بودند و در شمارش hard نمی‌آیند. فهرست exact URLهای کامل و قواعد جداسازی تعداد URL از مطالعات مستقل در `research/17-competitive-source-audit.md` است. S227 فقط با جست‌وجوی تصویر دیده شد و واکشی پست Reddit با 403 رد شد. چند patch رسمی از یک توسعه‌دهنده، حتی اگر URLهایشان یکتا باشد، چند مطالعهٔ مستقل به‌حساب نمی‌آیند.
 
 ---
 
@@ -62,8 +62,8 @@
 
 | # | منبع | نوع | نکته |
 |---|---|---|---|
-| S11 | https://store.steampowered.com/app/4459590/Slotbound/ | صفحهٔ رسمی Steam، fetch شد | تک‌نفره؛ ۳×۳، احضار نیرو، تکامل، Items/Cores/Imprints; تصاویر و تریلر |
-| S12 | https://www.gamemeca.com/en/view.php?gid=1783506 | گزارش مستقل GameMeca، fetch شد | چرخش→احضار؛ مصرف واحد اضافی برای تکامل؛ Relicها |
+| S11 | https://store.steampowered.com/app/4459590/Slotbound/ | صفحهٔ رسمی Steam، دوباره در ۲۰۲۶-۱۲-۰۱ با همهٔ chunkها (۳/۳) خوانده شد | متن رسمی: تک‌نفره؛ ماشین ۳×۳، احضار/جذب/تکامل، Random Stats، Imprints، Items و Cores؛ system requirements و metadata. فروشگاه/متن تبلیغاتی است، نه ارزیابی مستقل؛ شمار review پویاست و برای KPI استفاده نمی‌شود. |
+| S12 | https://www.gamemeca.com/en/view.php?gid=1783506 | گزارش GameMeca، کامل در ۲۰۲۶-۱۲-۰۱ (۱/۱)؛ متن انگلیسی برچسب ترجمهٔ AI دارد | چرخش ۳×۳→احضار، مصرف واحد اضافی برای evolve، relicها و تصاویر از ارائهٔ سازنده را توصیف می‌کند؛ برای mechanics فقط به‌عنوان editorial cross-check. خود مقالهٔ ۱۴ نوامبر ادعای release در ۱۳ اوت و review snapshot در ۱۴ اوت دارد، درحالی‌که Steam store page تاریخ عرضه را ۱۲ نوامبر نشان می‌دهد؛ همین ناسازگاری زمانی باعث می‌شود اعداد wishlists/review/approval آن برای تحلیل استفاده نشوند. منبع مستقل از سازنده است اما مطالعهٔ کاربری/آزمایشی نیست. |
 | S13 | https://www.mobygames.com/game/273116/slotbound/ | فهرست بازی، fetch شد | توصیف رسمی/فرادادهٔ ژانر و بازی تک‌نفره |
 | S14 | https://store.steampowered.com/news/app/4459590/view/683019270749159889 | خبر رسمی Steam، fetch شد | توسعه‌دهنده ۲۰۰٬۰۰۰ فروش در کمتر از یک هفته را اعلام می‌کند |
 | S15 | https://store.steampowered.com/news/app/4459590/view/649241729050870626 | خبر رسمی Steam، fetch شد | توسعه‌دهنده ۱۰۰٬۰۰۰ فروش در سه روز و آپدیت‌های مبتنی بر بازخورد را اعلام می‌کند |
@@ -84,10 +84,10 @@
 |---|---|---|
 | S30 | https://www.w3.org/TR/WCAG22/ | استاندارد دسترس‌پذیری |
 | S31 | https://developer.android.com/guide/topics/media/media3 | مستندات پلتفرم |
-| S32 | https://www.khronos.org/gltf/ | استاندارد glTF |
+| S32 | https://www.khronos.org/gltf/ | Khronos glTF overview؛ واکشی کامل ۳/۳ در ۲۰۲۶-۱۲-۰۱ | استاندارد royalty-free برای توصیف و انتقال مدل/scene سه‌بعدی با glTF/GLB، extensions، tools و PBR/texture ecosystems؛ برای پایداری و pipeline asset، نه مدرک پرفورمنس خاص بازی. |
 | S33 | https://threejs.org/docs/ | مستندات موتور |
 | S34 | https://play.google.com/about/developer-content-policy/ | سیاست فروشگاه |
-| S35 | https://support.google.com/googleplay/android-developer/answer/9859455 | الزامات داده و حریم خصوصی |
+| S35 | https://support.google.com/googleplay/android-developer/answer/9859455 | Google Play Console Help: Prepare your app for review، واکشی کامل ۳/۳ در ۲۰۲۶-۱۲-۰۱ | راهنمای declarations مربوط به privacy policy، ads، sign-in/access instructions، target audience/content، permissions و rating؛ platform-policy guidance, نه مشاورهٔ حقوقی و نه تست محصول. الزامات جاری باید پیش از انتشار دوباره بررسی شوند. |
 | S36 | https://developer.android.com/topic/performance/vitals | معیارهای کارایی |
 
 ## گروه F — دارایی‌های CC0 استفاده‌شده (همه از گیت‌هاب)
@@ -143,7 +143,7 @@
 | S62 | https://developers.google.com/web/fundamentals/performance/rendering |
 | S63 | https://web.dev/articles/rail |
 | S64 | https://developer.android.com/topic/performance/rendering |
-| S65 | https://developer.android.com/games/optimize |
+| S65 | https://developer.android.com/games/optimize — Android Developers game performance guide, full 4/4 on 2026-12-01; Systrace, frame pacing, touch latency and thermal/power considerations; technical checklist only, not a benchmark of our build. |
 | S66 | https://support.google.com/googleplay/android-developer/answer/9857753 |
 | S67 | https://play.google.com/intl/en_us/about/developer-content-policy/ |
 | S68 | https://gdpr-info.eu/ |
@@ -297,30 +297,32 @@
 
 ## گروه J — Slotbound، صفحات رسمی و مقایسه‌های محدود (ثبت‌شده در auditهای مورخ ۲۰۲۶-۱۲-۰۱)
 
-> صفحات S201–S219 بر اساس مرورهای ثبت‌شدهٔ پیشین‌اند و در این بازبینی دوباره واکشی نشدند؛ صفحهٔ Balatro یعنی S220 در ثبت audit مورخ ۲۰۲۶-۱۲-۰۱ مستقیم باز شد. صفحات خبری و محصول برای ویژگی/اعلام سازنده منبع مستقیم‌اند، نه ارزیابی مستقل. شاخص‌های review، فروشگاه و تعداد کاربر پویا هستند و بدون تاریخ دسترسی نباید به‌عنوان عدد دائمی نقل شوند.
+> به‌روزرسانی ۲۰۲۶-۱۲-۰۱: S201–S202، S210، S212، S214–S220 در این نوبت با همهٔ chunkهای گزارش‌شده دوباره واکشی شدند. S203 یک News Hub است؛ S209، S211 و S213 در این نوبت واکشی نشدند. URLهای S204–S208 در refetch فعلی فقط shell/navigation دادند؛ خلاصهٔ قبلی حفظ است، اما hard-count `research/17` آن‌ها را تا دسترسی دوباره به متن کامل کنار می‌گذارد. صفحات رسمی برای ویژگی/اعلام توسعه‌دهنده‌اند، نه ارزیابی مستقل؛ شمار review، فروشگاه و کاربر پویاست و نباید به‌عنوان benchmark ثابت نقل شود.
 
 | # | منبع | نوع | نکتهٔ استفاده‌شده |
 |---|---|---|---|
-| S201 | https://store.steampowered.com/app/4906570/Slotbound_Demo/ | صفحهٔ رسمی Steam Demo | توضیح رسمی ۳×۳، احضار/جذب، Items/Cores و ویژگی‌های Demo؛ صفحه آن را Single-player معرفی می‌کند و برچسب‌های کنترل/دسترس‌پذیری دارد. وزن کامل نمادها در صفحه نیست. |
-| S202 | https://steamcommunity.com/achievements/4459590 | دستاوردهای رسمی Steam Community | نمونهٔ دستاوردها: ۴+ line برنده در یک نوبت، ۳+ line با یک Shift/Nudge، جذب، ۳ ستاره و summonهای چندتایی. ترجمهٔ صفحه هنگام واکشی فرانسوی بود؛ درصدهای دستاورد پویا هستند. |
+| S201 | https://store.steampowered.com/app/4906570/Slotbound_Demo/ | صفحهٔ رسمی Steam Demo، دوباره در ۲۰۲۶-۱۲-۰۱ با همهٔ chunkها (۶/۶) خوانده شد | توضیح رسمی ۳×۳، summon/absorb، Random Stats، Imprints/Items/Cores؛ صفحه، Single-player، adjustable difficulty، save-anytime، custom volume، no QTE، play-at-own-pace، controller support و gallery را فهرست می‌کند. وزن کامل نمادها در صفحه نیست. Steam page یک source first-party است، نه معاینهٔ conformance یا user study؛ review counts پویاست و بخش نظرات هنگام fetch شامل تاریخ‌های پس از ۲۰۲۶-۱۲-۰۱ بود، بنابراین آمار و نظرات آینده‌دار در تحلیل به‌کار نمی‌روند. executable Demo اجرا نشده است. |
+| S202 | https://steamcommunity.com/achievements/4459590 | دستاوردهای رسمی Steam Community، واکشی ۲۰۲۶-۱۲-۰۱، ۱/۱ | متن انگلیسیِ fetch‌شده شرایطی چون ۴+ winning line در یک spin، ۳+ line با یک Nudge، جذب، ۳ ستاره و summonهای چندتایی را دارد. این‌ها شرط دستاورد/قواعد اعلام‌شده‌اند؛ نرخ تکمیل پویا است و به‌عنوان retention یا prevalence تفسیر نمی‌شود. |
 | S203 | https://store.steampowered.com/news/app/4459590 | News Hub رسمی Steam | نمایهٔ updateها و تاریخ‌ها؛ برای جزئیات هر تغییر به patch note مستقل همان نسخه رجوع شود. |
 | S204 | https://store.steampowered.com/news/app/4459590/view/649241729050871367 | یادداشت رسمی Slotbound v1.0.1 | نشانگر تعداد wave تا refresh فروشگاه؛ میانبرهای Fate Stone/Reroll/Nudge و تنظیم‌پذیری Controls؛ پیمایش صفحهٔ تنظیمات. |
 | S205 | https://store.steampowered.com/news/app/4459590/view/683019270749159972 | یادداشت رسمی Slotbound v1.0.2 | بهبود کارایی Endless و اصلاح mismatch tooltip آمادگی/نبرد؛ متن Odds Book شرط jackpot یکسان‌بودن هر ۹ خانه با شمارش Joker را روشن می‌کند. |
 | S206 | https://store.steampowered.com/news/app/4459590/view/683019270749160268 | یادداشت رسمی Slotbound v1.0.3 | پنجرهٔ Damage Taken منبع shield/جان ازدست‌رفته را شرح می‌دهد؛ Collection از tab میدان باز و بر اساس faction فیلتر می‌شود؛ Give Up نتیجه/پاداش را روشن می‌کند. |
 | S207 | https://store.steampowered.com/news/app/4459590/view/683019904491716727 | یادداشت رسمی Slotbound v1.0.4 (1) | باگ attack speed وابسته به FPS پایین و triggerهای چندهدفه؛ نیز ناوبری back و اشکال لبه/متن در نمایش. |
 | S208 | https://store.steampowered.com/news/app/4459590/view/683019904491718498 | یادداشت رسمی Slotbound v1.0.4 (2) | اصلاح الگوی تکرارشوندهٔ reels در Hammer of Fate، دامنهٔ Overlord و فرمول Chain damage؛ patch note دربارهٔ قاعدهٔ update است، نه odds کل بازی. |
-| S209 | https://teamfighttactics.leagueoflegends.com/en-us/ | صفحهٔ رسمی TFT | مرجع ثانویه برای معرفی محصول و پلتفرم؛ نه قالب بازی ما. |
-| S210 | https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/ | یادداشت رسمی TFT 19.1 | اطلاعات فروشگاه، احتمالات/استخر واحدهای مشترک و واحدهای unlockable؛ فقط برای مطالعهٔ شفاف‌سازی قواعد و UI اقتصاد. |
-| S211 | https://marvelsnap.com/ | سایت رسمی Marvel Snap | معرفی رسمی بازی/ریتم و سیستم کارت؛ اطلاعات شمارشی صفحه ممکن است تغییر کند. |
-| S212 | https://marvelsnap.com/patch-notes-november-17-2026/ | یادداشت رسمی Marvel Snap، ۲۰۲۶-۱۱-۱۷ | تغییرات UI فروشگاه/Alliance، رویدادهای هم‌زمان و اصلاح triggerها؛ برای live-ops و توضیح قانون، نه رقابت اسلات. |
+| S209 | https://teamfighttactics.leagueoflegends.com/en-us/ | صفحهٔ رسمی TFT، واکشی کامل ۱/۱ در ۲۰۲۶-۱۲-۰۱ | سایت معرفی، TFT را strategy auto-battler با drafting/deploy/upgrade و پلتفرم‌های PC/Mac/mobile معرفی می‌کند. Feed در صفحه شامل خبرهای Dec 2/3، بعد از تاریخ ممیزی بود؛ این‌ها در تحلیل امروز استفاده نمی‌شوند. صفحهٔ بازاریابی است، نه UX study. |
+| S210 | https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/ | یادداشت رسمی TFT 19.1، واکشی ۲۰۲۶-۱۲-۰۱ با همهٔ chunkها (۶/۶) | قوانین unlockable units و shared pool، کاهش odds ظهور بعضی unlockables، encounterها، XP و موارد باگ/tooltip. صفحه شامل mid-patch updates تاریخ 2/7/8 Dec 2026 (بعد از تاریخ ارزیابی) است؛ این تغییرهای آینده‌دار از استدلال‌های «موجود در 1 Dec» جدا نگه داشته می‌شوند. Patch note یک تغییر رسمی است، نه آزمایش تعادل/retention. |
+| S211 | https://marvelsnap.com/ | صفحهٔ رسمی Marvel Snap، واکشی کامل ۱/۱ در ۲۰۲۶-۱۲-۰۱ | معرفی سازنده: CCG با deck دوازده‌کارتی و بازی‌های کوتاه؛ linkهای توزیع PC/mobile. Latest News در صفحه یک update تاریخ 12/03/2026 داشت که بعد از زمان ممیزی است و کنار گذاشته شد. Marketing copy است، نه تحقیق دربارهٔ زمان/کیفیت match. |
+| S212 | https://marvelsnap.com/patch-notes-november-17-2026/ | یادداشت رسمی Marvel Snap، واکشی کامل ۲/۲ در ۲۰۲۶-۱۲-۰۱ | بخش‌بندی shop (New Variants/Focused Shop)، بهبود جست‌وجوی Alliance، اجرای هم‌زمان دو mini-event و تغییر ترتیب trigger merge برای آزادکردن فضای طراحی؛ همراه bugfixهای UI/tap/trigger. شاهد تصمیم توسعه‌دهنده، نه آزمایش UX یا گواهی اثر. |
 | S213 | https://hearthstone.blizzard.com/en-us/battlegrounds | صفحهٔ رسمی Hearthstone Battlegrounds | مرجع ثانویهٔ mode و معرفی؛ جزئیات مکانیک فقط از patch/متن مرتبط نتیجه شود. |
-| S214 | https://hearthstone.blizzard.com/en-us/news/24315645/patch-372-is-now-live-battlegrounds-season-15-new-event-and-more | یادداشت رسمی Hearthstone patch 37.2 | فصل ۱۵، قابلیت‌های Tavern و مسیر پاداش؛ برای cadence و ارائهٔ محتوا، نه اقتباس ساختار مسابقه. |
-| S215 | https://store.steampowered.com/app/2427700/Backpack_Battles/ | صفحهٔ رسمی Steam Backpack Battles | بازی PvP auto-battler مبتنی بر چیدمان آیتم؛ Steam Online PvP و controller support را فهرست می‌کند. |
-| S216 | https://store.steampowered.com/app/1714040/Super_Auto_Pets/ | صفحهٔ رسمی Steam Super Auto Pets | صفحه حالت‌های Arena و Versus را معرفی می‌کند؛ مقایسهٔ دو قالب asynchronous و real-time، نه الگوی متای محصول ما. |
-| S217 | https://teamwoodgames.com/ | سایت رسمی سازندهٔ Super Auto Pets | پیوند به عرضهٔ Browser، Steam، Android و iOS؛ برای بررسی توزیع چندپلتفرمی. |
-| S218 | https://supercell.com/brawlstars/en/ | صفحهٔ رسمی Brawl Stars | Duel یک‌به‌یک در کنار چند mode/character؛ counts تبلیغاتی صفحه در زمان دسترسی‌اند و تغییرپذیر. |
+| S214 | https://hearthstone.blizzard.com/en-us/news/24315645/patch-372-is-now-live-battlegrounds-season-15-new-event-and-more | یادداشت رسمی Hearthstone patch 37.2، واکشی کامل ۲/۲ در ۲۰۲۶-۱۲-۰۱ | فصل ۱۵، keywordها (Resilient/Mission/Elemental Invocation)، tavern cards، rewards track و event schedule. تاریخ‌های event بعد از ۱ Dec برنامهٔ اعلام‌شده‌اند، نه رویدادهای انجام‌شده. صفحهٔ سازنده، نه مطالعهٔ اثر بر engagement. |
+| S215 | https://store.steampowered.com/app/2427700/Backpack_Battles/ | صفحهٔ رسمی Steam، واکشی کامل ۳/۳ در ۲۰۲۶-۱۲-۰۱ | معرفی PvP inventory-management auto-battler؛ item shape/size/price/rarity، crafting و build placement، modes Unranked بدون timer، Ranked با equal-opponent framing، custom rules و timed lobbies. Store copy مشروط/بازاریابی است؛ Steam review counts پویا هستند و به عنوان retention evidence استفاده نمی‌شوند. |
+| S216 | https://store.steampowered.com/app/1714040/Super_Auto_Pets/ | صفحهٔ رسمی Steam، واکشی کامل ۳/۳ در ۲۰۲۶-۱۲-۰۱ | Arena را multiplayer async بدون timer و Versus را multiplayer هم‌زمان ۸ نفره با تصمیم سریع معرفی می‌کند؛ standard/custom/weekly packs را تفکیک می‌کند. Store copy، نه آزمایش انتخاب mode یا retention؛ آمار review پویا است و استفاده نمی‌شود. |
+| S217 | https://teamwoodgames.com/ | سایت رسمی سازندهٔ Super Auto Pets، واکشی کامل ۱/۱ در ۲۰۲۶-۱۲-۰۱ | صفحهٔ سازنده پیوندهای Browser, Steam, Android و iOS می‌دهد؛ شواهد توزیع پلتفرمی، نه کیفیت یا برابری featureها بین buildها. |
+| S218 | https://supercell.com/brawlstars/en/ | صفحهٔ رسمی Brawl Stars، واکشی کامل ۲/۲ در ۲۰۲۶-۱۲-۰۱ | توضیح modeها شامل Duel یک‌به‌یک با سه Brawler برای هر بازیکن؛ صفحهٔ عمومی محصول است و screenshot/UI in-game یا تجربهٔ کاربر را ارزیابی نمی‌کند. تعداد Brawlers/modes به‌صورت تبلیغاتی و تغییرپذیر است. |
 | S219 | https://store.steampowered.com/app/1404850/Luck_be_a_Landlord/ | صفحهٔ رسمی Steam Luck be a Landlord | roguelike deckbuilder تک‌نفره پیرامون ماشین اسلات؛ توضیح صفحه می‌گوید شامل قمار با پول واقعی یا microtransaction نیست. شناسهٔ صحیح 1404850 است؛ URL قدیمی 1568400 نامرتبط بود. |
-| S220 | https://store.steampowered.com/app/2379780/Balatro/ | صفحهٔ رسمی Steam Balatro | پوکر/دک‌بیلدر roguelike تک‌نفره؛ فقط برای تحلیل ترکیب‌های قابل‌فهم و Joker synergy، نه فرمول/قالب محصول ما. |
+| S220 | https://store.steampowered.com/app/2379780/Balatro/ | صفحهٔ رسمی Steam، واکشی کامل ۳/۳ در ۲۰۲۶-۱۲-۰۱ | صفحه Balatro را poker-inspired roguelike deckbuilder تک‌نفره معرفی می‌کند؛ hand/Joker/Deck و combo framing فقط برای مطالعهٔ synergy communication، نه انتقال poker rules یا اقتصاد. Review counts و tags متغیرند و KPI مستقل نیستند. |
+
+**وضعیت re-fetch صفحات Slotbound:** S202 در ۲۰۲۶-۱۲-۰۱ با ۱/۱ chunk کامل شد. برای S204–S208، درخواست دوبارهٔ URLهای `store.steampowered.com/news/app/4459590/view/...` فقط shell/navigation برگرداند و URLهای `steamcommunity.com/games/4459590/announcements/detail/...` به index عمومی events ریدایرکت شدند. توضیح محتوای قبلی در جدول بالا از audit پیشین حفظ است، اما این پنج patch در hard-count دفتر 17 وارد نشده‌اند تا متن کامل دوباره قابل واکشی شود.
 
 ## گروه K — منابع فنی اولیه برای RNG و ریتینگ (بر پایهٔ ثبت مرورهای قبلی؛ این بازبینی دوباره واکشی نشد)
 
@@ -352,4 +354,112 @@
 | S229 | https://pixeltwelve.com/guides/into-the-breach-beginner-guide-enemy-attacks-grid | راهنمای تصویری ثانویه؛ واکشی مستقیم در ۲۰۲۶-۱۲-۰۱ | مقالهٔ راهنما grid ایزومتریک، نشانگرهای قرمز حمله، Attack Order، اهداف اختیاری و Power Grid را توضیح می‌دهد. بازی مرجع turn-based و قابل‌دستوردهی است؛ telegraph/حملهٔ دستی از آن به auto-combat محصول منتقل نشد. تصویر ثالثی استفاده نشد. |
 | S230 | https://dignitas.gg/articles/beginner-s-guide-to-teamfight-tactics | راهنمای ثالث Dignitas؛ واکشی مستقیم در ۲۰۲۶-۱۲-۰۱ | صفحه خرید/انتقال واحد از bench به board، نبرد خودکارِ بدون کنترل مستقیم و نوارهای HP/mana بالای واحدها را شرح می‌دهد. فقط comparator عمومی برای جدایی چیدمان/نبرد و خوانایی وضعیت واحد است؛ توازن، قواعد نسخهٔ جاری، layout یا assetی به SlotBrawl منتقل نشد. |
 
-**شفافیت شمارش:** ۲۱۳ ردیف شماره‌دار؛ شناسه‌ها تا S230 هستند و بازه‌های خالی دارند. S201–S230 شامل ۳۰ ردیف منبع است، نه ۳۰ صفحه‌ای که در این audit باز شده باشد. در ۲۰۲۶-۱۲-۰۱، S220، S225–S226 و S228–S230 مستقیماً واکشی شدند؛ S227 فقط به‌صورت نتیجهٔ تصویری دیده شد و متن صفحه با 403 در دسترس نبود. S201–S219 و S221–S224 بر ثبت‌های مرور قبلی متکی‌اند و در این audit دوباره واکشی نشدند. چند URL نیز صفحه/patch از همان بازی یا ناشرند، پس تعداد ردیف‌ها را نباید تعداد مطالعات مستقل شمرد. گروه‌های H و I عمدتاً کاتالوگ‌اند و به‌عنوان شواهد Level 3 شمرده نمی‌شوند.
+## گروه O — Patchهای رسمی رقبا (تکمیل‌شده در ۲۰۲۶-۱۲-۰۱)
+
+| # | منبع | نوع | نکتهٔ محدود/قابل‌استفاده |
+|---|---|---|---|
+| S231 | https://store.steampowered.com/news/app/1046930/view/1696100248004282646 | Dota Underlords؛ patch رسمی Steam، ۲/۲ chunk | تغییر tier-odds آیتم در roundهای آغازین و round دهم؛ فقط شاهدِ تصمیم اعلام‌شدهٔ توسعه‌دهنده، نه دلیل بهینگی/عدالت یا اثر بازیکن. |
+| S232 | https://store.steampowered.com/news/app/1046930/view/1696100248036799800 | Dota Underlords؛ patch رسمی Steam، ۲/۲ chunk | اصلاح رزرو خانه توسط Eul’s Scepter و balance/fixهای ability/alliance؛ patch note نرخ/شدت اثر یا تجربهٔ کاربر را نمی‌سنجد. |
+| S233 | https://steamcommunity.com/games/2427700/announcements/detail/3872597312451744556 | Backpack Battles Patch 0.7.3، ۲/۲ chunk | recipe/balance، یک try اضافه در round 8 و correctionهای crafting/moving؛ ارتباط به اقتصاد/خطاهای قواعد، نه یافتهٔ کاربری. |
+| S234 | https://steamcommunity.com/games/2427700/announcements/detail/520837042930712628 | Backpack Battles Patch 0.9.39، ۲/۲ chunk | balance pass با تغییر cooldown/speed/chance چند item؛ تصمیم سازنده است و اثر تجربی را ثابت نمی‌کند. |
+
+## گروه P — راهنمای WAI/WCAG با محتوای کامل
+
+> این صفحات راهنمای استاندارد/تکنیک هستند؛ هر کدام URL مستقل‌اند، ولی **مطالعهٔ تجربی یا ارزیابی SlotBrawl نیستند**.
+
+| # | منبع | نوع | نکتهٔ استفاده‌شده |
+|---|---|---|---|
+| S235 | https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html | WAI Understanding, all chunks read | focus کیبورد باید به‌صورت قابل‌دیدن تشخیص‌پذیر باشد؛ راهنمای QA، نه audit خود محصول. |
+| S236 | https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html | WAI Understanding, all chunks read | راهنمای animation-from-interactions و گزینهٔ کاهش/خاموش‌کردن حرکت غیرضروری؛ criterion و استثناها باید با هدف conformance سنجیده شوند. |
+| S237 | https://www.w3.org/WAI/WCAG22/Understanding/orientation.html | WAI Understanding, all chunks read | صفحه نباید جهت نمایش را بی‌دلیل محدود کند؛ چارچوب بررسی responsive/rotation. |
+| S238 | https://www.w3.org/WAI/WCAG22/Understanding/keyboard-no-exception.html | WAI Understanding, all chunks read | معیار 2.1.3 سطح AAA است؛ با معیار AA صفحه‌کلید یکی نیست. |
+| S239 | https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html | WAI Understanding, 5/5 | نسبت/فرمول contrast و موارد استثنا؛ مرجع استاندارد برای آزمون رنگ، نه مدرک پاس‌شدن palette محصول. |
+| S240 | https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html | WAI Understanding, 4/4 | حداقل 24×24 CSS px و استثنای spacing؛ معیار WCAG برای pointer targets، نه آستانهٔ اثبات‌شدهٔ راحتی native Android. |
+| S241 | https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html | WAI Understanding, 2/2 | دسترسی keyboard به عملکرد؛ باید با آزمون واقعی رابط تأیید شود. |
+| S242 | https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html | WAI Understanding, 2/2 | ترتیب focus باید معنا و operability را نگه دارد؛ راهنمای آزمون است، نه نتیجهٔ فعلی محصول. |
+| S243 | https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html | WAI Understanding, 2/2 | اطلاعاتی که با رنگ منتقل می‌شود به نشانهٔ دیگر هم نیاز دارد؛ کاربرد احتمالی برای تیم/rarety/status باید در خود UI بررسی شود. |
+| S244 | https://www.w3.org/WAI/WCAG22/Understanding/reflow.html | WAI Understanding, 6/6 | reflow در viewportهای باریک و scope استثنای grid/دو‌بُعدی؛ معیار وب است و به canvas بازی باید با احتیاط تطبیق یابد. |
+
+## گروه Q — مستندات فنی Multiplayer (تکمیل‌شده در ۲۰۲۶-۱۲-۰۱)
+
+| # | منبع | نوع | نکتهٔ محدود/قابل‌استفاده |
+|---|---|---|---|
+| S245 | https://docs.colyseus.io/state | مستند رسمی Colyseus، state synchronization، ۲/۲ | Schema/ChangeTree تغییرها را track و patch می‌کند و callbackها در کلاینت تغییرها را منعکس می‌کنند؛ vendor docs، نه مقایسهٔ مستقل کارایی. |
+| S246 | https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/matchmaking/ | مستند Microsoft Learn، archive، ۲/۲ | ticket/queue/attributes و rule typeها از جمله difference و region؛ صفحه خودش archived است و به مستندات جدید اشاره می‌کند، پس پیش از پیاده‌سازی باید docs جاری Xbox بررسی شود. |
+| S247 | https://heroiclabs.com/docs/nakama/concepts/multiplayer/authoritative/ | مستند رسمی Nakama، authoritative multiplayer، ۷/۷ | lifecycle/match loop/state/tick/messages را مستند می‌کند؛ vendor-specific، نه انتخاب معماری یا benchmark محصول. |
+| S248 | https://heroiclabs.com/docs/nakama/concepts/multiplayer/ | مستند رسمی Nakama multiplayer، ۲/۲ | تفاوت active/passive turn-based، match listing و matchmaker؛ مراجع مفهومی، نه توصیهٔ vendor. |
+
+## گروه R — پژوهش‌های تجربی و روش‌شناختی (واکشی کامل صفحه تا ۲۰۲۶-۱۲-۰۱)
+
+> «صفحه کامل» در اینجا یعنی همهٔ chunkهای URL ثبت‌شده؛ در صفحات ناشر/PubMed که متن مقاله در دسترس نبود، تحلیل فقط بر abstract/metadata مجاز است. چند URL از یک مطالعه، مطالعه‌های مستقل اضافه نمی‌کنند. تعداد ۱۰ مطالعهٔ زیر در `research/17-competitive-source-audit.md` جدا از تعداد URL گزارش می‌شود؛ هیچ‌کدام آزمایش خود SlotBrawl نیستند.
+
+| # | منبع | نوع و پوشش | نتیجهٔ مرتبط و محدودیت |
+|---|---|---|---|
+| S249 | https://dl.acm.org/doi/10.1145/3491102.3517642 | CHI 2022، صفحهٔ publisher، ۱۰/۱۰ chunk؛ فقط abstract/metadata و references به‌صورت کامل در دسترس | تحلیل ویدئویی ۳۵ سازوکار random reward و مصاحبه با ۱۴ بازیکن؛ مقاله می‌گوید عرضهٔ rewardهای نامطلوب/نسبت luck و skill بر برداشت اثر دارد. دامنه عمدتاً loot-box/RRM است؛ متن کامل PDF در این ممیزی fetch نشد و نتیجه مستقیماً به RNG رایگان SlotBrawl تعمیم نمی‌یابد. |
+| S250 | https://dl.acm.org/doi/10.1145/2207676.2207687 | CHI 2012، صفحهٔ publisher، ۴/۴ chunk؛ abstract و صفحهٔ پروژهٔ نویسندگان نیز بازبینی شد (cross-post شمرده نمی‌شود) | آزمایش چندمتغیره روی بیش از ۴۵٬۰۰۰ بازیکن و ۳ بازی/۸ طراحی tutorial؛ اثرها با پیچیدگی بازی تفاوت داشتند، تا ۲۹٪ افزایش play time در پیچیده‌ترین بازی و نبود اثر معنادار در دو بازی ساده‌تر. Abstract، نه dataset مستقل یا benchmark برای SlotBrawl. |
+| S251 | https://www.mdpi.com/2414-4088/4/3/41 | Multimodal Technologies and Interaction 2020، مقالهٔ open access کامل، ۹/۹ | در آزمایش آزمایشگاهی، ۴۰ نفر جذب و ۳۰ نفر پس از حذف artifactهای EDA تحلیل شدند. Tutorial در بازی ساده‌تر برای non-expertها perceived flow را بالا برد؛ expertها تفاوت معنادار نداشتند؛ flow با continuous-use intention همبستگی داشت. یک بازی، دورهٔ ۱۵ دقیقه‌ای و intent خودگزارشی است، نه retention رفتاری طولانی‌مدت. |
+| S252 | https://pubmed.ncbi.nlm.nih.gov/18085976/ | PubMed، ۲/۲؛ abstract/metadata، نه full text | آزمایش آنلاین N=500 اثر interactivity را از perceived effectance و control جدا می‌کند؛ effectance مهم گزارش شده، رابطهٔ control پیچیده‌تر است. مقالهٔ ۲۰۰۷ است و آزمون RNG/Slotbound نیست. |
+| S253 | https://pubsonline.informs.org/doi/10.1287/mnsc.2023.02957 | Management Science 2026، صفحهٔ publisher، ۶/۶؛ abstract و metadata، full-text PDF جداگانه خوانده نشد | مدل پویا engagement با heterogeneous skill و aversion to losing، سپس case study از chess platform؛ abstract بهبود 4–6% engagement یا 3% کاهش سهم bot در برابر SBMM را گزارش می‌کند. مدل/پلتفرم/مقیاس آن با محصول ما فرق دارد؛ برای policy محصول شاهد علّی مستقیم نیست. |
+| S254 | https://pubmed.ncbi.nlm.nih.gov/38318006/ | PubMed، ۲/۲؛ abstract/metadata | مطالعهٔ دادهٔ تجاری ۴۲روزه در Everybody’s Marble: بیش از ۲۶۲٬۰۰۰ بازیکن و حدود ۶ میلیون match در متن abstract؛ اختلاف حریف و نتیجه با churn مرتبط است. دادهٔ observational و بازی/بازار/تعریف churn خاص است؛ علیت/قاعدهٔ «هر بازیکن را آسان‌تر کن» از آن نتیجه نمی‌شود. |
+| S255 | https://arxiv.org/html/2602.17015 | Cinder preprint، HTML کامل، ۳/۳ | الگوریتم دو‌مرحله‌ای range overlap و Wasserstein/Sanction Score را با ۱۴۰ میلیون lobby-pairing شبیه‌سازی می‌کند. این simulation است، نه playtest؛ متن گزارش توزیع چوله به راست می‌دهد ولی conclusion آن را normal می‌نامد—ناسازگاری داخلی که قبل از نقل نیاز به بررسی دارد. |
+| S256 | https://pubmed.ncbi.nlm.nih.gov/37338740/ | PubMed، ۲/۲؛ abstract/metadata | سه آزمایش مجموعاً N=249 در قرعه‌کشی، انتخاب میان proxy و random-number generator؛ نتایج از بعضی «prevention/illusion of control»ها پشتیبانی می‌کنند. مطالعه lottery proxy است، نه تجربهٔ ویدئوگیم یا UX slot. |
+| S257 | https://pubmed.ncbi.nlm.nih.gov/31760581/ | PubMed، ۳/۳؛ abstract، metadata، شکل‌ها و references؛ مقالهٔ کامل در PMC جداگانه fetch نشد | دو مجموعهٔ آزمایش روی paid loot boxes؛ rarity با ارزش/برانگیختگی/urge بیشتر همراه بود. برتری rare reward در monetized loot boxes را نباید به نمادهای رایگان، غیرقابل‌خرید یا بدون cash-out یکی دانست؛ نمونه/جزئیات را از abstract این صفحه فراتر نبرید. |
+| S258 | https://pubmed.ncbi.nlm.nih.gov/36202911/ | PubMed، ۲/۲؛ abstract/metadata | آزمایش ۱۵۳ شرکت‌کننده پس از ۲۰ دقیقهٔ gameplay، loot-box، fixed-reward و no-reward؛ برای post-game risk taking شواهد متوسط تا قوی به نفع null effect گزارش شده است. Counter-evidence محدود به کوتاه‌مدت و یک سنجهٔ ریسک است؛ نه retention، نه آسیب بلندمدت و نه SlotBrawl را می‌سنجد. |
+| S259 | https://pubmed.ncbi.nlm.nih.gov/40945152/ | PubMed، ۴/۴؛ abstract/metadata/linked figures/references، نه full PMC article | Content analysis در کرهٔ جنوبی: ۹۰/۱۰۰ بازی پرفروش iPhone دارای paid loot boxes بودند؛ از آن‌ها ۸۴٫۴٪ probability افشا کردند، و دسترسی/برجستگی disclosureها نیاز به بهبود داشت. منبع policy-specific، نه UX آزمایشگاهی؛ نویسندهٔ اول، طبق بخش conflict of interest همان صفحه، چند مشاوره/پروژهٔ پولی مرتبط با حوزهٔ تنظیم‌گری داشته است. این ملاحظه در ارزیابی bias ثبت می‌شود. |
+
+## گروه S — صفحات راهنمای دسترس‌پذیری WAI (تکمیل‌شده در ۲۰۲۶-۱۲-۰۱)
+
+> صفحات Understanding زیر، استاندارد/راهنمایی هستند: URL منحصربه‌فرد می‌دهند، اما مطالعهٔ تجربی یا تست conformance خود SlotBrawl نیستند.
+
+| # | منبع | نوع و پوشش | کاربرد محدود |
+|---|---|---|---|
+| S260 | https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html | WAI Understanding 1.4.11، 8/8 | 3:1 برای visual cues ضروری در control/state و graphic؛ focus/selection و adjacent-color reasoning؛ باید با UI واقعی و هدف conformance تطبیق یابد. |
+| S261 | https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html | WAI Understanding 2.5.5 AAA، 2/2 | Criterion سطح AAA برای target 44×44 CSS px با استثناها؛ سخت‌گیرانه‌تر از 2.5.8 AA/24px. معیار وب است، نه قانون native Android یا دادهٔ preference. |
+| S262 | https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html | WAI Understanding 2.4.11 AA، 3/3 | Focused control نباید به‌طور کامل زیر محتوای ساخته‌شده توسط نویسنده پنهان شود؛ sticky/header/modal/responsive UI QA. |
+| S263 | https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html | WAI Understanding 4.1.3 AA، 3/3 | Status text بدون گرفتن focus باید به‌صورت programmatically determinable باشد؛ برای turn/result/loading/error announcements در prototype checklist. |
+| S264 | https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html | WAI Understanding 2.5.3 A، 4/4 | Accessible name باید visible text label را شامل شود؛ برای voice control و text-to-speech، نه نتیجهٔ نام‌های موجود محصول. |
+| S265 | https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html | WAI Understanding 3.3.1 A، 3/3 | خطای ورودی باید با متن شناسایی و توصیف شود؛ مفید برای فرم‌ها/ورودی داده، نه یک ارزیابی prototype. |
+| S266 | https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html | WAI Understanding 2.5.1 A، 2/2 | Multipoint/path gesture باید جایگزین single-pointer ساده داشته باشد؛ برای drag, swipe و touch mapping. |
+| S267 | https://www.w3.org/WAI/WCAG22/Understanding/motion-actuation.html | WAI Understanding 2.5.4 A، 3/3 | Motion input باید conventional control داشته باشد و قابل disable باشد؛ فقط در صورت افزودن shake/tilt/camera gesture مطرح می‌شود. |
+| S268 | https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html | WAI Understanding 1.4.2 A، 2/2 | Autoplay audio طولانی‌تر از 3 sec باید قابل pause/stop یا مستقل‌الصدا کنترل شود؛ توصیهٔ محصولی همچنان user-started audio است. |
+| S269 | https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html | WAI Understanding 2.5.2 A، 2/2 | Prefer activation on pointer up, or an abort/undo/reversal; برای جلوگیری از لمس اشتباه در دکمه‌های حساس. |
+
+## گروه T — پژوهش‌های تجربی، داده‌محور و مرورهای شواهد تکمیلی (تکمیل‌شده در ۲۰۲۶-۱۲-۰۱)
+
+> همهٔ URLهای این گروه تا آخرین chunk اعلام‌شده خوانده شدند. در صفحات ACM با مسیر `doi/abs` فقط چکیده و metadata در دسترس بود؛ در آن موارد، ادعاها عمداً به سطح چکیده محدود شده‌اند. مقالهٔ مستقل را یک‌بار می‌شماریم؛ تعداد chunk یا mirror، تعداد مطالعه را بالا نمی‌برد.
+
+| # | منبع | نوع و پوشش | یافتهٔ مرتبط و محدودیت |
+|---|---|---|---|
+| S270 | https://pmc.ncbi.nlm.nih.gov/articles/PMC6636996/ | آزمایش Swap Game؛ PMC full text، ۸/۸ chunk | دست‌کاری قواعد و فرصت‌های برد/باخت بر برداشت انصاف اثر گذاشت. طراحی عمداً سهم مهارت را کمینه می‌کند؛ تعمیم به duel رقابتی واقعی، matchmaking یا عدالت SlotBrawl محدود است. |
+| S271 | https://webm.ue.katowice.pl/strzelecki/papers/2021-tcgj.pdf | پیمایش بازیکنان PUBG؛ PDF مقالهٔ ۲۰۲۱، ۸/۸ chunk | ۱۲۸ بازیکن، ادراک randomness و سهم شانس در برد را گزارش کردند؛ پیمایش، نه دست‌کاری علّی یا تحلیل رفتار ثبت‌شده است. نمونه عمدتاً مرد، جوان و لهستانی است و مقاله در عدد یک ضریب playzone ناسازگاری داخلی دارد؛ آن عدد را برای محصول نقل نکن. |
+| S272 | https://dl.acm.org/doi/abs/10.1145/3410404.3414248 | صفحهٔ ناشر ACM، چکیده/metadata، ۶/۶ chunk | تحلیل ۵۴۶ پست دربارهٔ ترجیح real-time در برابر turn-based در CRPG؛ دادهٔ اظهارنظر کاربران و یک genre-specific question است، نه آزمون preference برای SlotBrawl یا 1v1 هم‌زمان. |
+| S273 | https://dl.acm.org/doi/abs/10.1145/2702123.2702242 | صفحهٔ ناشر ACM، چکیده/metadata، ۴/۴ chunk | آزمایش balancing در deathmatch یک‌به‌یک FPS؛ یک بازی و یک مکانیک/سیاست را می‌آزماید، پس نتیجه قانون عمومی برای matchmaking یا fairness نیست. |
+| S274 | https://dl.acm.org/doi/abs/10.1145/3611065 | صفحهٔ ناشر ACM، چکیده/metadata، ۷/۷ chunk | آزمایش preregistered با N=309: مواجهه با draw متوازن‌تر ادراک شد، اما تغییر عینی balance رفتار را تغییر نداد. این تفکیک perception/behavior مفید است؛ طراحی مطالعه و بازی میزبان، پیش‌بینی محصولی نمی‌دهد. |
+| S275 | https://dl.acm.org/doi/abs/10.1145/3311350.3347171 | صفحهٔ ناشر ACM، چکیده/metadata، ۶/۶ chunk | دو مطالعهٔ visual embellishment با N=40 و N=32؛ اثر بیشتر بر جذابیت/زیبایی بصری و محدودتر بر competence. تغییرات تزئینی را نباید با usability یا فهم قواعد یکی گرفت. |
+| S276 | https://dl.acm.org/doi/fullHtml/10.1145/3613904.3642441 | مقالهٔ HTML ناشر ACM، ۱۷/۱۷ chunk | مطالعهٔ ۸ جفت/۱۶ نفر دربارهٔ هفت mechanic؛ agency، merit و fairness در ادراک مهم بودند. نمونه جوان، محلی و casual است؛ مصاحبه/مقیاس کوچک برای اولویت‌بندی پرسش مفید است، نه اثبات اثر در جمعیت وسیع. |
+| S277 | https://pmc.ncbi.nlm.nih.gov/articles/PMC9676530/ | مطالعهٔ pilot آموزش بازی؛ PMC full text، ۱۰/۱۰ chunk | ۴۷ نفر؛ implicit tutorial کم‌خسته‌کننده‌تر ولی کم‌فایده‌تر ادراک شد و بیشتر سنجه‌های کلی تفاوت معنادار نداشتند. زمینهٔ آموزشی و pilot بودن، انتقال مستقیم به onboarding یک PvP game را محدود می‌کند. |
+| S278 | https://pmc.ncbi.nlm.nih.gov/articles/PMC5659622/ | آزمایش Foldit سه‌ستاره؛ PMC full text، ۶/۶ chunk | N=626؛ بعضی رفتارها پس از tutorial تغییر کرد، اما تفاوت retention گزارش نشد. Foldit بازی human-computation/puzzle است؛ رفتار و ماندگاری باید outcomeهای جدا تلقی شوند. |
+| S279 | https://pmc.ncbi.nlm.nih.gov/articles/PMC5069401/ | مرور usability بازی‌های gesture-based؛ PMC full text، ۱۳/۱۳ chunk | ده مطالعه و مجموعه‌ای ناهمگون از ابزارها/روش‌های ارزیابی، عمدتاً Kinect/Wii و بازی‌های توانبخشی را مرور می‌کند. این synthesis است، نه یازدهمین آزمایش مستقل؛ قدیمی‌بودن فناوری و ناهمگونی مانع استخراج آستانهٔ قابل‌انتقال است. |
+| S280 | https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0361519 | مرور نظام‌مند و meta-analysis صدای بازی؛ PLOS full text، ۱۶/۱۶ chunk | شش مطالعه برای تجربهٔ مثبت، برآورد g=0.48؛ ناهمگنی متوسط و prediction interval شامل صفر است و برآورد/بازهٔ HKSJ باید با احتیاط گزارش شود. صدای محیطی امیدوارکننده‌تر از موسیقی افزوده بود، اما اثر به زمینه وابسته است و retention را نمی‌سنجد. این مرور، مطالعهٔ مستقل انسانی جدید به شمار نمی‌آید. |
+| S281 | https://dl.acm.org/doi/fullHtml/10.1145/3411764.3445540 | مقالهٔ HTML ناشر ACM، ۱۱/۱۱ chunk | مصاحبه با ۲۸ نفر دربارهٔ agency در بازی‌های روایی؛ agency چندعاملی و وابسته به مکانیک، انتخاب و انتظار است. یادآوری گذشته و تمرکز بر روایت محدودیت دارند؛ از آن یک شاخص واحد یا اثر علّی برای duel استخراج نمی‌شود. |
+
+## گروه U — راهنمایی‌های تکمیلی WAI/WCAG (تکمیل‌شده در ۲۰۲۶-۱۲-۰۱)
+
+> این‌ها صفحات Understanding رسمی‌اند، نه مطالعات تجربی و نه ارزیابی conformance محصول. کاربردشان به بررسی دامنهٔ معیار در UI واقعی محدود است؛ Levelهای WCAG و استثناها باید جداگانه خوانده شوند.
+
+| # | منبع | معیار/صفحهٔ کامل | کاربرد محدود در طراحی/QA |
+|---|---|---|---|
+| S282 | https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html | WCAG 2.4.12, AAA؛ همهٔ chunkهای گزارش‌شده | حالت focus باید کاملاً از محتوای نویسنده پنهان/پوشیده نباشد؛ هدف سخت‌گیرانه‌تر از 2.4.11 است. در overlay و نوار چسبان بررسی شود. |
+| S283 | https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html | WCAG 2.4.13, AAA؛ همهٔ chunkهای گزارش‌شده | حداقل اندازه/کنتراست شاخص focus را به معیار دقیق بدل می‌کند؛ خود صفحه ثابت نمی‌کند focus فعلی محصول مناسب است. |
+| S284 | https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html | WCAG 2.5.7, AA؛ همهٔ chunkهای گزارش‌شده | برای drag باید راه تک‌اشاره‌ایِ بدون کشیدن وجود داشته باشد، مگر drag ضروری باشد؛ برای چیدن/جابه‌جایی واحدها گزینهٔ click/tap-select سپس مقصد را حفظ کن. |
+| S285 | https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html | WCAG 1.4.13, AA؛ همهٔ chunkهای گزارش‌شده | محتوای اضافیِ hover/focus باید قابل dismiss، قابل pointer-hover و پایدار باشد؛ tooltip کارت‌ها را روی touch و keyboard هم قابل‌دسترسی طراحی کن. |
+| S286 | https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html | WCAG 2.2.2, A؛ همهٔ chunkهای گزارش‌شده | حرکت/به‌روزرسانی خودکارِ ماندگار باید در دامنهٔ معیار کنترل شود؛ برای موشن‌های قابل‌توقف و اعلان‌های اتوماتیک، کاربرد را دقیقاً با استثناها بسنج. |
+| S287 | https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html | WCAG 2.1.4, A؛ همهٔ chunkهای گزارش‌شده | میانبر تک‌حرفی باید خاموش، remap یا به focus یک جزء محدود شود؛ از تداخل حروف با ورودی متن و فناوری کمکی پیشگیری کن. |
+| S288 | https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html | WCAG 3.2.6, A؛ همهٔ chunkهای گزارش‌شده | سازوکارهای کمک اگر در صفحات تکرار می‌شوند، در ترتیب نسبی ثابت نگه داشته شوند؛ راهنمای بازیکن را در UI پراکنده نکن. |
+| S289 | https://www.w3.org/WAI/WCAG22/Understanding/on-focus.html | WCAG 3.2.1, A؛ همهٔ chunkهای گزارش‌شده | صرف focus نباید context را بی‌هشدار عوض کند؛ tabbing روی انتخاب/پیش‌نمایش، شروع چرخش یا ناوبری ناخواسته trigger نشود. |
+| S290 | https://www.w3.org/WAI/WCAG22/Understanding/on-input.html | WCAG 3.2.2, A؛ همهٔ chunkهای گزارش‌شده | تغییر مقدار یک کنترل نباید ناگهان context را عوض کند مگر انتظار آن روشن باشد؛ settings و فیلترها را قابل‌پیش‌بینی نگه دار. |
+| S291 | https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html | WCAG 3.3.3, AA؛ همهٔ chunkهای گزارش‌شده | وقتی correction معلوم است، پیام خطا باید پیشنهاد اصلاح بدهد؛ فقط در مواردی که پیشنهاد واقعاً ایمن و صحیح است. |
+| S292 | https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html | WCAG 3.3.2, A؛ همهٔ chunkهای گزارش‌شده | برای ورودی‌های موردنیاز label یا instruction فراهم کن؛ مثال‌ها، قالب‌های عددی و cost را پیش از confirm روشن کن. |
+| S293 | https://www.w3.org/WAI/WCAG22/Understanding/concurrent-input-mechanisms.html | WCAG 2.5.6, AAA؛ همهٔ chunkهای گزارش‌شده | ورودی را بی‌دلیل به یک modality محدود نکن؛ pointer/touch/keyboard/assistive mechanisms را فقط با توجیه essential محدود کن. |
+
+**شفافیت شمارش:** اکنون ۲۷۶ ردیف شماره‌دار در کاتالوگ S وجود دارد؛ این عدد به‌تنهایی کیفیت یا تکمیل audit را نشان نمی‌دهد. دفتر `research/17-competitive-source-audit.md` پس از canonical dedup، ۱۰۲ URL کامل و مرتبط را صریحاً ثبت می‌کند (نه ۲۷۶). در میان ۲۳ URL پژوهشی، ۲۰ انتشار اولیهٔ تجربی/داده‌محور، دو مرور شواهد (از جمله یک مرور نظام‌مند/meta-analysis) و یک پیش‌چاپ شبیه‌سازی/روش‌شناختی جدا هستند. ۱۲ URL راهنمای جدید S282–S293 استاندارد/تکنیکی‌اند و مطالعهٔ تازه‌ای اضافه نمی‌کنند. صفحات کامل، page mirrors و cross-postها در شمار مطالعات مستقل ادغام می‌شوند؛ S204–S208، Android Media3 با تاریخ پس از snapshot، و صفحات shell/partial بیرون از hard count می‌مانند. snapshot ممیزی ۲۰۲۶-۱۲-۰۱ است؛ خبرهای رسمی با تاریخ ۲، ۷ و ۸ دسامبر ۲۰۲۶ پس از این snapshot‌اند و برای وضعیت موجود در ۱ دسامبر استفاده نمی‌شوند.
