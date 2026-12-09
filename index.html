@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#120b22"/>
+<title>SlotBrawl — دوئل اسلات‌ها</title>
+<style>
+:root{
+  --bg:#120b22; --bg2:#1d1035;
+  --panel:rgba(33,20,58,.94); --panel2:rgba(48,30,78,.9);
+  --gold:#ffd93d; --teal:#63e6be; --pink:#ff5c8a; --violet:#a78bfa; --blue:#4dabf7;
+  --th:60px; --bh:124px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#2a1a4a 0%,#150d28 45%,#0b0616 100%);
+  font-family:"Vazirmatn Variable",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#f3eaff;user-select:none;touch-action:manipulation}
+#app{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.ic{width:1em;height:1em;display:block}
+
+/* ---------------- generic screen ---------------- */
+.screen{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px;
+  background:radial-gradient(120% 120% at 50% 0%,rgba(48,29,84,.93),rgba(11,6,22,.96));
+  opacity:0;pointer-events:none;transition:opacity .22s ease}
+.screen.on{opacity:1;pointer-events:auto}
+.card{background:linear-gradient(180deg,rgba(64,42,104,.96),rgba(31,19,55,.97));border:1px solid rgba(255,217,61,.28);
+  border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.09)}
+
+/* ---------------- HOME ---------------- */
+#homeWrap{width:min(1080px,100%);height:100%;display:grid;grid-template-columns:260px 1fr 200px;gap:12px;align-items:stretch;padding:6px 0}
+#homePortrait{padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+#homePortrait .frame{width:100%;aspect-ratio:1/1;border-radius:18px;background:radial-gradient(circle at 50% 35%,rgba(167,139,250,.5),rgba(20,12,36,.9));
+  border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:76px;position:relative;overflow:hidden}
+#homePortrait .frame::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,217,61,.22),transparent 42%);animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#homeMain{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:6px 10px}
+#logo{font-size:clamp(30px,5vw,50px);font-weight:800;letter-spacing:.5px;line-height:1;
+  background:linear-gradient(180deg,#fff6c9,#ffd93d 45%,#f59f00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 14px rgba(255,180,0,.35))}
+#tagline{font-size:13px;color:#c6b3ea;margin-top:-4px}
+#homeSide{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.chipRow{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 11px;font-size:12px;display:flex;gap:6px;align-items:center;font-weight:600}
+.chip b{color:var(--gold)}
+.bigBtn{width:100%;padding:16px;border-radius:18px;font-size:20px;font-weight:800;color:#2a1a05;
+  background:linear-gradient(180deg,#ffe680,#ffc400 60%,#f59f00);box-shadow:0 10px 26px rgba(255,170,0,.42),inset 0 2px 0 rgba(255,255,255,.7);
+  display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s}
+.bigBtn:active{transform:scale(.97)}
+.navBtn{padding:10px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;justify-content:center}
+.navBtn:active{background:rgba(255,255,255,.14)}
+
+/* hero strip on home */
+#heroStrip{display:flex;gap:8px}
+.hCard{flex:1;padding:8px;border-radius:15px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:.15s;position:relative;overflow:hidden}
+.hCard .av{font-size:26px}
+.hCard .nm{font-size:12px;font-weight:700}
+.hCard .lv{font-size:10px;color:#c6b3ea}
+.hCard.sel{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,217,61,.22),rgba(255,217,61,.05));box-shadow:0 0 0 1px rgba(255,217,61,.4),0 8px 20px rgba(0,0,0,.35)}
+
+/* ---------------- panel screens (heroes/upgrade/custom) ---------------- */
+.panelWrap{width:min(1000px,100%);height:fit-content;max-height:96%;display:flex;flex-direction:column;gap:10px;padding:12px}
+.pHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pTitle{font-size:19px;font-weight:800}
+.pSub{font-size:12px;color:#c6b3ea}
+.xBtn{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:18px}
+.pBody{overflow:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+.tracks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (max-width:620px){.tracks{grid-template-columns:1fr}}
+.track{padding:10px 12px;border-radius:15px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:6px}
+.track .tt{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.pips{display:flex;gap:3px}
+.pip{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+.pip.on{background:linear-gradient(90deg,var(--teal),#38d9a9)}
+.upBtn{padding:7px;border-radius:10px;font-size:12px;font-weight:700;background:linear-gradient(180deg,#ffe680,#ffc400);color:#2a1a05;text-align:center}
+.upBtn:disabled{background:rgba(255,255,255,.1);color:#8f83ab}
+.swatches{display:flex;flex-wrap:wrap;gap:7px}
+.sw{width:32px;height:32px;border-radius:10px;border:2px solid rgba(255,255,255,.18)}
+.sw.sel{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+.opt{width:auto;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);font-size:12px;font-weight:600}
+.opt.sel{border-color:var(--gold);background:rgba(255,217,61,.18)}
+.secTitle{font-size:12px;font-weight:700;color:#c6b3ea;margin-top:2px}
+
+/* ---------------- BATTLE SHELL ---------------- */
+#battle{position:fixed;inset:0;display:none;z-index:10;direction:ltr}
+#battle.on{display:flex}
+#stage{position:relative;flex:1;min-width:0;overflow:hidden}
+#app{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%}
+
+/* ---------------- SLOT CABINET ---------------- */
+#cab{position:relative;direction:rtl;flex:0 0 auto;width:clamp(168px,23vw,232px);display:flex;flex-direction:column;gap:6px;
+  padding:8px;background:linear-gradient(180deg,#2b1b3f,#1a1028 55%,#120b1e);
+  border-inline-end:2px solid rgba(255,217,61,.35);box-shadow:6px 0 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.05);z-index:2}
+.cabTop{display:flex;align-items:center;gap:6px}
+.cabTop .gem{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;
+  background:linear-gradient(180deg,#7c5cff,#4c2f9e);border:1px solid rgba(255,255,255,.25);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.cabTitle{font-size:13px;font-weight:800;letter-spacing:.4px;background:linear-gradient(180deg,#fff3b0,#ffc400);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.cabRound{font-size:11px;font-weight:800;color:#2a1a05;background:linear-gradient(180deg,#ffe680,#ffc400);padding:1px 8px;border-radius:8px}
+#phaseTag{margin-inline-start:auto;font-size:9.5px;color:#c6b3ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74px}
+
+.cabMid{display:flex;gap:6px;flex:0 0 auto;align-items:stretch;direction:ltr}
+.reelFrame{position:relative;flex:1;min-width:0;aspect-ratio:1/1.06;border-radius:12px;padding:6px;
+  background:linear-gradient(180deg,#0e0818,#241636);border:2px solid rgba(255,217,61,.45);
+  box-shadow:inset 0 6px 18px rgba(0,0,0,.8),0 4px 14px rgba(0,0,0,.5)}
+#reels{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;height:100%;direction:ltr}
+#reels .cell{width:auto;height:auto;border-radius:8px;background:linear-gradient(180deg,#f7f2e6,#d9d2c4);
+  border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+#reels .cell svg{width:78%;height:78%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+#reels .cell.win{background:linear-gradient(180deg,#fff3b0,#ffc400);box-shadow:0 0 0 2px #fff6c9,0 0 16px rgba(255,196,0,.95);animation:winpulse .7s ease-in-out infinite alternate}
+@keyframes winpulse{to{box-shadow:0 0 0 2px #fff6c9,0 0 26px rgba(255,196,0,1)}}
+#reels .cell.win.paid{opacity:.55}
+.glass{position:absolute;inset:6px;border-radius:8px;pointer-events:none;
+  background:linear-gradient(150deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.02) 38%,transparent 60%);mix-blend-mode:screen}
+
+#lever{position:relative;flex:0 0 auto;width:30px;cursor:pointer;z-index:3}
+#lever .lvtrack{position:absolute;left:11px;top:20px;bottom:4px;width:8px;border-radius:4px;background:linear-gradient(180deg,#4a3a5e,#241636);
+  box-shadow:inset 0 0 6px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
+#lever .knob{position:absolute;left:1px;top:4px;width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#ff8a8a,#d92b4b 60%,#8c0f27);
+  box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 -2px 4px rgba(0,0,0,.35);transition:top .18s cubic-bezier(.5,1.7,.5,1)}
+#lever.pull .knob{top:calc(100% - 28px)}
+#lever:active .knob{transform:scale(.94)}
+#lever::after{content:"";position:absolute;left:6px;top:-2px;width:18px;height:8px;border-radius:3px;background:#6b5a86;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+
+.cabBtns{display:flex;gap:5px}
+.sBtn{flex:1;border-radius:9px;font-size:10px;font-weight:800;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:0;
+  background:linear-gradient(180deg,#7c5cff,#5f3dc4);box-shadow:0 3px 10px rgba(98,60,220,.4);line-height:1.15;color:#fff}
+.sBtn small{font-size:9px;opacity:.9;font-weight:700}
+.sBtn.alt{background:linear-gradient(180deg,#38d9a9,#0ca678)}
+.sBtn.gold{background:linear-gradient(180deg,#ffb703,#f08c00);color:#2a1a05}
+.sBtn:disabled{opacity:.38;filter:grayscale(.5);box-shadow:none}
+.cabInv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:auto}
+.cabArt{flex:1;display:flex;align-items:center;justify-content:center;opacity:.13}
+.invSlot{border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.13);display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 2px;font-size:13px;line-height:1.1}
+.invSlot svg{width:16px;height:16px}
+.invSlot b{font-size:10px;font-weight:700;color:#e9dcff}
+.spell svg{width:19px;height:19px}
+.cabFoot{display:flex;justify-content:space-between;font-size:10px;color:#c6b3ea;padding:0 2px}
+
+/* ---------------- STAGE HUD ---------------- */
+#hud{position:absolute;top:0;left:0;right:0;height:44px;z-index:6;display:flex;align-items:center;gap:8px;padding:5px 10px;direction:rtl;
+  background:linear-gradient(180deg,rgba(14,8,26,.94),rgba(14,8,26,.45) 70%,transparent);pointer-events:none}
+.side{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+.side.foe{flex-direction:row-reverse}
+.ava{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;border:1.5px solid;flex:0 0 auto}
+.side.me .ava{border-color:var(--teal);background:rgba(99,230,190,.16)}
+.side.foe .ava{border-color:var(--pink);background:rgba(255,92,138,.16)}
+.side .row{display:flex;justify-content:space-between;font-size:9.5px;color:#c6b3ea;margin-bottom:2px}
+.cbar{height:9px;border-radius:5px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18);overflow:hidden}
+.cbar i{display:block;height:100%;width:100%;transition:width .3s}
+.side.me .cbar i{background:linear-gradient(90deg,#38d9a9,#63e6be)}
+.side.foe .cbar i{background:linear-gradient(90deg,#ff5c8a,#ff8fa3)}
+#timerWrap{width:14%;max-width:110px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden;flex:0 0 auto}
+#timerFill{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--violet),var(--teal))}
+
+#bottom{position:absolute;left:0;right:0;bottom:0;height:96px;z-index:6;display:flex;gap:8px;padding:6px 8px 8px;direction:rtl;
+  background:linear-gradient(0deg,rgba(12,7,22,.96) 40%,rgba(20,12,36,.72) 75%,transparent);transition:opacity .25s}
+#bottom.dim{opacity:.4}
+#bench{flex:1;min-width:0;display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px}
+#bench::-webkit-scrollbar{display:none}
+#actBox{flex:0 0 auto;display:flex;gap:6px;align-items:stretch}
+#spells{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:124px}
+.spell{border:0 solid transparent;border-image:url(/ui/btn_purple.png) 6 fill / 6px stretch;border-width:6px;image-rendering:pixelated;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;gap:1px;padding:2px;border-radius:0}
+.spell small{font-size:8px;opacity:.9;white-space:nowrap}
+.spell.off{opacity:.3}
+#readyBtn{width:78px;border-radius:13px;font-size:13px;font-weight:800;color:#2a1a05;
+  background:linear-gradient(180deg,#ffe680,#ffc400 60%,#f59f00);box-shadow:0 6px 16px rgba(255,170,0,.4),inset 0 2px 0 rgba(255,255,255,.6);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#readyBtn small{font-size:9px;font-weight:600;opacity:.8}
+#readyBtn.hide{display:none}
+
+/* ---------------- unit hp bars (dom) ---------------- */
+#bars{position:fixed;inset:0;z-index:16;pointer-events:none;overflow:hidden}
+.ubar{position:absolute;left:0;top:0;width:44px;height:9px;border-radius:5px;background:rgba(9,5,18,.86);
+  border:1px solid rgba(255,255,255,.28);overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.5);will-change:transform}
+.ubar i{display:block;height:100%;width:100%;border-radius:4px;transition:width .12s linear}
+.ubar.p i{background:linear-gradient(180deg,#7bffd8,#25c79c)}
+.ubar.e i{background:linear-gradient(180deg,#ff8fa3,#e0355c)}
+.ubar b{position:absolute;inset:0;font-size:7px;line-height:9px;text-align:center;color:#fff;
+  font-weight:800;text-shadow:0 1px 2px #000;pointer-events:none}
+.chipCard{flex:0 0 auto;width:52px;height:72px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-size:8.5px;position:relative;background:linear-gradient(180deg,rgba(99,230,190,.22),rgba(255,255,255,.05));
+  border:1.5px solid rgba(99,230,190,.45);color:#eafff8;transition:transform .12s}
+.chipCard svg{width:26px;height:26px}
+.chipCard.sel{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,217,61,.35),rgba(255,217,61,.1));transform:translateY(-4px)}
+.chipCard .st{position:absolute;top:1px;left:3px;font-size:8px;color:var(--gold);font-weight:800}
+.empty{font-size:11px;color:#8f83ab;opacity:.85;padding:0 6px}
+
+@media (max-height:400px){#cab{width:clamp(168px,24vw,220px);padding:6px;gap:5px} #bottom{height:86px} #reels{gap:3px}
+  .chipCard{width:46px;height:62px} #spells{width:100px} #readyBtn{width:76px}}
+@media (orientation:portrait){
+  #battle{flex-direction:column}
+  #cab{width:100%;flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;border-inline-end:0;border-bottom:2px solid rgba(255,217,61,.3)}
+  .cabTop,.cabFoot{display:none}
+  .reelFrame{flex:1;min-height:96px;max-height:120px}
+  #lever{position:static;width:20px;height:64px;min-height:0;flex:0 0 auto}
+  .cabBtns{flex:0 0 108px;flex-direction:column}
+  #stage{flex:1}
+}
+
+
+/* ---------------- rotate hint ---------------- */
+#rotate{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(120% 120% at 50% 30%,#341f5c,#0d0719);text-align:center;padding:24px}
+#rotate.on{display:flex}
+#rotate .ph{width:86px;height:140px;border-radius:16px;border:3px solid rgba(255,217,61,.85);position:relative;animation:tilt 2.2s ease-in-out infinite}
+#rotate .ph::after{content:"";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:26px;height:4px;border-radius:2px;background:rgba(255,217,61,.7)}
+@keyframes tilt{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+#rotate b{font-size:19px}
+#rotate span{font-size:12px;color:#c6b3ea;max-width:280px;line-height:1.7}
+#rotate button{margin-top:6px;padding:9px 18px;border-radius:11px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-size:12px}
+
+/* ================= CHUNKY 9-SLICE SKIN =================
+   Art: Kenney "UI Pack - Adventure" (CC0) via github.com/shorepine/kenney,
+   recoloured to the SlotBrawl palette.                                  */
+.card,.panelWrap,.reelFrame,#cab,.upCard,.hCard,.track,.navBtn,.bigBtn,#readyBtn,.sBtn,.upBtn,
+.opt,.xBtn,.invSlot,.chip,.chipCard,.chipCard.sel,#againBtn,#homeBtn{border-style:solid;border-color:transparent;
+  image-rendering:pixelated;-webkit-image-rendering:pixelated;background-clip:padding-box}
+
+.card,.panelWrap{border-image:url(/ui/panel_gold.png) 8 fill / 16px stretch;border-width:16px;background:none;border-radius:0}
+.reelFrame{border-image:url(/ui/panel_gold.png) 8 fill / 11px stretch;border-width:11px;background:none;border-radius:0}
+#cab{border-image:url(/ui/panel_cab.png) 8 fill / 14px stretch;border-width:14px;background:none;border-radius:0;
+  box-shadow:0 0 0 2px rgba(0,0,0,.5),6px 0 26px rgba(0,0,0,.55)}
+.upCard,.hCard,.track{border-image:url(/ui/panel_purple.png) 8 fill / 13px stretch;border-width:13px;background:none;border-radius:0}
+.navBtn,.opt,.invSlot,.chip{border-image:url(/ui/btn_purple.png) 6 fill / 9px stretch;border-width:9px;background:none;border-radius:0;
+  color:#f2e9ff;font-weight:700}
+.xBtn{border-image:url(/ui/btn_red.png) 6 fill / 7px stretch;border-width:7px;background:none;border-radius:0}
+.bigBtn,#againBtn,#readyBtn{border-image:url(/ui/btn_gold.png) 6 fill / 12px stretch;border-width:12px;background:none;
+  border-radius:0;box-shadow:none;color:#2a1200;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+#homeBtn{border-image:url(/ui/btn_purple.png) 6 fill / 12px stretch;border-width:12px;background:none;border-radius:0}
+.sBtn{border-image:url(/ui/btn_purple.png) 6 fill / 8px stretch;border-width:8px;background:none;box-shadow:none;border-radius:0;color:#fff}
+.sBtn.alt{border-image-source:url(/ui/btn_teal.png)}
+.sBtn.gold{border-image-source:url(/ui/btn_gold.png);color:#2a1200;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.upBtn{border-image:url(/ui/btn_teal.png) 6 fill / 8px stretch;border-width:8px;background:none;border-radius:0;color:#04241c;font-weight:800}
+.chipCard{border-image:url(/ui/panel_purple.png) 8 fill / 10px stretch;border-width:10px;background:none;border-radius:0}
+.chipCard.sel{border-image-source:url(/ui/panel_gold.png);transform:translateY(-4px)}
+.chipCard .st{top:-6px;left:2px;z-index:2;text-shadow:0 1px 2px #000}
+h1,#logo{letter-spacing:-.5px}
+
+/* ================= HOME LOBBY REFRESH ================= */
+#homeScreen{
+  overflow:auto;
+  background:
+    radial-gradient(ellipse at 78% 14%,rgba(111,78,205,.24),transparent 34%),
+    radial-gradient(ellipse at 14% 90%,rgba(34,182,164,.10),transparent 31%),
+    linear-gradient(132deg,#090611 0%,#130c25 52%,#0a0714 100%);
+}
+#homeScreen::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:42px 42px;mask-image:linear-gradient(120deg,transparent 4%,#000 72%,transparent 100%);
+}
+#homeWrap{
+  position:relative;z-index:1;width:min(1380px,100%);height:100%;margin:auto;padding:22px clamp(18px,3vw,42px);
+  grid-template-columns:minmax(265px,320px) minmax(0,1fr) minmax(208px,236px);gap:18px;align-items:stretch;
+}
+#homePortrait,#homeMain,#homeSide{min-width:0;position:relative;overflow:hidden;border:1px solid rgba(220,205,255,.13);border-image:none;border-radius:26px;background:linear-gradient(155deg,rgba(40,27,67,.92),rgba(16,10,29,.96));box-shadow:0 22px 60px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.06)}
+#homePortrait{padding:20px;gap:14px;justify-content:flex-start;align-items:stretch}
+#homePortrait::before{content:"";position:absolute;z-index:0;width:260px;height:260px;top:90px;left:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(145,104,255,.22),transparent 68%);pointer-events:none}
+#homePortrait>*{position:relative;z-index:1}
+.portraitTop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.portraitEyebrow,.homeNavEyebrow{font-size:9px;letter-spacing:.16em;color:#9b8ab9;font-weight:800}
+.portraitTitle{font-size:13px;font-weight:800;color:#f3eaff;margin-top:3px}
+.portraitStatus{display:flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(99,230,190,.2);border-radius:999px;background:rgba(49,190,150,.09);color:#8de8c9;font-size:10px}
+.portraitStatus i,.portraitFootDot{width:7px;height:7px;display:inline-block;border-radius:50%;background:#63e6be;box-shadow:0 0 12px rgba(99,230,190,.8)}
+#homePortrait .frame{width:100%;aspect-ratio:1.12;border:1px solid rgba(193,164,255,.18);border-radius:22px;background:radial-gradient(ellipse at 50% 35%,rgba(142,103,222,.3),rgba(21,13,38,.96) 72%);box-shadow:inset 0 0 30px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.24);display:grid;place-items:center}
+#homePortrait .frame::after{inset:-18%;background:conic-gradient(from 40deg,transparent,rgba(255,217,61,.10),transparent 35%,rgba(139,107,255,.16),transparent 65%);animation:portraitOrbit 24s linear infinite;mix-blend-mode:screen}
+@keyframes portraitOrbit{to{transform:rotate(360deg)}}
+#homePortrait .frame svg{width:min(82%,220px);height:auto;filter:drop-shadow(0 14px 20px rgba(0,0,0,.36))}
+.portraitInfo{text-align:center}
+#hpName{font-size:24px;line-height:1.2;font-weight:900;color:#fff7d3;text-shadow:0 3px 18px rgba(255,217,61,.12)}
+#hpDesc{font-size:11px;line-height:1.7;color:#b7a7d4;margin-top:4px}
+.portraitXp{margin-top:auto}
+.portraitXpMeta{display:flex;align-items:center;justify-content:space-between;color:#c4b6dc;font-size:10px;margin-bottom:7px}
+.portraitXpMeta b{color:#f4de87}
+.portraitXp .cbar{height:7px;border:0;background:rgba(255,255,255,.09);border-radius:99px}
+.portraitXp .cbar i{border-radius:99px;box-shadow:0 0 12px rgba(99,230,190,.4)}
+.portraitFoot{display:flex;align-items:center;gap:7px;color:#a899c2;font-size:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.portraitFootTag{margin-inline-start:auto;color:#7d6b9b;font-size:8px;letter-spacing:.12em;font-weight:800}
+#homeMain{
+  min-width:0;padding:clamp(24px,3.4vw,46px);gap:17px;justify-content:center;align-items:stretch;text-align:right;
+  border-radius:30px;background:linear-gradient(145deg,rgba(34,22,59,.93),rgba(13,9,25,.96));
+  box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.07);
+}
+#homeMain::before{content:"";position:absolute;z-index:0;width:430px;height:430px;top:-250px;left:42%;background:radial-gradient(circle,rgba(118,83,205,.23),transparent 68%);pointer-events:none}
+#homeMain>*{position:relative;z-index:1}
+.homeKicker{display:flex;align-items:center;gap:9px;align-self:flex-start;padding:7px 11px;border:1px solid rgba(162,132,221,.22);border-radius:999px;background:rgba(129,91,194,.10);color:#c9bbdf;font-size:10px;font-weight:700}
+.homeKicker .kickerIcon{width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:rgba(255,217,61,.12);color:#ffd75a}
+.homeKicker svg,.playIcon svg,.playArrow svg,.statIcon svg,.navIcon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kickerRule{width:20px;height:1px;background:linear-gradient(90deg,transparent,#8f78b7);margin-inline-start:2px}
+#logo{font-size:clamp(50px,6.2vw,76px);font-weight:900;letter-spacing:-2px;line-height:.98;text-shadow:0 8px 32px rgba(255,190,49,.16)}
+#tagline{max-width:48ch;margin-top:-7px;color:#bbaed2;font-size:14px;line-height:1.9}
+.rosterHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.rosterHeading>div{display:flex;flex-direction:column;gap:3px}
+.rosterHeading b{font-size:14px;color:#f3edff}
+.rosterHeading span{font-size:10px;color:#998ab3}
+.rosterHeading .rosterTag{color:#7f6e9d;font-size:8px;letter-spacing:.13em;font-weight:800}
+#heroStrip{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hCard{min-width:0;min-height:126px;padding:12px 7px;border:1px solid rgba(187,160,244,.14);border-image:none;border-radius:18px;background:linear-gradient(150deg,rgba(255,255,255,.055),rgba(255,255,255,.018));box-shadow:inset 0 1px rgba(255,255,255,.04);gap:5px;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.hCard:hover{transform:translateY(-3px);border-color:rgba(210,184,255,.35);background:linear-gradient(150deg,rgba(145,108,214,.16),rgba(255,255,255,.025))}
+.hCard.sel{transform:translateY(-3px);border:1px solid rgba(255,217,61,.72);border-image:none;background:linear-gradient(155deg,rgba(255,217,61,.15),rgba(109,74,171,.08));box-shadow:0 8px 24px rgba(255,190,48,.09),inset 0 0 0 1px rgba(255,217,61,.12)}
+.hCard .av{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:rgba(145,115,205,.13);border:1px solid rgba(189,163,243,.12)}
+.hCard .av svg{width:40px;height:40px}
+.hCard .nm{font-size:12px;font-weight:800;color:#f6f0ff}
+.hCard .lv{max-width:100%;font-size:9px;line-height:1.5;color:#a99abb;white-space:normal}
+#playBtn{width:100%;min-height:74px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid rgba(255,235,169,.72);border-image:none;border-radius:18px;background:linear-gradient(110deg,#ffe17a 0%,#ffc442 52%,#f4a91b 100%);box-shadow:0 14px 34px rgba(246,174,32,.22),inset 0 1px rgba(255,255,255,.75);color:#2b1a05;text-shadow:none;transition:transform .16s,box-shadow .16s}
+#playBtn:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(246,174,32,.3),inset 0 1px rgba(255,255,255,.8)}
+#playBtn:active{transform:translateY(1px) scale(.99)}
+.playIcon,.playArrow{flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center}
+.playIcon{padding:9px;border-radius:13px;background:rgba(74,45,5,.11)}
+.playArrow{width:34px;height:34px;border-radius:50%;background:rgba(74,45,5,.08);padding:8px}
+.playCopy{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:3px;text-align:right}
+.playCopy b{font-size:18px;font-weight:900}
+.playCopy small{font-size:10px;color:#68490e;font-weight:700}
+#homeSide{padding:18px 14px;gap:11px;justify-content:flex-start;border-radius:24px;background:linear-gradient(160deg,rgba(26,18,44,.96),rgba(12,9,21,.96));box-shadow:0 18px 48px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.055)}
+.homeNavHead{display:flex;flex-direction:column;gap:4px;padding:1px 4px 4px}
+.homeNavHead>b{font-size:16px;color:#f5efff}
+#homeSide .chipRow{display:grid;grid-template-columns:1fr;gap:8px}
+#homeSide .statChip{width:100%;min-height:62px;padding:9px 10px;display:flex;align-items:center;justify-content:flex-start;gap:11px;border:1px solid rgba(185,158,232,.13);border-image:none;border-radius:15px;background:rgba(255,255,255,.035);font-weight:600}
+.statIcon{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;padding:8px;border-radius:12px;background:rgba(255,217,61,.09);color:#f2ca58}
+.statIcon.coinIcon{background:rgba(99,230,190,.08);color:#77daba}
+.statCopy{display:flex;flex-direction:column;gap:2px}
+.statCopy small{font-size:9px;color:#9687ad}
+.statCopy b{display:flex;align-items:baseline;gap:5px;color:#f4eaff;font-size:16px}
+.statCopy i{font-style:normal;color:#b8a8d0;font-size:9px;letter-spacing:.08em}
+.homeNavLabel{display:flex;align-items:center;gap:8px;padding:3px 4px 1px;color:#8e7da8;font-size:10px;font-weight:800}
+.homeNavLabel i{height:1px;flex:1;background:linear-gradient(90deg,rgba(168,142,211,.26),transparent)}
+#homeSide .navBtn{width:100%;min-height:58px;padding:8px 9px;display:flex;align-items:center;justify-content:flex-start;gap:10px;border:1px solid rgba(185,158,232,.12);border-image:none;border-radius:15px;background:rgba(255,255,255,.025);color:#eee7fb;text-align:right;transition:transform .16s,border-color .16s,background .16s}
+#homeSide .navBtn:hover{transform:translateX(-3px);border-color:rgba(178,146,240,.34);background:rgba(130,95,194,.12)}
+#navHeroes{border-color:rgba(179,147,244,.26)!important;background:linear-gradient(100deg,rgba(139,101,205,.16),rgba(255,255,255,.025))!important}
+.navIcon{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;padding:9px;border-radius:12px;background:rgba(139,105,203,.15);color:#cdb7ff}
+.navCopy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.navCopy b{font-size:11px;font-weight:800;color:#f1eaff}
+.navCopy small{font-size:9px;color:#9586ab;font-weight:500}
+.navChevron{color:#77658f;font-size:19px;line-height:1}
+@media(max-width:1080px){
+  #homeWrap{grid-template-columns:minmax(0,1fr) 220px;padding:16px;gap:12px}
+  #homePortrait{display:none}
+  #homeMain{padding:26px;gap:14px}
+  #homeSide{padding:14px 10px}
+}
+@media(max-width:760px){
+  #homeScreen{align-items:stretch;padding:8px}
+  #homeWrap{width:100%;height:100%;min-height:0;padding:6px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:9px}
+  #homeMain{padding:18px 16px;gap:12px;border-radius:22px;justify-content:flex-start}
+  #logo{font-size:clamp(42px,9vw,58px)}
+  #tagline{font-size:11px;line-height:1.7}
+  .homeKicker{font-size:9px;padding:6px 9px}
+  .rosterHeading{margin-top:0}
+  .rosterHeading b{font-size:12px}
+  .rosterHeading>div>span{font-size:9px}
+  .rosterTag{display:none}
+  #heroStrip{gap:6px}
+  .hCard{min-height:100px;padding:8px 4px;border-radius:14px}
+  .hCard .av{width:38px;height:38px;border-radius:12px}
+  .hCard .av svg{width:32px;height:32px}
+  .hCard .nm{font-size:10px}
+  .hCard .lv{font-size:8px}
+  #playBtn{min-height:58px;border-radius:15px}
+  .playIcon,.playArrow{width:34px;height:34px}
+  .playCopy b{font-size:15px}
+  .playCopy small{font-size:9px}
+  #homeSide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:18px}
+  .homeNavHead,.homeNavLabel,#homeSide .chipRow{display:none}
+  #homeSide .navBtn{min-width:0;min-height:56px;flex-direction:column;justify-content:center;gap:4px;padding:5px 2px;border-radius:12px}
+  .navIcon{width:29px;height:29px;padding:7px;border-radius:10px}
+  .navCopy{flex:0 1 auto;text-align:center}
+  .navCopy b{font-size:9px}
+  .navCopy small,.navChevron{display:none}
+}
+@media(max-height:520px) and (max-width:900px){
+  #homeMain{padding:12px 16px;gap:7px}
+  .homeKicker,.rosterHeading{display:none}
+  #logo{font-size:40px}
+  #tagline{margin-top:0;font-size:10px}
+  #heroStrip .hCard{min-height:72px;padding:4px}
+  #heroStrip .hCard .av{display:none}
+  #playBtn{min-height:48px}
+  #homeSide .navBtn{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){#homePortrait .frame::after{animation:none}.hCard,#homeSide .navBtn,#playBtn{transition:none}}
+</style>
+</head>
+<body>
+<!-- ============ BATTLE LAYOUT: cabinet left, battlefield right ============ -->
+<div id="battle">
+  <aside id="cab" aria-label="دستگاه اسلات سه‌قرقره‌ای و کنترل‌های نبرد">
+    <canvas id="cabinetModel" class="cabinetModel" aria-hidden="true"></canvas>
+    <div class="cabTop cabHead">
+      <div class="brandLockup">
+        <div class="gem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 4 14 0 3 5-10 12L2 9zM2 9h20M9 4 7 9m8-5 2 5m-8 0 3 12 3-12"/></svg></div>
+        <div class="brandText"><div class="cabEyebrow">TACTICAL ARENA</div><div class="cabTitle">SlotBrawl</div></div>
+      </div>
+      <div class="cabMeta">
+        <div class="cabStatus"><span id="phaseTag" role="status" aria-live="polite" aria-atomic="true">چیدمان</span></div>
+        <div class="cabRound"><small>راند</small><b id="roundChip">۱/۳</b></div>
+      </div>
+      <button class="cabIcon" id="muteBtn" type="button" title="تغییر صدا" aria-label="تغییر صدا">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h3l4-4v12l-4-4H4z"/><path d="M15 9a4 4 0 010 6m2.5-8.5a7.5 7.5 0 010 11"/></svg>
+      </button>
+    </div>
+    <div class="cabIntro machineMarquee">
+      <div><span class="machineEyebrow">CASINO SLOT · 03 REELS</span><b>JACKPOT</b></div>
+      <span class="marquee777" aria-hidden="true"><i>★</i>777<i>★</i></span>
+      <span class="cabHint">۳×۳ · ۸ خط</span>
+    </div>
+    <div class="cabMid">
+      <div class="reelFrame" role="group" aria-label="دستگاه سه‌قرقره‌ای ترکیب نیرو">
+        <div id="reels" role="group" aria-label="سه قرقره و سه نماد در هر قرقره؛ برای جابجایی، یکی از خانه‌های ستون را انتخاب کن"></div>
+        <svg id="reelWinLines" class="reelWinLines" aria-hidden="true" focusable="false"></svg>
+        <div class="glass" aria-hidden="true"></div>
+        <div class="machineLamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <button id="lever" type="button" title="اهرم را بکش" aria-label="اهرم شروع چرخش" aria-describedby="spinHint" aria-controls="reels" disabled><span class="lvtrack" aria-hidden="true"></span><span class="knob" aria-hidden="true"></span></button>
+    </div>
+    <div class="cabFoot machineFoot"><span>چرخش سریع</span><kbd>SPACE</kbd></div>
+    <div class="machinePaytable" role="group" aria-label="راهنمای پرداخت">
+      <span class="paytableLight" aria-hidden="true"></span>
+      <span class="paytableCopy"><b>PAY TABLE</b><small>خط برد · جفت · پراکنده</small></span>
+      <span class="paytable777" aria-hidden="true">777</span>
+    </div>
+    <div class="cabBtns">
+      <button class="sBtn" id="spinBtn" type="button" aria-label="چرخاندن قرقره‌ها" aria-describedby="spinHint" disabled>
+        <span class="actionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0112-2L20 9M4 15l2.4 2a7 7 0 0012-2"/></svg></span>
+        <span class="actionCopy"><b id="spinTitle">چرخاندن</b><small id="spinHint" aria-live="polite">چرخش رایگان</small></span>
+        <span class="actionCount"><span id="spinCnt">۴</span><i id="spinUnit">مانده</i></span>
+      </button>
+      <button class="sBtn alt" id="nudgeBtn" type="button" aria-label="جابجایی نمادها" aria-describedby="nudgeHint" disabled>
+        <span class="actionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M3 9V5h4M21 15v4h-4M7 5l-4 4m14 10 4-4"/></svg></span>
+        <span class="actionCopy"><b id="nudgeTitle">جابجایی</b><small id="nudgeHint" aria-live="polite">ستون تصادفی</small></span>
+        <span class="actionCount"><span id="nudgeCnt">۲</span><i>بار</i></span>
+      </button>
+      <button class="sBtn gold" id="riskBtn" type="button" aria-label="ریسک برای جایزه‌ی دوبرابر" aria-describedby="riskHint" disabled>
+        <span class="actionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><path d="M15.5 8.5h.01M8.5 15.5h.01"/></svg></span>
+        <span class="actionCopy"><b id="riskTitle">ریسک</b><small id="riskHint" aria-live="polite">پس از دریافت جایزه</small></span>
+        <span class="actionCount"><span id="riskCnt">×۲</span><i id="riskOdds">۵۵٪ برد</i></span>
+      </button>
+    </div>
+    <div class="cabInv" aria-label="منابع این راند">
+      <div class="invSlot" title="سکه"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#f4c96b" stroke="#8b6737" stroke-width="1.8"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#fff0bd" stroke-width="1.2"/><path d="M12 8.6v6.8M9.6 10h3.4a1.7 1.7 0 010 3.4H9.6" fill="none" stroke="#76552f" stroke-width="1.3"/></svg><b id="coinsChip">۰</b><small>سکه</small></div>
+      <div class="invSlot" title="اسپین"><svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H10l-1 8.5L19.5 10H14z" fill="#ffe08a" stroke="#9b793d" stroke-width="1.5" stroke-linejoin="round"/></svg><b id="spinsChip">۴</b><small>اسپین</small></div>
+      <div class="invSlot" title="جابجایی"><svg viewBox="0 0 24 24"><path d="M12 11c-1-3-4-4-5.5-2.5C5 10 6 12.5 9 12c-3 1-3.5 4-1.5 5.2C9 18.4 11 16.5 12 14c1 2.5 3 4.4 4.5 3.2C18.5 16 18 13 15 12c3 .5 4-2 2.5-3.5C16 7 13 8 12 11z" fill="#62d9c3" stroke="#276d67" stroke-width="1.3" stroke-linejoin="round"/></svg><b id="nudgesChip">۲</b><small>جابجایی</small></div>
+      <div class="invSlot" title="طلسم"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="#a992e8" stroke="#4d4777" stroke-width="1.5"/><circle cx="9.6" cy="9.4" r="2.2" fill="#f0eaff" opacity=".85"/></svg><b id="spellChip">۳</b><small>طلسم</small></div>
+    </div>
+  </aside>
+
+  <div id="stage">
+    <div id="app"></div>
+    <div id="arenaThemeDock" class="arena-theme-dock" dir="rtl">
+      <button id="arenaThemeToggle" class="arena-theme-toggle" type="button" aria-expanded="false" aria-controls="arenaThemeOptions" aria-label="انتخاب تم زمین؛ اکنون جنگل">
+        <span id="arenaThemeCurrentSwatch" class="arena-theme-current-swatch" data-theme="forest" aria-hidden="true">
+          <svg class="theme-mark forest" viewBox="0 0 24 24"><path d="M19.5 4.5C12 4.8 6.2 7.1 5.1 12.2c-.8 3.5 1.7 6.2 5.1 6.2 5.5 0 8.6-6 9.3-13.9Z"/><path d="M4 21c2.1-5.2 6-8.7 11.2-11.2"/></svg>
+          <svg class="theme-mark stone" viewBox="0 0 24 24"><path d="m3 18 2-8 5-5 5 2 5-1 2 12H3Z"/><path d="m5 13 5 2 4-4 6 2M10 5l1 5m4-3 1 6"/></svg>
+          <svg class="theme-mark volcanic" viewBox="0 0 24 24"><path d="m2.5 18 5.1-8 3.2 2.8 3.8-7.2 6.9 12.4H2.5Z"/><path d="m10.5 19 1-3 1.6 1.1 1-2.4"/></svg>
+        </span>
+        <span class="arena-theme-toggle-copy"><small>زمین نبرد</small><b id="arenaThemeCurrent">جنگل</b></span>
+        <svg class="arena-theme-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+      </button>
+      <div id="arenaThemeOptions" class="arena-theme-options" role="group" aria-label="تم‌های زمین" hidden>
+        <button class="arena-theme-option" type="button" data-arena-theme-choice="forest" aria-pressed="true">
+          <span class="arena-theme-option-swatch forest" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 4C11 4 6 7 5 12c-.6 3.2 1.6 5.5 4.6 5.5C15 17.5 18 11 19 4Z"/><path d="M4 21c2-4.8 5.5-8 10-10"/></svg></span>
+          <span class="arena-theme-option-copy"><b>جنگل</b><small>سنگ خزه‌بسته</small></span>
+          <span class="arena-theme-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="arena-theme-option" type="button" data-arena-theme-choice="stone" aria-pressed="false">
+          <span class="arena-theme-option-swatch stone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 18 2-8 5-5 5 2 5-1 2 12H3Z"/><path d="m5 13 5 2 4-4 6 2M10 5l1 5m4-3 1 6"/></svg></span>
+          <span class="arena-theme-option-copy"><b>سنگی</b><small>حیاط سنگ‌تراش</small></span>
+          <span class="arena-theme-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="arena-theme-option" type="button" data-arena-theme-choice="volcanic" aria-pressed="false">
+          <span class="arena-theme-option-swatch volcanic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m2.5 18 5.1-8 3.2 2.8 3.8-7.2 6.9 12.4H2.5Z"/><path d="m10.5 19 1-3 1.6 1.1 1-2.4"/></svg></span>
+          <span class="arena-theme-option-copy"><b>آتشفشانی</b><small>بازالت و گدازه</small></span>
+          <span class="arena-theme-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+    </div>
+    <div id="hud" aria-label="وضعیت نبرد">
+      <div class="side me">
+        <div class="ava" id="pAva" aria-label="قهرمان بازیکن"></div>
+        <div style="flex:1;min-width:0">
+          <div class="row"><span id="pName">Blaze</span><span id="pCry">۱۰۰٪</span></div>
+          <div class="cbar"><i id="pBar"></i></div>
+        </div>
+      </div>
+      <div id="timerWrap" role="timer" aria-label="زمان باقی‌مانده"><span id="timerPhase" aria-hidden="true">زمان</span><span id="timerLabel">۰:۳۵</span><i id="timerFill" aria-hidden="true"></i></div>
+      <div class="side foe">
+        <div class="ava" id="eAva" aria-label="قهرمان حریف"></div>
+        <div style="flex:1;min-width:0">
+          <div class="row"><span id="eName">حریف</span><span id="eCry">۱۰۰٪</span></div>
+          <div class="cbar"><i id="eBar"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="bottom">
+      <section id="benchPanel" aria-label="ذخیرهٔ نیروها">
+        <div class="benchHead"><div><b>ذخیرهٔ نیروها</b><small>برد اسلات، نیروی تازه را مستقیم در میدان احضار می‌کند</small></div><span id="benchCount">۰</span></div>
+        <div id="bench" role="group" aria-label="نیروهای ذخیره یا بازگردانده‌شده"><span class="empty">هر خط برد، نیرو را مستقیم روی میدان احضار می‌کند</span></div>
+      </section>
+      <div id="actBox">
+        <div class="spellGroup">
+          <div class="actionLabel" id="spellsLabel">طلسم‌ها</div>
+          <div id="spells" role="group" aria-labelledby="spellsLabel">
+            <button class="spell" data-spell="heal" type="button" aria-label="طلسم درمان" disabled><span class="spellCharge" aria-hidden="true">۱</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 14.6 4 9.5A4.5 4.5 0 0112 6a4.5 4.5 0 018 3.5C20 14.6 12 20 12 20z" fill="#62d9c3" stroke="#276d67" stroke-width="1.4"/></svg><small>درمان</small></button>
+            <button class="spell" data-spell="thunder" type="button" aria-label="طلسم صاعقه" disabled><span class="spellCharge" aria-hidden="true">۱</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4.5 13.5H10l-1 8.5L19.5 10H14z" fill="#f4c96b" stroke="#8c6635" stroke-width="1.5" stroke-linejoin="round"/></svg><small>صاعقه</small></button>
+            <button class="spell" data-spell="freeze" type="button" aria-label="طلسم انجماد" disabled><span class="spellCharge" aria-hidden="true">۱</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10" stroke="#83bff3" stroke-width="2.2" stroke-linecap="round"/></svg><small>انجماد</small></button>
+          </div>
+        </div>
+        <button id="readyBtn" type="button" aria-describedby="readyHint" aria-label="پایان چیدمان و آغاز نبرد" disabled><b id="readyTitle">آماده</b><small id="readyHint"><kbd id="readyKey">ENTER</kbd><span id="readyHintText">آغاز نبرد</span></small></button>
+      </div>
+    </div>
+    <div id="boardGrid" class="srOnly" role="grid" aria-label="خانه‌های زمین بازیکن" aria-rowcount="5" aria-colcount="4" aria-describedby="boardGridInstructions"></div>
+    <p id="boardGridInstructions" class="srOnly">در فاز چیدمان، با کلیدهای جهت بین خانه‌ها حرکت کن. Enter یا Space خانه را فعال می‌کند؛ پاداش نیروی اسلات فوراً روی خانهٔ خالی احضار می‌شود، سرباز ذخیره با انتخاب در میدان چیده می‌شود و سرباز چیده‌شده به ذخیره برمی‌گردد. Escape انتخاب صف را لغو می‌کند.</p>
+    <div id="boardGridHint" aria-hidden="true" data-mode="inspect">
+      <span class="boardHintDot"></span><span id="boardGridMode">یک سرباز از صف انتخاب کن</span>
+      <span class="boardGridKeys"><kbd>← ↑ ↓ →</kbd><span>حرکت</span><kbd>Enter</kbd><span>انتخاب</span></span>
+    </div>
+    <div id="boardGridLive" class="srOnly" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="banner"><b></b><span></span></div>
+  </div>
+</div>
+<div id="bars"></div>
+
+<!-- ============ FULL-SCREEN GAME LOBBY ============ -->
+<div class="screen on" id="homeScreen">
+  <div id="homeWrap">
+    <aside class="menuHeroStage" id="menuHeroStage" aria-hidden="true">
+      <span class="menuHeroPortal"></span>
+      <span class="menuHeroFloorSigil"></span>
+      <span class="menuHeroPortrait" id="menuHeroPortrait"></span>
+      <span class="menuHeroPlinth"></span>
+      <span class="menuHeroSeal"><i></i><b id="menuHeroTitle">BLAZE</b><i></i></span>
+    </aside>
+    <header id="lobbyTopbar" class="lobbyTopbar" aria-label="وضعیت بازیکن">
+      <div class="lobbyBrand">
+        <span class="brandMark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 23 23 7l2 2L9 25H7zM8 8l16 16M6 13l7-7m6 20 7-7"/><path d="m21 5 6 6M5 21l6 6"/></svg></span>
+        <span class="lobbyBrandCopy"><b id="logo">SlotBrawl</b><small>TACTICAL ARENA <i></i> SEASON 01</small></span>
+      </div>
+
+      <section id="homePortrait" class="profileProgressHud" aria-label="پروفایل بازیکن">
+        <span class="profilePortrait" id="hpEmoji" aria-hidden="true"></span>
+        <span class="profileProgressCopy">
+          <span class="profileProgressTop"><small>پیشرفت جنگجو</small><span class="portraitStatus"><i></i> آماده</span></span>
+          <span class="portraitXpMeta"><span>لول <b id="hpLv">۱</b></span><span id="hpXp">۰/۱۰۰</span></span>
+          <span class="portraitXp"><i id="hpXpBar" style="background:linear-gradient(90deg,#63e6be,#f4c96b)"></i></span>
+        </span>
+      </section>
+
+      <div class="lobbyEconomy" aria-label="منابع بازیکن">
+        <div class="resourceBadge rankBadge">
+          <span class="resourceGlyph rankGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 7H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 2h8m-7-2h6"/></svg></span>
+          <span><small>امتیاز رتبه</small><b><span id="hRp">۰</span><i>RP</i></b></span>
+        </div>
+        <button class="resourceBadge coinResource" id="navStore" type="button" aria-label="باز کردن فروشگاه؛ موجودی سکه" aria-haspopup="dialog" aria-controls="storeScreen" aria-expanded="false">
+          <span class="resourceGlyph coinGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-.7-1.7-1-3-1-1.7 0-3 .8-3 2s1.1 1.8 3 2.2 3 1 3 2.3-1.2 2.3-3 2.3c-1.3 0-2.4-.4-3.2-1.2M12 6v12"/></svg></span>
+          <span><small>سکه</small><b id="hCoins">۰</b></span><i class="resourcePlus" aria-hidden="true">+</i>
+        </button>
+        <button id="lobbyAudioBtn" class="lobbyAudioBtn" type="button" aria-label="خاموش کردن صدا" aria-pressed="true" title="تغییر صدا">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h3l4-4v12l-4-4H4z"/><path d="M15 9a4 4 0 010 6m2.5-8.5a7.5 7.5 0 010 11"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav id="homeSide" class="lobbyDock" aria-label="منوی بازی">
+      <div class="homeNavHead"><span class="homeNavEyebrow">WAR ROOM</span><b>مرکز فرماندهی</b></div>
+      <button class="navBtn" id="navHeroes" type="button" aria-label="قهرمان‌ها" aria-haspopup="dialog" aria-controls="heroScreen" aria-expanded="false">
+        <span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.2a5.5 5.5 0 0 1 11 0V20zM17 7a2.5 2.5 0 0 1 0 5m1 2a4 4 0 0 1 2.5 3.7V20"/></svg></span><span class="navCopy"><b>قهرمان‌ها</b><small>انتخاب جنگجو</small></span>
+      </button>
+      <button class="navBtn" id="navUpg" type="button" aria-label="ارتقای قهرمان" aria-haspopup="dialog" aria-controls="upgScreen" aria-expanded="false">
+        <span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span><span class="navCopy"><b>ارتقا</b><small>قدرت‌های دائمی</small></span>
+      </button>
+      <button class="navBtn" id="navCustom" type="button" aria-label="شخصی‌سازی" aria-haspopup="dialog" aria-controls="customScreen" aria-expanded="false">
+        <span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.3a1.8 1.8 0 0 0 1.2-3c-.8-.9-.2-2.3 1-2.3H17a4 4 0 0 0 4-4 8.7 8.7 0 0 0-9-8.7Z"/><path d="M7.5 10h.01M11 7.5h.01M15.5 8.5h.01"/></svg></span><span class="navCopy"><b>ظاهر</b><small>شخصی‌سازی قهرمان</small></span>
+      </button>
+      <button class="navBtn" id="navHow" type="button" aria-label="راهنمای بازی" aria-haspopup="dialog" aria-controls="howScreen" aria-expanded="false">
+        <span class="navIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.8 1c0 1.6-2.4 1.9-2.4 3.6M12 17.5h.01"/></svg></span><span class="navCopy"><b>راهنما</b><small>قواعد و کنترل‌ها</small></span>
+      </button>
+    </nav>
+
+    <main id="homeMain">
+      <div class="homeKicker"><span class="kickerIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg></span><span>ARENA / 01 <i></i> نبرد قهرمانان</span></div>
+      <div class="heroIdentity">
+        <span class="homeHeroAvatar" id="homeHeroAvatar" aria-hidden="true"></span>
+        <span class="heroIdentityCopy"><span class="heroIdentityEyebrow">جنگجوی منتخب</span><h1 id="hpName">Blaze</h1><span id="hpDesc">دمیج بالا</span></span>
+        <span class="heroIdentityMark" aria-hidden="true">01</span>
+      </div>
+      <div id="tagline">اسلات را بچرخان؛ هر نیروی برنده همان لحظه وارد میدان می‌شود. ارتش بساز و آرنا را فتح کن.</div>
+      <div class="rosterHeading"><div><b>انتخاب جنگجو</b><span>قهرمانت را برای نبرد بردار</span></div><span class="rosterTag">FIGHTERS <i>03</i></span></div>
+      <div id="heroStrip" aria-label="انتخاب سریع قهرمان"></div>
+      <div class="homeActions">
+        <button class="bigBtn" id="playBtn" type="button" aria-label="شروع نبرد سریع تک‌نفره">
+          <span class="playIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5.8v12.4L19 12z" fill="currentColor" stroke="none"/><path d="M4 5v14"/></svg></span>
+          <span class="playCopy"><b>نبرد سریع</b><small>تک‌نفره <i></i> حریف بات</small></span>
+          <span class="playArrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></svg></span>
+        </button>
+        <button class="onlineLaunch" id="onlineBtn" type="button" aria-label="باز کردن بخش نبرد آنلاین" aria-haspopup="dialog" aria-controls="onlineScreen" aria-expanded="false">
+          <span class="onlineLaunchGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0-18"/></svg></span>
+          <span class="playCopy"><b>نبرد آنلاین</b><small>اتاق خصوصی <i></i> صف حریف</small></span>
+          <span class="onlineLaunchState" id="onlineLaunchState"><i></i> سرور لازم است</span>
+        </button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============ STORE / COIN VAULT ============ -->
+<div class="screen" id="storeScreen" role="dialog" aria-modal="true" aria-labelledby="storeScreenTitle">
+  <section class="gameModal storeModal" aria-label="فروشگاه سکه">
+    <header class="gameModalHead">
+      <div><span class="modalEyebrow">THE COIN VAULT / SHOP</span><h2 id="storeScreenTitle">فروشگاه</h2><p>بسته‌های سکه آماده‌اند؛ خرید واقعی تا اتصال درگاه غیرفعال است.</p></div>
+      <div class="storeWallet"><span class="coinEmblem" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.9-1.2-3.5-1.2-1.9 0-3.2.9-3.2 2.2s1.2 2 3.2 2.4 3.2 1.1 3.2 2.5-1.3 2.4-3.2 2.4c-1.6 0-2.9-.5-3.8-1.5M12 5.5v13"/></svg></span><span><small>موجودی تو</small><b id="storeCoinBalance">۰</b></span></div>
+      <button class="xBtn" type="button" data-close aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="storeFeature"><span class="storeFeatureGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 4 14 0 3 5-10 12L2 9zM2 9h20M9 4 7 9m8-5 2 5m-8 0 3 12 3-12"/></svg></span><span><small>UPGRADE CURRENCY</small><b>سکهٔ آرنا</b><em>برای ارتقاها و اسپین‌های بیشتر</em></span><span class="storeProviderState" id="storeProviderState"><i></i> درگاه وصل نیست</span></div>
+    <div class="storePacks" id="storePacks"></div>
+    <footer class="gameModalFoot"><span class="secureMark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 5v6.3c0 4.5-3.3 8.3-8 10.2-4.7-1.9-8-5.7-8-10.2V5z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span>این نسخه هیچ پرداختی انجام نمی‌دهد. اتصال درگاه و تأیید خرید باید از سرور انجام شود.</span></footer>
+  </section>
+</div>
+
+<!-- ============ ONLINE ARENA ============ -->
+<div class="screen" id="onlineScreen" role="dialog" aria-modal="true" aria-labelledby="onlineScreenTitle">
+  <section class="gameModal onlineModal" aria-label="نبرد آنلاین">
+    <header class="gameModalHead">
+      <div><span class="modalEyebrow">ARENA NETWORK / PVP</span><h2 id="onlineScreenTitle">نبرد آنلاین</h2><p>با دوستت اتاق بساز یا برای حریف جست‌وجو کن.</p></div>
+      <div class="onlineStatus" id="onlineStatus"><i></i><span id="onlineStatusText">سرور آنلاین وصل نشده</span></div>
+      <button class="xBtn" type="button" data-close aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="onlineContent">
+      <button class="onlineModeCard quickMode" id="quickMatchBtn" type="button">
+        <span class="modeGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg></span>
+        <span><small>QUICK MATCH</small><b id="quickMatchLabel">جست‌وجوی حریف</b><em id="quickMatchHint">ورود به صف بازی آنلاین</em></span><span class="modeArrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></svg></span>
+      </button>
+      <div class="privateRoomCard">
+        <span class="modeGlyph privateGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 9h8M8 13h4M15 15h1"/></svg></span>
+        <div class="privateRoomCopy"><small>PRIVATE ROOM</small><b>اتاق خصوصی</b><em>کد دعوت دوستت را وارد کن یا اتاق بساز.</em></div>
+        <div class="roomControls"><input id="roomCode" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="کد اتاق" aria-label="کد اتاق"><button id="joinRoomBtn" type="button">پیوستن</button><button id="createRoomBtn" type="button">ساخت اتاق</button></div>
+      </div>
+    </div>
+    <footer class="gameModalFoot"><span class="secureMark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 5v6.3c0 4.5-3.3 8.3-8 10.2-4.7-1.9-8-5.7-8-10.2V5z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span>برای بازی زنده باید سرور WebSocket در تنظیمات پروژه وصل شود؛ Pages فقط رابط بازی را میزبانی می‌کند.</span></footer>
+  </section>
+</div>
+
+<!-- ============ HERO ROSTER ============ -->
+<div class="screen" id="heroScreen" role="dialog" aria-modal="true" aria-labelledby="heroScreenTitle">
+  <section class="heroRosterShell">
+    <header class="heroRosterHeader">
+      <button class="heroRosterBack" type="button" data-close aria-label="بازگشت به لابی">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg><span>لابی</span>
+      </button>
+      <div class="heroRosterHeading">
+        <span class="heroRosterEyebrow"><i></i> WAR ROOM <b>/</b> FIGHTER DATABASE</span>
+        <h2 id="heroScreenTitle">فهرست قهرمان‌ها</h2>
+        <p>جنگجوی خود را بررسی کن و برای نبرد بعدی آماده‌اش کن.</p>
+      </div>
+      <div class="heroRosterCount" aria-label="تعداد قهرمانان در دسترس">
+        <span class="rosterCountGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.2a5.5 5.5 0 0 1 11 0V20zM17 7a2.5 2.5 0 0 1 0 5m1 2a4 4 0 0 1 2.5 3.7V20"/></svg></span>
+        <span><small>آمادهٔ نبرد</small><b id="heroRosterCount">۰۳</b></span>
+      </div>
+    </header>
+
+    <div class="heroRosterContent">
+      <section class="heroInfoPanel" id="heroInfoPanel" aria-label="جزئیات قهرمان انتخاب‌شده">
+        <div class="heroInfoTopline"><span class="heroInfoEyebrow">FIGHTER PROFILE <i></i> 01</span><span class="heroInfoActive" id="heroActivePill"><i></i> قهرمان فعال</span></div>
+        <div class="heroFigureStage" aria-hidden="true">
+          <span class="heroFigureOrbit heroOrbitOuter"></span><span class="heroFigureOrbit heroOrbitInner"></span>
+          <span class="heroFigureFloor"></span><span class="heroFigureAvatar" id="heroDetailAvatar"></span>
+          <span class="heroFigureCorner heroCornerTl"></span><span class="heroFigureCorner heroCornerBr"></span>
+          <span class="heroFigureSignature">SB <i>/</i> 01</span>
+        </div>
+        <div class="heroInfoIdentity">
+          <div class="heroInfoNameBlock"><span class="heroRoleBadge" id="heroDetailRole">مهاجم</span><h3 id="heroDetailName">Blaze</h3><p id="heroDetailDesc">دمیج بالا</p><span class="heroFocusLine" id="heroDetailFocus">بیشترین دمیج پایه</span></div>
+          <span class="heroInfoHeroNumber" id="heroDetailNumber">01<span>/03</span></span>
+        </div>
+        <div class="heroStatGrid" id="heroCombatStats" aria-label="آمار نبرد"></div>
+        <div class="heroInfoActionRow">
+          <button class="heroConfirmBtn" id="heroConfirmBtn" type="button">
+            <span class="heroConfirmIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/></svg></span>
+            <span class="heroConfirmCopy"><b id="heroConfirmLabel">انتخاب برای نبرد</b><small id="heroConfirmHint">برای نبرد بعدی فعالش کن</small></span>
+            <svg class="heroConfirmArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+          </button>
+          <span class="heroRosterNote" id="heroSelectionNote">انتخابت فقط برای نبرد بعدی ذخیره می‌شود.</span>
+        </div>
+      </section>
+
+      <section class="heroCollectionPanel" aria-label="فهرست قابل انتخاب قهرمان‌ها">
+        <div class="heroCollectionHeader">
+          <div><span class="heroCollectionEyebrow">AVAILABLE FIGHTERS</span><h3>جنگجویان آرنا</h3><p>با توجه به سبک نبردت یک قهرمان بردار.</p></div>
+          <span class="heroCollectionAvailability"><i></i><b id="heroVisibleCount">۰۳</b><small>در دسترس</small></span>
+        </div>
+        <div class="heroRosterTools">
+          <div class="heroRoleFilters" id="heroRoleFilters" role="group" aria-label="فیلتر نقش قهرمان">
+            <button type="button" class="isActive" data-role-filter="all" aria-pressed="true">همه <i>۰۳</i></button>
+            <button type="button" data-role-filter="assault" aria-pressed="false">هجومی</button>
+            <button type="button" data-role-filter="speed" aria-pressed="false">پیشتاز</button>
+            <button type="button" data-role-filter="defense" aria-pressed="false">نگهبان</button>
+          </div>
+          <label class="heroSearchBox">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="heroSearch" type="search" placeholder="جست‌وجوی قهرمان" autocomplete="off" aria-label="جست‌وجوی قهرمان">
+          </label>
+        </div>
+        <div id="heroList" class="heroRosterGrid" role="group" aria-label="قهرمان‌ها"></div>
+        <div class="heroCollectionFooter"><span><i></i> LOCAL FIGHTER ROSTER</span><span>آمار با ارتقاهای ذخیره‌شده به‌روز می‌شود.</span></div>
+      </section>
+    </div>
+
+    <footer class="heroRosterFooter">
+      <span class="heroRosterFooterSignal"><i></i> پروفایل محلی <b>آماده</b></span>
+      <span class="heroRosterFooterNote">هیچ قهرمان قفل‌شده‌ای در این نسخه نمایش داده نمی‌شود.</span>
+      <span class="heroRosterFooterKey"><kbd>ESC</kbd> بازگشت به آرنا</span>
+    </footer>
+  </section>
+</div>
+
+<!-- ============ UPGRADE ============ -->
+<div class="screen" id="upgScreen" role="dialog" aria-modal="true" aria-labelledby="upgScreenTitle">
+  <div class="panelWrap card">
+    <div class="pHead"><div><div class="pTitle" id="upgScreenTitle">ارتقای قهرمان</div><div class="pSub">با سکه آمار قهرمان را بالا ببر</div></div>
+      <div style="display:flex;gap:8px;align-items:center"><div class="chip"><svg class="inlineCurrencyIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.9-1.2-3.5-1.2-1.9 0-3.2.9-3.2 2.2s1.2 2 3.2 2.4 3.2 1.1 3.2 2.5-1.3 2.4-3.2 2.4c-1.6 0-2.9-.5-3.8-1.5M12 5.5v13"/></svg><b id="upCoins">۰</b></div><button class="xBtn" type="button" data-close aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
+    <div class="pBody"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div id="upgHeroPick" style="display:flex;gap:8px"></div><div id="upgSum" style="display:flex;gap:12px;font-size:12px;color:#d8cbf2;margin-inline-start:auto"></div></div><div class="tracks" id="tracks"></div></div>
+  </div>
+</div>
+
+<!-- ============ CUSTOMIZATION ============ -->
+<div class="screen" id="customScreen" role="dialog" aria-modal="true" aria-labelledby="customScreenTitle">
+  <div class="panelWrap card">
+    <div class="pHead"><div><div class="pTitle" id="customScreenTitle">شخصی‌سازی</div><div class="pSub">رنگ بدن، مو و پوشش سر قهرمان</div></div>
+      <button class="xBtn" type="button" data-close aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="pBody"><div id="custHeroPick" style="display:flex;gap:8px"></div>
+      <div class="secTitle">رنگ بدن</div><div class="swatches" id="swBody"></div>
+      <div class="secTitle">رنگ مو</div><div class="swatches" id="swHair"></div>
+      <div class="secTitle">تاج / کلاه</div><div class="swatches" id="swAcc"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HOW ============ -->
+<div class="screen" id="howScreen" role="dialog" aria-modal="true" aria-labelledby="howScreenTitle">
+  <div class="panelWrap card" style="max-width:640px">
+    <div class="pHead"><div class="pTitle" id="howScreenTitle">راهنمای بازی</div><button class="xBtn" type="button" data-close aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="pBody howGuideList">
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m6-16v16M3 9h18m-18 6h18"/></svg></span><span>هر راند ۴ اسپین داری. شبکهٔ اسلات ۳×۳ با ۸ خط پرداخت است.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><path d="m5 4 15 15m-6-15 6 6m-3-4 3-3M4 20l5-5m-4-3 7 7"/></svg></span><span>سه نماد هم‌شکل در یک خط، نیرو می‌دهد؛ چند خط هم‌نوع رتبه‌اش را بالا می‌برد. نیرو همان لحظه روی خانهٔ خالی میدان احضار می‌شود؛ فقط اگر میدان پر باشد به ذخیره می‌رود. جفت‌ها سکه می‌دهند.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="14" height="18" rx="2" transform="rotate(-7 4 3)"/><path d="m14 9 2 2 2-2m-4 5h4"/></svg></span><span>جوکر جای هر نمادی را می‌گیرد. چهار جوکر در شبکه جایزهٔ ویژهٔ پریزم رتبهٔ ۳ می‌دهد.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.9-1.2-3.5-1.2-1.9 0-3.2.9-3.2 2.2s1.2 2 3.2 2.4 3.2 1.1 3.2 2.5-1.3 2.4-3.2 2.4c-1.6 0-2.9-.5-3.8-1.5M12 5.5v13"/></svg></span><span>سه یا چند سکهٔ پراکنده پاداش سکه می‌دهد؛ نماد نیرو ستاره‌ای دمیج را زیاد می‌کند و معجون اسپین می‌دهد.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 2v3m10 7h-3M12 22v-3M2 12h3"/><circle cx="12" cy="12" r="3"/></svg></span><span>ریسک پس از پاداش اسپین، با شانس ۵۵٪ آن را دوبرابر می‌کند؛ در غیر این صورت همان پاداش را از دست می‌دهی.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"/></svg></span><span>یک کارت نیرو را انتخاب کن و خانه‌ای از زمین را بزن. برای برداشتن نیروی چیده‌شده، خانه‌اش را دوباره انتخاب کن.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><path d="M4 10h3l4-4v12l-4-4H4zM15 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/></svg></span><span>سه طلسم درمان، صاعقه و انجماد داری؛ هرکدام یک‌بار در هر نبرد قابل استفاده است.</span></div>
+      <div class="howGuideItem"><span class="howGuideGlyph"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 5v6.3c0 4.5-3.3 8.3-8 10.2-4.7-1.9-8-5.7-8-10.2V5z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span>با «آماده» نیروها می‌جنگند؛ کریستال حریف را بشکن یا در پایان زمان، کریستالت را سالم‌تر نگه دار.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BETWEEN ROUND ============ -->
+<div class="screen" id="upScreen" role="dialog" aria-modal="true" aria-labelledby="upScreenTitle">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <div id="upScreenTitle" style="font-size:19px;font-weight:800">ارتقای میان‌راندی</div>
+    <div style="font-size:12px;color:#c6b3ea" id="upSub">یک کارت انتخاب کن</div>
+    <div id="upCards"></div>
+  </div>
+</div>
+
+<!-- ============ RESULT ============ -->
+<div class="screen" id="resultScreen" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+  <div class="card" id="resCard">
+    <div id="resultMark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v4m-4 3h8m-7-3h6"/></svg></div>
+    <div id="resTitle">پیروزی!</div>
+    <div id="resSub"></div>
+    <div class="resList" id="resList"></div>
+    <div class="resBtns"><button id="againBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m9-2a7 7 0 0 0-12-2L4 9m16 6-2 1a7 7 0 0 1-12-2"/></svg><span>نبرد بعدی</span></button><button id="homeBtn">خانه</button></div>
+  </div>
+</div>
+
+<!-- ============ ROTATE ============ -->
+<div id="rotate" role="dialog" aria-modal="true" aria-labelledby="rotateTitle" aria-describedby="rotateDescription">
+  <div class="ph" aria-hidden="true"></div>
+  <b id="rotateTitle">گوشی را افقی بگیر</b>
+  <span id="rotateDescription">میدان نبرد افقی طراحی شده — برای دیدن کل آرنا و پنل اسلات، دستگاه را بچرخان.</span>
+  <button id="rotSkip">ادامه در حالت عمودی</button>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+name: Generate AI 3D assets
+
+on:
+  push:
+    paths:
+      - 'assets/3d-inputs/**'
+      - 'tools/normalize_triposr_glb.py'
+      - 'tools/patch_triposr_cpu.py'
+      - 'tools/prepare_triposr_reference.py'
+      - '.github/workflows/generate-3d-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-3d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: TripoSR CPU generation
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out this branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Cache TripoSR weights
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: triposr-stabilityai-v1-${{ runner.os }}
+
+      - name: Fetch pinned TripoSR source
+        run: |
+          git clone --depth 1 https://github.com/VAST-AI-Research/TripoSR.git "$RUNNER_TEMP/TripoSR"
+          test "$(git -C "$RUNNER_TEMP/TripoSR" rev-parse HEAD)" = "107cefdc244c39106fa830359024f6a2f1c78871"
+
+      - name: Patch marching cubes for CPU
+        run: python tools/patch_triposr_cpu.py "$RUNNER_TEMP/TripoSR/tsr/models/isosurface.py"
+
+      - name: Upgrade Python build tools
+        run: python -m pip install --upgrade pip setuptools wheel
+
+      - name: Install CPU PyTorch
+        run: |
+          python -m pip install numpy==1.26.4
+          python -m pip install torch==2.2.2+cpu torchvision==0.17.2+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -c "import torch; print('torch', torch.__version__, 'cuda_available=', torch.cuda.is_available())"
+
+      - name: Install TripoSR runtime packages
+        run: |
+          python -m pip install \
+            numpy==1.26.4 \
+            omegaconf==2.3.0 \
+            Pillow==10.1.0 \
+            einops==0.7.0 \
+            transformers==4.35.0 \
+            trimesh==4.0.5 \
+            rembg==2.0.67 \
+            onnxruntime==1.17.1 \
+            opencv-python-headless==4.10.0.84 \
+            'huggingface-hub<1.0' \
+            imageio \
+            xatlas==0.0.9 \
+            moderngl==5.10.0 \
+            scikit-image==0.22.0
+
+      - name: Verify runtime imports
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/runtime-imports.log"
+          if python -c "import rembg, onnxruntime, torch; print('rembg and onnxruntime', onnxruntime.__version__, 'torch', torch.__version__)" >"$log" 2>&1; then
+            cat "$log"
+          else
+            status=$?
+            cat "$log"
+            detail="$(tail -n 12 "$log" | tr '\n' ' ' | sed 's/%/%25/g; s/::/%3A%3A/g')"
+            echo "::error title=Runtime import check failed::$detail"
+            exit "$status"
+          fi
+
+      - name: Download the public model checkpoint
+        env:
+          PYTHONPATH: ${{ runner.temp }}/TripoSR
+        run: |
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          for filename in ('config.yaml', 'model.ckpt'):
+              path = hf_hub_download(repo_id='stabilityai/TripoSR', filename=filename)
+              print(f'Cached {filename}: {path}')
+          PY
+
+      - name: Prepare reference images
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/triposr-input"
+          shopt -s nullglob
+          inputs=(assets/3d-inputs/*.png assets/3d-inputs/*.jpg assets/3d-inputs/*.jpeg assets/3d-inputs/*.webp)
+          if ((${#inputs[@]} == 0)); then
+            echo 'No PNG/JPG/WebP reference images found in assets/3d-inputs.'
+            exit 1
+          fi
+          for input in "${inputs[@]}"; do
+            filename="$(basename "$input")"
+            name="${filename%.*}"
+            python tools/prepare_triposr_reference.py "$input" "$RUNNER_TEMP/triposr-input/$name.png"
+          done
+
+      - name: Run TripoSR on the GitHub CPU runner
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          TOKENIZERS_PARALLELISM: 'false'
+          PYTHONPATH: ${{ runner.temp }}/TripoSR
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          inputs=(assets/3d-inputs/*.png assets/3d-inputs/*.jpg assets/3d-inputs/*.jpeg assets/3d-inputs/*.webp)
+          for input in "${inputs[@]}"; do
+            filename="$(basename "$input")"
+            name="${filename%.*}"
+            output_dir="$RUNNER_TEMP/triposr-output/$name"
+            mkdir -p "$output_dir/0"
+            echo "Generating $name with CPU inference..."
+            log="$RUNNER_TEMP/triposr-$name.log"
+            if python "$RUNNER_TEMP/TripoSR/run.py" "$RUNNER_TEMP/triposr-input/$name.png" \
+              --device cpu \
+              --no-remove-bg \
+              --chunk-size 2048 \
+              --mc-resolution 256 \
+              --model-save-format glb \
+              --output-dir "$output_dir" >"$log" 2>&1; then
+              cat "$log"
+            else
+              status=$?
+              cat "$log"
+              detail="$(tail -n 12 "$log" | tr '\n' ' ' | sed 's/%/%25/g; s/::/%3A%3A/g')"
+              echo "::error title=TripoSR CPU inference failed::$detail"
+              exit "$status"
+            fi
+            test -s "$output_dir/0/mesh.glb"
+          done
+
+      - name: Normalize and validate GLB models
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          inputs=(assets/3d-inputs/*.png assets/3d-inputs/*.jpg assets/3d-inputs/*.jpeg assets/3d-inputs/*.webp)
+          mkdir -p public/models/generated
+          for input in "${inputs[@]}"; do
+            filename="$(basename "$input")"
+            name="${filename%.*}"
+            source="$RUNNER_TEMP/triposr-output/$name/0/mesh.glb"
+            destination="public/models/generated/$name.glb"
+            python tools/normalize_triposr_glb.py "$source" "$destination"
+            python - "$destination" <<'PY'
+          import json, struct, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          b = p.read_bytes()
+          assert b[:4] == b'glTF', f'{p} is not a GLB file'
+          version, total = struct.unpack_from('<II', b, 4)
+          assert version == 2 and total == len(b), f'invalid GLB header: version={version}, declared={total}, actual={len(b)}'
+          chunk_len, chunk_type = struct.unpack_from('<II', b, 12)
+          assert chunk_type == 0x4E4F534A, 'first GLB chunk is not JSON'
+          doc = json.loads(b[20:20 + chunk_len])
+          assert doc.get('meshes') and doc.get('nodes'), 'GLB contains no mesh/node'
+          assert len(b) < 50 * 1024 * 1024, f'GLB exceeds 50 MB: {len(b)}'
+          print(f'Validated {p}: {len(doc["meshes"])} mesh(es), {len(b):,} bytes')
+          PY
+          done
+
+      - name: Build the GitHub Pages copy
+        run: |
+          npm ci
+          npm run build
+
+      - name: Commit generated models to this branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/models/generated docs/models/generated
+          if git diff --cached --quiet; then
+            echo 'No generated model changes to commit.'
+            exit 0
+          fi
+          git commit -m 'Add TripoSR-generated 3D assets'
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

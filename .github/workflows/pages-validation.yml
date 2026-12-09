@@ -1,0 +1,58 @@
+name: Validate GitHub Pages build
+
+on:
+  push:
+    paths:
+      - '.github/workflows/pages-validation.yml'
+      - '.github/workflows/pages.yml'
+      - 'docs/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'public/**'
+      - 'src/**'
+      - 'tools/validate-build.js'
+      - 'vite.config.js'
+  pull_request:
+    paths:
+      - '.github/workflows/pages-validation.yml'
+      - '.github/workflows/pages.yml'
+      - 'docs/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'public/**'
+      - 'src/**'
+      - 'tools/validate-build.js'
+      - 'vite.config.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-validate:
+    name: Rebuild and verify docs/
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Ensure committed Pages output matches the build
+        shell: bash
+        run: |
+          git diff --exit-code -- docs
+          untracked="$(git ls-files --others --exclude-standard -- docs)"
+          if [[ -n "$untracked" ]]; then
+            printf 'Untracked generated Pages output:\n%s\n' "$untracked"
+            exit 1
+          fi
